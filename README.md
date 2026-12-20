@@ -4,6 +4,7 @@
 
 <p align="center">
   <a href="#use-a-component">Install</a> ·
+  <a href="./docs/README.md">Docs</a> ·
   <a href="./registry/ui">Source</a> ·
   <a href="./docs/components.md">Examples</a> ·
   <a href="./CONTRIBUTING.md">Contribute</a> ·
@@ -22,9 +23,22 @@ NDD UI is an open-source collection of React components by [NDD Studio](https://
 
 ## Use a component
 
+### Install with NDD UI
+
+From your React TypeScript project, use Node.js 22.12 or newer, npm and Git. The preview runs directly from this GitHub repository.
+
+```sh
+npx github:B-Mustafa/ndd-ui list
+npx github:B-Mustafa/ndd-ui add silk-field
+```
+
+The CLI uses `src/components/ui` when a `src` directory exists and `components/ui` otherwise. Use `--dry-run` to preview writes. [Read the CLI guide](docs/cli.md).
+
+### Other installation options
+
 **Copy the file.** Pick a source link above and place the file in your React TypeScript project. Keep the [MIT notice](LICENSE) with your copy.
 
-**Or use the shadcn CLI.** In a [configured project](https://ui.shadcn.com/docs/installation), run one of these commands.
+**Use the shadcn CLI.** In a [configured project](https://ui.shadcn.com/docs/installation), run one of these commands.
 
 ```sh
 npx shadcn@latest add https://raw.githubusercontent.com/B-Mustafa/ndd-ui/main/public/r/silk-field.json
@@ -65,7 +79,13 @@ npm ci
 npm run dev
 ```
 
-Open the local address Vite prints. The demo uses all three source files directly. Run `npm run check` for component tests, registry consistency, TypeScript and the production demo build.
+Open the local address Vite prints. Select **Docs** for the built-in reference and policies. The demo uses all three source files directly. Run `npm run check` for component tests, registry consistency, TypeScript and the production demo build.
+
+## Documentation and policies
+
+[Quick start](docs/README.md) · [Brand assets](docs/brand.md) · [License guide](docs/licensing.md) · [Terms](docs/terms.md) · [Privacy](docs/privacy.md) · [Cookies](docs/cookies.md) · [Security](SECURITY.md)
+
+The MIT license applies now. The website terms, privacy notice and cookie policy are review drafts for the free project.
 
 ## Project scope
 

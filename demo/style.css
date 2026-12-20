@@ -190,3 +190,176 @@ footer {
     display: block;
   }
 }
+footer,
+.legal {
+  flex-wrap: wrap;
+}
+.legal {
+  display: flex;
+  gap: 10px 20px;
+}
+.brand img {
+  width: 114px;
+  height: auto;
+}
+.reader {
+  display: grid;
+  grid-template-columns: minmax(155px, 215px) minmax(0, 760px);
+  gap: clamp(32px, 6vw, 104px);
+  padding: clamp(24px, 5vw, 76px) 0 66px;
+  border-top: 1px solid #262627;
+  border-bottom: 1px solid #262627;
+  align-items: start;
+}
+.reader nav {
+  position: sticky;
+  top: 20px;
+  display: grid;
+  gap: 4px;
+  font-size: 0.94rem;
+  max-height: calc(100dvh - 40px);
+  overflow: auto;
+}
+.reader nav a {
+  padding: 10px 14px;
+  border-radius: 8px;
+}
+.reader nav a:hover,
+.reader nav a[aria-current] {
+  background: #1c1c1e;
+  color: white;
+  text-decoration: none;
+}
+.reader nav a[aria-current] {
+  box-shadow: inset 2px 0 #ff8618;
+}
+.reader article {
+  min-width: 0;
+  line-height: 1.75;
+  color: #cccbcd;
+  letter-spacing: -0.012em;
+  overflow-wrap: anywhere;
+}
+.reader h1,
+.reader h2,
+.reader strong {
+  color: #fafafa;
+}
+.reader h1 {
+  font-size: clamp(2rem, 4vw, 3rem);
+  margin: 0 0 24px;
+  text-align: left;
+  line-height: 1.12;
+  letter-spacing: -0.05em;
+}
+.reader h2 {
+  font-size: 1.42rem;
+  line-height: 1.25;
+  margin: 40px 0 14px;
+}
+.reader li + li {
+  margin-top: 9px;
+}
+.reader ul,
+.reader ol {
+  padding-inline-start: 1.4em;
+}
+.reader article a {
+  color: #ffab5e;
+  text-decoration: underline;
+  text-decoration-color: #895d39;
+  text-underline-offset: 4px;
+}
+.reader article a:hover {
+  color: white;
+}
+.reader pre,
+.reader :not(pre) > code {
+  background: #151517;
+  border: 1px solid #323235;
+  border-radius: 6px;
+  color: #f6f6f6;
+  padding: 2px 5px;
+}
+.reader pre {
+  overflow: auto;
+  padding: 18px;
+  border-radius: 12px;
+  line-height: 1.6;
+}
+.reader code {
+  font:
+    0.89rem/1.65 ui-monospace,
+    Consolas,
+    monospace;
+}
+.table-scroll {
+  overflow: auto;
+}
+.reader table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.95rem;
+}
+.reader td,
+.reader th {
+  padding: 12px 14px;
+  vertical-align: top;
+  text-align: left;
+  border: 1px solid #323235;
+}
+.reader th {
+  background: #161616;
+  color: white;
+}
+@media (max-width: 760px) {
+  .reader {
+    display: block;
+  }
+  .reader nav {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+    position: static;
+    margin-bottom: 32px;
+  }
+  .reader nav a {
+    font-size: 0.86rem;
+    padding: 8px 9px;
+  }
+  .brand img {
+    width: 94px;
+  }
+  .reader table {
+    min-width: 480px;
+  }
+  .reader article {
+    font-size: 0.98rem;
+  }
+  .legal {
+    gap: 10px 14px;
+  }
+}
+@media (max-width: 460px) {
+  .brand img {
+    width: 88px;
+  }
+  header {
+    gap: 10px;
+  }
+  header nav button {
+    padding: 0 3px !important;
+    gap: 4px !important;
+  }
+  .github {
+    font-size: 0;
+  }
+  .github:after {
+    content: "↗";
+    font-size: 1.2rem;
+  }
+  .github {
+    min-width: 25px;
+    text-align: right;
+  }
+}

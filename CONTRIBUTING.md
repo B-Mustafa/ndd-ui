@@ -8,10 +8,12 @@ Use Node.js 22.12 or newer. Install with `npm ci` and start the demo with `npm r
 
 ## Adding a component
 
-1. Create a single file in `registry/ui` using a lowercase, hyphenated name. Export a named React component with typed props. Keep the source usable after copying it out of the repo.
+1. Create a single file in `registry/ui` using a lowercase, hyphenated name. Include the full [MIT notice](LICENSE) in the file, following the existing components. Export a named React component with typed props. Keep the source usable after copying it out of the repo.
 2. Add a matching item to `registry.json`. Run `npm run registry:build` and commit the regenerated files in `public/r`. Edit the TSX source directly, as regeneration replaces the JSON output.
 3. Add a short example to `docs/components.md`, a preview in `demo` and a source link in the README.
 4. Exercise keyboard and touch interaction, narrow screens and reduced motion. For animated components, release event listeners, observers and frames on unmount.
 5. Add a regression test in `tests` and run `npm run check`. Include the test result and a short recording or screenshot for visual changes in your pull request.
 
 Keep changes focused and original. Only submit material you can share under this project's MIT license. Keep secrets, paid assets and commercial source outside the repository.
+
+For a security issue, follow the [private reporting process](SECURITY.md). Before a release, review the [maintainer checklist](docs/release-checklist.md).

@@ -13,7 +13,7 @@
     "registry:build": "node scripts/registry.mjs",
     "registry:check": "node scripts/registry.mjs --check",
     "typecheck": "tsc --noEmit",
-    "test": "node --import tsx --test tests/*.test.tsx",
+    "test": "node --import tsx --test tests/*.test.tsx tests/*.test.mjs",
     "build": "npm run registry:check && npm run typecheck && vite build",
     "check": "npm test && npm run build"
   },
@@ -25,8 +25,21 @@
     "jsdom": "26.1.0",
     "react": "19.3.1",
     "react-dom": "19.3.1",
+    "react-markdown": "10.1.0",
+    "remark-gfm": "4.0.1",
     "tsx": "4.23.16",
     "typescript": "5.9.3",
     "vite": "7.3.8"
-  }
+  },
+  "bin": {
+    "ndd-ui": "bin/ndd-ui.mjs"
+  },
+  "description": "Install NDD UI components as editable React and TypeScript source.",
+  "files": [
+    "bin/ndd-ui.mjs",
+    "public/r",
+    "docs/*.md",
+    "SECURITY.md",
+    "CONTRIBUTING.md"
+  ]
 }
