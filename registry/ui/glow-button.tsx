@@ -1,0 +1,62 @@
+"use client"
+
+// Copyright 2026 NDD Studio. SPDX-License-Identifier: MIT
+import { forwardRef, type ComponentPropsWithoutRef } from "react"
+
+export type GlowButtonProps = ComponentPropsWithoutRef<"button"> & {
+  glowColor?: string
+}
+
+export const GlowButton = forwardRef<HTMLButtonElement, GlowButtonProps>(function GlowButton(
+  {
+    glowColor = "#ff8518",
+    type = "button",
+    disabled,
+    style,
+    onPointerMove,
+    onPointerLeave,
+    ...props
+  },
+  ref,
+) {
+  return (
+    <button
+      {...props}
+      type={type}
+      ref={ref}
+      disabled={disabled}
+      style={{
+        border: "1px solid #ffffff35",
+        borderRadius: "999px",
+        minHeight: 44,
+        padding: "0.75em 1.4em",
+        color: "#fff",
+        font: "inherit",
+        backgroundColor: "#18181b",
+        backgroundImage: `radial-gradient(100px 68px at var(--ndd-x, 50%) var(--ndd-y, 130%), color-mix(in srgb, ${glowColor} 48%, transparent), transparent)`,
+        cursor: disabled ? "not-allowed" : "pointer",
+        opacity: disabled ? 0.55 : 1,
+        outlineOffset: 4,
+        ...style,
+      }}
+      onPointerMove={(event) => {
+        onPointerMove?.(event)
+        if (
+          event.defaultPrevented ||
+          disabled ||
+          window.matchMedia("(prefers-reduced-motion: reduce)").matches
+        )
+          return
+        const button = event.currentTarget
+        const bounds = button.getBoundingClientRect()
+        button.style.setProperty("--ndd-x", `${event.clientX - bounds.left}px`)
+        button.style.setProperty("--ndd-y", `${event.clientY - bounds.top}px`)
+      }}
+      onPointerLeave={(event) => {
+        event.currentTarget.style.removeProperty("--ndd-x")
+        event.currentTarget.style.removeProperty("--ndd-y")
+        onPointerLeave?.(event)
+      }}
+    />
+  )
+})

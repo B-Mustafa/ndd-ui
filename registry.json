@@ -1,0 +1,28 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry.json",
+  "name": "ndd-ui",
+  "homepage": "https://github.com/B-Mustafa/ndd-ui",
+  "items": [
+    {
+      "name": "silk-field",
+      "type": "registry:ui",
+      "title": "Silk Field",
+      "description": "A canvas ribbon with adjustable color, density, speed and reduced-motion support.",
+      "files": [{ "path": "registry/ui/silk-field.tsx", "type": "registry:ui" }]
+    },
+    {
+      "name": "glow-button",
+      "type": "registry:ui",
+      "title": "Glow Button",
+      "description": "A native button with a pointer-following highlight and a static reduced-motion state.",
+      "files": [{ "path": "registry/ui/glow-button.tsx", "type": "registry:ui" }]
+    },
+    {
+      "name": "section-menu",
+      "type": "registry:ui",
+      "title": "Section Menu",
+      "description": "A keyboard-friendly disclosure for navigation links with optional descriptions.",
+      "files": [{ "path": "registry/ui/section-menu.tsx", "type": "registry:ui" }]
+    }
+  ]
+}

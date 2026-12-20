@@ -1,0 +1,32 @@
+{
+  "name": "ndd-ui",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "repository": "github:B-Mustafa/ndd-ui",
+  "engines": {
+    "node": ">=22.12"
+  },
+  "scripts": {
+    "dev": "vite",
+    "registry:build": "node scripts/registry.mjs",
+    "registry:check": "node scripts/registry.mjs --check",
+    "typecheck": "tsc --noEmit",
+    "test": "node --import tsx --test tests/*.test.tsx",
+    "build": "npm run registry:check && npm run typecheck && vite build",
+    "check": "npm test && npm run build"
+  },
+  "devDependencies": {
+    "@types/jsdom": "21.1.7",
+    "@types/node": "22.20.8",
+    "@types/react": "19.3.4",
+    "@types/react-dom": "19.3.0",
+    "jsdom": "26.1.0",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "tsx": "4.23.16",
+    "typescript": "5.9.3",
+    "vite": "7.3.8"
+  }
+}

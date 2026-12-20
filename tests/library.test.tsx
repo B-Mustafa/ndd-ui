@@ -1,0 +1,173 @@
+import test from "node:test"
+import assert from "node:assert/strict"
+import { JSDOM } from "jsdom"
+import { act } from "react"
+import { createRoot } from "react-dom/client"
+import { renderToStaticMarkup } from "react-dom/server"
+import { SectionMenu } from "../registry/ui/section-menu"
+import { SilkField } from "../registry/ui/silk-field"
+import { GlowButton } from "../registry/ui/glow-button"
+
+const items = [
+  { label: "Overview", href: "#intro" },
+  { label: "Examples", href: "#examples" },
+]
+
+test("all components render on the server, with no browser globals", () => {
+  assert.match(renderToStaticMarkup(<SilkField />), /aria-hidden="true"/)
+  assert.match(renderToStaticMarkup(<GlowButton>Try</GlowButton>), /type="button"/)
+  const menu = renderToStaticMarkup(<SectionMenu label="Docs" items={items} currentHref="#intro" />)
+  assert.match(menu, /aria-expanded="false"/)
+  assert.match(menu, /aria-current="page"/)
+  assert.match(renderToStaticMarkup(<SectionMenu label="Empty" items={[]} />), /disabled/)
+})
+
+function fixture(t: test.TestContext) {
+  const dom = new JSDOM('<div id="app"></div><button id="outside"></button>', {
+    pretendToBeVisual: true,
+  })
+  const w = dom.window
+  const globals = {
+    window: w,
+    document: w.document,
+    Node: w.Node,
+    IS_REACT_ACT_ENVIRONMENT: true,
+    getComputedStyle: w.getComputedStyle.bind(w),
+  }
+  Object.assign(globalThis, globals)
+  const node = w.document.getElementById("app")!
+  const root = createRoot(node)
+  t.after(() => {
+    act(() => root.unmount())
+    dom.window.close()
+    for (const name of Object.keys(globals)) Reflect.deleteProperty(globalThis, name)
+  })
+  return { w, node, root }
+}
+
+test("menu supports keyboard navigation, Escape, outside click and focus exit", (t) => {
+  const { w, root, node } = fixture(t)
+  act(() => root.render(<SectionMenu label="Docs" items={items} />))
+  const button = node.querySelector("button")!
+  const links = node.querySelectorAll("a")
+  const key = (value: string) =>
+    act(() => {
+      document.activeElement!.dispatchEvent(
+        new w.KeyboardEvent("keydown", { key: value, bubbles: true }),
+      )
+    })
+  button.focus()
+  key("ArrowDown")
+  assert.equal(document.activeElement, links[0])
+  key("End")
+  assert.equal(document.activeElement, links[1])
+  key("ArrowDown")
+  assert.equal(document.activeElement, links[0])
+  key("Escape")
+  assert.equal(document.activeElement, button)
+  assert.equal(button.getAttribute("aria-expanded"), "false")
+  key("ArrowUp")
+  assert.equal(document.activeElement, links[1])
+  act(() => document.getElementById("outside")!.focus())
+  assert.equal(button.getAttribute("aria-expanded"), "false")
+  act(() => button.click())
+  assert.equal(button.getAttribute("aria-expanded"), "true")
+  act(() => {
+    document.body.dispatchEvent(new w.Event("pointerdown", { bubbles: true }))
+  })
+  assert.equal(button.getAttribute("aria-expanded"), "false")
+})
+
+test("button forwards events, respects reduced motion and disables native clicks", (t) => {
+  const { w, root, node } = fixture(t)
+  let clicks = 0
+  let reduce = true
+  Object.assign(w, { matchMedia: () => ({ matches: reduce }) })
+  act(() => root.render(<GlowButton onClick={() => clicks++}>Go</GlowButton>))
+  const button = node.querySelector("button")!
+  button.click()
+  assert.equal(clicks, 1)
+  const move = () =>
+    button.dispatchEvent(new w.MouseEvent("pointermove", { bubbles: true, clientX: 50 }))
+  move()
+  assert.equal(button.style.getPropertyValue("--ndd-x"), "")
+  reduce = false
+  move()
+  assert.equal(button.style.getPropertyValue("--ndd-x"), "50px")
+  act(() =>
+    root.render(
+      <GlowButton disabled onClick={() => clicks++}>
+        Go
+      </GlowButton>,
+    ),
+  )
+  button.click()
+  assert.equal(clicks, 1)
+})
+
+test("field pauses offscreen, handles reduced motion and releases resources", (t) => {
+  const { w, root } = fixture(t)
+  const media = Object.assign(new w.EventTarget(), { matches: true })
+  Object.assign(w, { matchMedia: () => media })
+  let strokes = 0,
+    observers = 0
+  const ctx = {
+    setTransform() {},
+    clearRect() {},
+    beginPath() {},
+    moveTo() {},
+    lineTo() {},
+    stroke() {
+      strokes++
+    },
+  }
+  Object.defineProperties(w.HTMLCanvasElement.prototype, {
+    clientWidth: { get: () => 360 },
+    clientHeight: { get: () => 220 },
+    getContext: { value: () => ctx },
+  })
+  const frames = new Map<number, FrameRequestCallback>()
+  let intersect: (entries: { isIntersecting: boolean }[]) => void
+  class Observer {
+    observe() {
+      observers++
+    }
+    disconnect() {
+      observers--
+    }
+  }
+  const stubs = {
+    ResizeObserver: Observer,
+    IntersectionObserver: class extends Observer {
+      constructor(callback: typeof intersect) {
+        super()
+        intersect = callback
+      }
+    },
+    requestAnimationFrame: (cb: FrameRequestCallback) => {
+      frames.set(1, cb)
+      return 1
+    },
+    cancelAnimationFrame: (id: number) => {
+      frames.delete(id)
+    },
+  }
+  Object.assign(globalThis, stubs)
+  t.after(() => {
+    for (const name of Object.keys(stubs)) Reflect.deleteProperty(globalThis, name)
+  })
+  act(() => root.render(<SilkField density={Number.NaN} />))
+  assert.ok(strokes > 0)
+  assert.equal(frames.size, 0)
+  media.matches = false
+  media.dispatchEvent(new w.Event("change"))
+  assert.equal(frames.size, 1)
+  intersect!([{ isIntersecting: false }])
+  assert.equal(frames.size, 0)
+  intersect!([{ isIntersecting: true }])
+  assert.equal(frames.size, 1)
+  act(() => root.render(<SilkField paused />))
+  assert.equal(frames.size, 0)
+  act(() => root.render(null))
+  assert.equal(observers, 0)
+})
