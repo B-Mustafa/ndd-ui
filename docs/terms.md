@@ -24,7 +24,7 @@ Submit only work you have permission to contribute. Project contributions are in
 
 ## Services and purchases
 
-GitHub, npm and any separate hosting providers operate under their own terms and privacy notices. The current project has no paid checkout, subscription, customer account or Pro entitlement. The interface examples do not create purchases. Any future paid offering needs its own terms, price, delivery details and refund information before purchase.
+GitHub, npm and Vercel operate under their own terms and privacy notices. The current project has no paid checkout, subscription, customer account or Pro entitlement. The interface examples do not create purchases. Any future paid offering needs its own terms, price, delivery details and refund information before purchase.
 
 ## Availability and responsibility
 

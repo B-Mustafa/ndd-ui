@@ -1,7 +1,7 @@
 {
   "$schema": "https://ui.shadcn.com/schema/registry.json",
   "name": "ndd-ui",
-  "homepage": "https://github.com/B-Mustafa/ndd-ui",
+  "homepage": "https://ndd-ui.vercel.app",
   "items": [
     {
       "name": "silk-field",

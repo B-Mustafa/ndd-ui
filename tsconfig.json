@@ -12,5 +12,5 @@
     "skipLibCheck": true,
     "types": ["node", "vite/client"]
   },
-  "include": ["registry", "demo", "tests"]
+  "include": ["registry", "demo", "tests", "vite.config.ts"]
 }

@@ -3,6 +3,7 @@
 </p>
 
 <p align="center">
+  <a href="https://ndd-ui.vercel.app/">Live playground</a> ·
   <a href="#use-a-component">Install</a> ·
   <a href="./docs/README.md">Docs</a> ·
   <a href="./registry/ui">Source</a> ·
@@ -17,9 +18,9 @@ NDD UI is an open-source collection of React components by [NDD Studio](https://
 
 | Component | What it does | Source |
 | --- | --- | --- |
-| [Silk Field](docs/components.md#silk-field) | Draws a flowing ribbon on canvas. Adjust its density, color and speed. | [silk-field.tsx](registry/ui/silk-field.tsx) |
-| [Glow Button](docs/components.md#glow-button) | Follows the pointer with a soft highlight while preserving native button behavior. | [glow-button.tsx](registry/ui/glow-button.tsx) |
-| [Section Menu](docs/components.md#section-menu) | Opens a list of links with optional descriptions, arrow keys and Escape. | [section-menu.tsx](registry/ui/section-menu.tsx) |
+| [Silk Field](https://ndd-ui.vercel.app/components/silk-field) | Draws a flowing ribbon on canvas. Adjust its density, color and speed. | [silk-field.tsx](registry/ui/silk-field.tsx) |
+| [Glow Button](https://ndd-ui.vercel.app/components/glow-button) | Follows the pointer with a soft highlight while preserving native button behavior. | [glow-button.tsx](registry/ui/glow-button.tsx) |
+| [Section Menu](https://ndd-ui.vercel.app/components/section-menu) | Opens a list of links with optional descriptions, arrow keys and Escape. | [section-menu.tsx](registry/ui/section-menu.tsx) |
 
 ## Use a component
 
@@ -41,15 +42,15 @@ The CLI uses `src/components/ui` when a `src` directory exists and `components/u
 **Use the shadcn CLI.** In a [configured project](https://ui.shadcn.com/docs/installation), run one of these commands.
 
 ```sh
-npx shadcn@latest add https://raw.githubusercontent.com/B-Mustafa/ndd-ui/main/public/r/silk-field.json
+npx shadcn@latest add https://ndd-ui.vercel.app/r/silk-field.json
 ```
 
 ```sh
-npx shadcn@latest add https://raw.githubusercontent.com/B-Mustafa/ndd-ui/main/public/r/glow-button.json
+npx shadcn@latest add https://ndd-ui.vercel.app/r/glow-button.json
 ```
 
 ```sh
-npx shadcn@latest add https://raw.githubusercontent.com/B-Mustafa/ndd-ui/main/public/r/section-menu.json
+npx shadcn@latest add https://ndd-ui.vercel.app/r/section-menu.json
 ```
 
 Import the component from your UI directory. This example uses the `@/components/ui` alias.
@@ -66,7 +67,7 @@ export default function Hero() {
 }
 ```
 
-The field is decorative and respects reduced motion. For longer animations, give visitors a pause control. [See a working example](docs/components.md#silk-field).
+The field is decorative and respects reduced motion. For longer animations, give visitors a pause control. [See a working example](https://ndd-ui.vercel.app/components/silk-field).
 
 ## Run the playground
 
@@ -79,7 +80,7 @@ npm ci
 npm run dev
 ```
 
-Open the local address Vite prints. Select **Docs** for the built-in reference and policies. The demo uses all three source files directly. Run `npm run check` for component tests, registry consistency, TypeScript and the production demo build.
+Open the local address Vite prints. Select **Docs** for the built-in reference and policies. The demo uses all three source files directly. Run `npm run check` for component tests, registry consistency, TypeScript and the static site build and checks for broken links, page metadata and sitemap coverage. Run `npm run preview` after building for a local preview. See the [publishing guide](docs/publishing.md) for URLs and indexing.
 
 ## Documentation and policies
 
@@ -91,4 +92,4 @@ The MIT license applies now. The website terms, privacy notice and cookie policy
 
 This is the free component library. Future Pro page sections, blocks and templates will be developed separately. Everything in this repository is available under the [MIT license](LICENSE).
 
-[Report a bug](https://github.com/B-Mustafa/ndd-ui/issues/new) · [Suggest a component](https://github.com/B-Mustafa/ndd-ui/issues/new) · [Contributing guide](CONTRIBUTING.md)
+[Report a bug](https://github.com/B-Mustafa/ndd-ui/issues/new?template=bug.yml) · [Suggest a component](https://github.com/B-Mustafa/ndd-ui/issues/new?template=component.yml) · [Contributing guide](CONTRIBUTING.md)

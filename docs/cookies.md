@@ -12,7 +12,7 @@ Your browser may keep cached files and browsing history, including the documenta
 
 ## Other services
 
-Following a link to GitHub, npm or NDD Studio opens a separate service. A service or hosting provider may use its own cookies, logs or access controls. Review its notices before entering personal information. See [GitHub’s privacy statement](https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement) and [npm’s privacy policy](https://docs.npmjs.com/policies/privacy/).
+Following a link to GitHub, npm or NDD Studio opens a separate service. Vercel hosts the public playground. The [Vercel Privacy Notice](https://vercel.com/legal/privacy-notice) describes its practices. A service or hosting provider may use its own cookies, logs or access controls. Review its notices before entering personal information. See [GitHub’s privacy statement](https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement) and [npm’s privacy policy](https://docs.npmjs.com/policies/privacy/).
 
 ## Installer files
 

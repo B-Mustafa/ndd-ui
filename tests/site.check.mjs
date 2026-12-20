@@ -1,0 +1,129 @@
+import test from "node:test"
+import assert from "node:assert/strict"
+import { existsSync, readFileSync, readdirSync } from "node:fs"
+import { JSDOM } from "jsdom"
+
+const read = (file) => readFileSync("dist/" + file, "utf8")
+const catalog = JSON.parse(read("r/registry.json"))
+const origin = new URL(process.env.SITE_URL || catalog.homepage).origin
+const preview = process.env.VERCEL_ENV === "preview"
+const noindex = ["/404", "/docs/terms", "/docs/privacy", "/docs/cookies"]
+const pages = new Map()
+for (const file of readdirSync("dist", { recursive: true })) {
+  if (!file.endsWith(".html")) continue
+  const route = file === "index.html" ? "/" : "/" + file.replaceAll("\\", "/").slice(0, -5)
+  pages.set(route, new JSDOM(read(file), { url: origin + route }).window.document)
+}
+
+test("sitemap contains exactly the public pages, with absolute URLs", () => {
+  const xml = new JSDOM(read("sitemap.xml"), { contentType: "application/xml" }).window.document
+  const urls = Array.from(xml.querySelectorAll("url > loc"), (tag) => tag.textContent)
+  const expected = [...pages.keys()].filter((p) => !noindex.includes(p)).map((p) => origin + p)
+  assert.deepEqual(urls.sort(), expected.sort())
+  assert.ok(read("robots.txt").includes("Sitemap: " + origin + "/sitemap.xml"))
+  for (const route of ["/", "/docs", "/components", ...noindex]) assert.ok(pages.has(route), route)
+})
+
+test("initial HTML has real content, unique metadata and the correct index policy", () => {
+  const seen = new Set()
+  for (const [path, doc] of pages) {
+    assert.equal(doc.querySelectorAll("main h1").length, 1, path)
+    assert.equal(doc.querySelectorAll("title").length, 1, path)
+    assert.equal(doc.querySelector('meta[property="og:title"]').content, doc.title)
+    assert.equal(doc.querySelector('meta[property="og:image"]').content, origin + "/social.png")
+    assert.equal(doc.querySelector('meta[name="twitter:card"]').content, "summary_large_image")
+    for (const value of [doc.title, doc.querySelector('meta[name="description"]').content]) {
+      assert.ok(value && !seen.has(value), path + " " + value)
+      seen.add(value)
+    }
+    const robots = doc.querySelector('meta[name="robots"]').content
+    assert.equal(robots.startsWith("noindex"), preview || noindex.includes(path), path)
+    if (path !== "/404") {
+      assert.equal(doc.querySelector("link[rel=canonical]").href, origin + path)
+      assert.equal(doc.querySelector('meta[property="og:url"]').content, origin + path)
+    }
+    if (!noindex.includes(path)) {
+      const graph = JSON.parse(doc.querySelector('script[type="application/ld+json"]').textContent)
+      assert.equal(graph["@graph"][0].url, origin + path)
+    }
+  }
+})
+
+test("static internal links, anchors and assets resolve without JavaScript", () => {
+  const reachable = new Set(["/"])
+  for (const path of reachable) {
+    const doc = pages.get(path)
+    for (const el of doc.querySelectorAll("a[href], link[href], img[src], script[src]")) {
+      const url = new URL(el.href || el.src, doc.URL)
+      if (url.origin !== origin) continue
+      if (!pages.has(url.pathname)) {
+        assert.ok(existsSync("dist" + url.pathname), path + " → " + url)
+        continue
+      }
+      reachable.add(url.pathname)
+      if (url.hash)
+        assert.ok(pages.get(url.pathname).getElementById(url.hash.slice(1)), path + " → " + url)
+    }
+  }
+  for (const path of pages.keys()) if (path !== "/404") assert.ok(reachable.has(path), path)
+})
+
+test("each registry component has a preview, installation command, example and source", () => {
+  for (const item of catalog.items) {
+    const doc = pages.get("/components/" + item.name)
+    assert.equal(doc.querySelector("#playground").dataset.only, item.name)
+    assert.ok(doc.querySelector("#" + item.name))
+    assert.ok(doc.querySelector("article").textContent.includes("ndd-ui add " + item.name))
+    assert.ok(
+      doc
+        .querySelector("article .language-tsx")
+        .textContent.includes(item.files[0].path.split("/").pop().slice(0, -4)),
+    )
+    assert.ok(doc.querySelector('a[href$="' + item.files[0].path + '"]'))
+  }
+})
+
+test("the built client hydrates, opens navigation and updates playground code", async (t) => {
+  const dom = new JSDOM(read("index.html"), { url: origin, pretendToBeVisual: true })
+  const { window } = dom
+  const doc = window.document
+  window.HTMLCanvasElement.prototype.getContext = () => null
+  window.matchMedia = () => ({ matches: false, addEventListener() {}, removeEventListener() {} })
+  const globals = {
+    window,
+    document: doc,
+    location: window.location,
+    Node: window.Node,
+    MutationObserver: window.MutationObserver,
+  }
+  Object.assign(globalThis, globals)
+  const errors = []
+  const report = console.error
+  console.error = (...parts) => {
+    errors.push(parts.join(" "))
+  }
+  window.addEventListener("error", (event) => errors.push(event.message))
+  t.after(() => {
+    console.error = report
+    dom.window.close()
+    for (const key in globals) Reflect.deleteProperty(globalThis, key)
+  })
+  const bundle = doc.querySelector('script[type="module"]').getAttribute("src")
+  const nav = doc.querySelector("#component-nav button")
+  const code = doc.querySelector(".switch button:last-child")
+  await import("../dist" + bundle)
+  const waitFor = async (predicate) => {
+    for (let i = 0; i < 60; i++) {
+      if (predicate()) return
+      await new Promise((resolve) => setTimeout(resolve, 20))
+    }
+    assert.fail(errors.join("\n") || String(predicate))
+  }
+  nav.click()
+  await waitFor(() => nav.getAttribute("aria-expanded") === "true")
+  code.click()
+  await waitFor(() => doc.querySelector(".stage pre"))
+  doc.querySelector('button[aria-label="Mint"]').click()
+  await waitFor(() => doc.querySelector(".stage code").textContent.includes("#91e2bb"))
+  assert.deepEqual(errors, [])
+})

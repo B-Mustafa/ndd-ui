@@ -1,0 +1,30 @@
+name: Bug report
+description: Report a reproducible problem in a component, the CLI, registry or docs.
+body:
+  - type: markdown
+    attributes:
+      value: "For sensitive security reports use [the private reporting process](https://github.com/B-Mustafa/ndd-ui/blob/main/SECURITY.md). Remove secrets and personal information."
+  - type: input
+    id: area
+    attributes:
+      label: Affected component, command or page
+    validations:
+      required: true
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: Steps to reproduce
+      description: Include a minimal example or public reproduction if possible.
+    validations:
+      required: true
+  - type: textarea
+    id: result
+    attributes:
+      label: What happened and what did you expect?
+    validations:
+      required: true
+  - type: textarea
+    id: environment
+    attributes:
+      label: Environment
+      description: Relevant browser, device, React or Node.js version and NDD UI commit.

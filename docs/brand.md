@@ -1,6 +1,6 @@
 # NDD UI brand guide
 
-The orange folded N is the compact mark. Use the full NDD UI wordmark for first introductions and the mark alone for a tab icon or a small navigation control.
+The N and first D share a vertical stroke. A curved gap separates the two Ds. The raised orange UI identifies the component library. Use the full wordmark for site headers, the joined NDD for compact layouts and the simplified square icon for browser tabs.
 
 | Asset | Recommended use |
 | --- | --- |
@@ -12,9 +12,9 @@ The orange folded N is the compact mark. Use the full NDD UI wordmark for first 
 
 ## Color and spacing
 
-Use orange `#FF8618` for the main accent, ink `#090909` for dark surfaces and off-white `#FAFAFA` for lettering on dark backgrounds. The artwork includes the extra tones for the folds. Use dark text for labels on bright orange.
+Use orange `#FF7116` for the main accent, ink `#090909` for dark surfaces and warm white `#FCFAF6` for lettering on dark backgrounds. The light version uses a darker orange. Use dark text on bright orange.
 
-Leave at least half the mark’s height clear on all sides. Use the full logo at 96 CSS pixels wide or larger. Below that size use the compact mark. Use the dedicated square icon for a 16-pixel browser tab.
+Leave at least half the mark’s height clear on all sides. Use the full logo at 72 CSS pixels wide or larger. Below that size use the compact mark. Use the dedicated square icon for a 16-pixel browser tab.
 
 All lettering in the logo is outlined. Scale it proportionally and avoid retyping or stretching the letters. For an image link to the home page, use the accessible name “NDD UI home”. If nearby text already names the product, use an empty image alt attribute.
 

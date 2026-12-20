@@ -52,22 +52,15 @@
     <path d="M400 369.9 C635 172.3 661 180.2 815 204.6 S1080 -135.8 1240 184.5"/>
     <path d="M400 373.0 C635 166.0 661 188.0 815 207.0 S1080 -142.0 1240 191.0"/>
     </g>
-    <g transform="translate(65 99) scale(1.75)">
-      <path fill="#FF8618" d="M0 36 12 0H26L34 18 40 0H54L42 36H28L20 18 14 36Z"/>
-  <path fill="#F7620B" d="M12 0H26L42 36H28Z"/>
-  <path fill="#CB4405" d="M12 0H26L20 18Z"/>
-  <path fill="#FF9E30" d="M28 36 40 0H54L42 36Z"/>
-  <path fill="#DA4C06" d="M28 36 34 18 42 36Z"/>
-  <g fill="#fafafa" fill-rule="evenodd" transform="translate(70 3)">
-    <path d="M0 30V0H6.5L20.8 18.5V0H27.7V30H21.4L6.9 11.2V30Z"/>
-    <path transform="translate(33 0)" d="M0 0H12.3C22.1 0 28.3 5.8 28.3 15S22.1 30 12.3 30H0ZM7 6.2V23.8H12C17.8 23.8 21.1 20.6 21.1 15S17.8 6.2 12 6.2Z"/>
-    <path transform="translate(65.5 0)" d="M0 0H12.3C22.1 0 28.3 5.8 28.3 15S22.1 30 12.3 30H0ZM7 6.2V23.8H12C17.8 23.8 21.1 20.6 21.1 15S17.8 6.2 12 6.2Z"/>
-    <path transform="translate(107 0)" d="M0 0H7V17C7 21.8 9.3 24.1 13.5 24.1S20 21.8 20 17V0H27V17.4C27 25.7 22.1 30.5 13.5 30.5S0 25.7 0 17.4Z"/>
-    <path d="M139.3 0H146.3V30H139.3Z"/>
+    <g transform="translate(65 70)">
+      <g fill="#FCFAF6" fill-rule="evenodd">
+    <path d="M0 108V8H31.5L72 63V8H129C160 8 182 28.5 182 58S160 108 129 108H70.5L30 53V108ZM107 33V83H126C140.5 83 150 72.5 150 58S140.5 33 126 33Z"/>
+    <path d="M155 8H214C245 8 267 28.5 267 58S245 108 214 108H155C176.5 99.6 189.5 81.1 189.5 58S176.5 16.4 155 8ZM201 33V83H211C225.5 83 235 72.5 235 58S225.5 33 211 33Z"/>
   </g>
+  <path fill="#FF7116" d="M263 0H272V17.5C272 21.8 273.9 24 278 24S284 21.8 284 17.5V0H293V18C293 27 287.5 32 278 32S263 27 263 18ZM297 0H306V31.5H297Z"/>
     </g>
     <g font-family="Inter, Arial, sans-serif">
-      <text x="65" y="222" fill="#dfdfe1" font-size="34" letter-spacing="-1">React components with a pulse<tspan fill="#ff8618">.</tspan></text>
+      <text x="65" y="222" fill="#dfdfe1" font-size="34" letter-spacing="-1">React components with a pulse<tspan fill="#ff7116">.</tspan></text>
     </g>
   </g>
 </svg>

@@ -14,8 +14,9 @@
     "registry:check": "node scripts/registry.mjs --check",
     "typecheck": "tsc --noEmit",
     "test": "node --import tsx --test tests/*.test.tsx tests/*.test.mjs",
-    "build": "npm run registry:check && npm run typecheck && vite build",
-    "check": "npm test && npm run build"
+    "build": "npm run registry:check && npm run typecheck && vite build && node scripts/render.mjs && node --test tests/site.check.mjs",
+    "check": "npm test && npm run build",
+    "preview": "vite preview"
   },
   "devDependencies": {
     "@types/jsdom": "21.1.7",
@@ -41,5 +42,15 @@
     "docs/*.md",
     "SECURITY.md",
     "CONTRIBUTING.md"
+  ],
+  "homepage": "https://ndd-ui.vercel.app",
+  "bugs": "https://github.com/B-Mustafa/ndd-ui/issues",
+  "keywords": [
+    "react",
+    "typescript",
+    "ui-components",
+    "shadcn",
+    "animation",
+    "accessibility"
   ]
 }

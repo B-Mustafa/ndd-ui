@@ -1,0 +1,22 @@
+name: Component proposal
+description: Propose an original component or improve an existing interaction.
+body:
+  - type: textarea
+    id: need
+    attributes:
+      label: What interface problem does this solve?
+      description: Describe the users and a typical task.
+    validations:
+      required: true
+  - type: textarea
+    id: example
+    attributes:
+      label: How would you use it?
+      description: Include a short JSX example or an original sketch.
+    validations:
+      required: true
+  - type: textarea
+    id: behavior
+    attributes:
+      label: Interaction and accessibility
+      description: Consider keyboard, touch, small screens and reduced motion.

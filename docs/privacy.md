@@ -9,7 +9,7 @@ This notice describes the code in NDD Studio’s open-source NDD UI repository, 
 | Activity | Information involved | Purpose and storage |
 | --- | --- | --- |
 | Try a component | Motion preferences, canvas size, pointer position, selected settings and menu state | The browser uses these values to render the example. The demo keeps them in memory and resets them on reload. |
-| Read local documentation | Selected page in the URL fragment | Your browser can keep the URL in its history. The demo has no reading history database. |
+| Read documentation | Requested page path | Your browser can keep the URL in its history. The demo has no reading history database. |
 | Run the installer | Component names, selected directory, whether a source directory exists and the contents of conflicting target files | The CLI checks local paths, compares existing files and writes the components you request. It sends no project contents to NDD Studio. |
 | Download source or tools | Requests to GitHub, npm or another registry that your tools use | Providers handle downloads, caching and service security according to their policies. |
 | Open an issue or pull request | Public profile, submitted text, commits, attachments and any details you include | Maintainers use these to review changes, diagnose problems and preserve project history. |
@@ -21,7 +21,7 @@ The demo does not include NDD analytics, advertising trackers, account creation 
 
 When you use GitHub or npm, those providers can process network and account data such as your IP address, requested URL, client details and timestamps. Their storage and processing may occur in other countries. See the [GitHub General Privacy Statement](https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement) and [npm Privacy Policy](https://docs.npmjs.com/policies/privacy/).
 
-Public contributions are available to other people. Messages to NDD Studio pass through email service providers and may be reviewed by maintainers handling the request. A hosting provider may keep separate access or security logs. The repository does not configure a hosted logging or retention service.
+Public contributions are available to other people. Messages to NDD Studio pass through email service providers and may be reviewed by maintainers handling the request. Vercel hosts the public playground and documentation. Requests include the page path and network information such as IP address and browser headers. Vercel may keep access or security logs. See the [Vercel Privacy Notice](https://vercel.com/legal/privacy-notice). The repository does not configure a hosted logging or retention service.
 
 ## Retention and control
 

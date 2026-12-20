@@ -7,17 +7,17 @@ The CLI and the shadcn installer use the same source. The catalog lives in [regi
 In a TypeScript project already [configured for shadcn](https://ui.shadcn.com/docs/installation), run the following.
 
 ```sh
-npx shadcn@latest add https://raw.githubusercontent.com/B-Mustafa/ndd-ui/main/public/r/silk-field.json
+npx shadcn@latest add https://ndd-ui.vercel.app/r/silk-field.json
 ```
 
 Replace `silk-field` with `glow-button` or `section-menu` to install another item. The shadcn CLI uses its own project configuration. The [NDD UI CLI](cli.md) uses its output directory rules instead. Pick one installation path for each component.
 
 ## Integrate a catalog
 
-- [Catalog JSON](https://raw.githubusercontent.com/B-Mustafa/ndd-ui/main/public/r/registry.json) contains component names, titles, descriptions and file paths.
-- [Example item JSON](https://raw.githubusercontent.com/B-Mustafa/ndd-ui/main/public/r/section-menu.json) includes the corresponding source in `files[0].content`.
+- [Catalog JSON](https://ndd-ui.vercel.app/r/registry.json) contains component names, titles, descriptions and file paths.
+- [Example item JSON](https://ndd-ui.vercel.app/r/section-menu.json) includes the corresponding source in `files[0].content`.
 
-The URLs above track the main branch. For reproducible builds replace `main` with a reviewed commit SHA. Inspect downloaded source before integrating changes. Files are local copies and do not update automatically.
+The URLs above track the production deployment. For reproducible builds use the [source repository](https://github.com/B-Mustafa/ndd-ui) at a reviewed commit SHA and read the files in `public/r`. Inspect downloaded source before integrating changes. Files are local copies and do not update automatically.
 
 ## Develop locally
 

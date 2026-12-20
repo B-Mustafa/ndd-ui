@@ -32,36 +32,20 @@ test("all documentation pages render, and internal links are valid", async () =>
     appType: "custom",
   })
   try {
-    const { default: Docs } = await server.ssrLoadModule("/demo/docs.tsx")
-    const routes = [
-      "start",
-      "cli",
-      "components",
-      "registry",
-      "brand",
-      "contributing",
-      "security",
-      "license",
-      "licensing",
-      "terms",
-      "privacy",
-      "cookies",
-    ]
-    for (const page of routes) {
-      const html = renderToStaticMarkup(createElement(Docs, { page }))
+    const { default: Docs, guides } = await server.ssrLoadModule("/demo/docs.tsx")
+    const { pages } = await server.ssrLoadModule("/demo/site.tsx")
+    const routes = pages.map((page) => page.path)
+    for (const [path] of guides) {
+      const html = renderToStaticMarkup(createElement(Docs, { path }))
       const root = JSDOM.fragment(html)
-      assert.ok(root.querySelector("article h1")?.textContent, page)
-      assert.equal(
-        root.querySelector('[aria-current="page"]').getAttribute("href"),
-        "#/docs/" + page,
-      )
+      assert.ok(root.querySelector("article h1")?.textContent, path)
+      assert.equal(root.querySelector('[aria-current="page"]').getAttribute("href"), path)
       for (const anchor of root.querySelectorAll("a")) {
         const url = anchor.getAttribute("href")
-        if (url.startsWith("#/docs/")) assert.ok(routes.includes(url.slice(7)), url)
-        else if (url.startsWith("/")) assert.ok(existsSync("public" + url), url)
-        else assert.match(url, /^(?:https:\/\/|mailto:)/, page + " → " + url)
+        if (url.startsWith("/")) assert.ok(routes.includes(url) || existsSync("public" + url), url)
+        else assert.match(url, /^(?:https:\/\/|mailto:)/, path + " → " + url)
       }
-      if (page === "license")
+      if (path === "/docs/license")
         assert.ok(
           root.querySelector("article").textContent.includes("Copyright (c) 2026 NDD Studio"),
         )

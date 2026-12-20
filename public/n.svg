@@ -1,7 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 54 36" role="img" aria-label="NDD UI">
-  <path fill="#FF8618" d="M0 36 12 0H26L34 18 40 0H54L42 36H28L20 18 14 36Z"/>
-  <path fill="#F7620B" d="M12 0H26L42 36H28Z"/>
-  <path fill="#CB4405" d="M12 0H26L20 18Z"/>
-  <path fill="#FF9E30" d="M28 36 40 0H54L42 36Z"/>
-  <path fill="#DA4C06" d="M28 36 34 18 42 36Z"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 8 267 100" role="img" aria-label="NDD">
+  <g fill="#FF7116" fill-rule="evenodd">
+    <path d="M0 108V8H31.5L72 63V8H129C160 8 182 28.5 182 58S160 108 129 108H70.5L30 53V108ZM107 33V83H126C140.5 83 150 72.5 150 58S140.5 33 126 33Z"/>
+    <path d="M155 8H214C245 8 267 28.5 267 58S245 108 214 108H155C176.5 99.6 189.5 81.1 189.5 58S176.5 16.4 155 8ZM201 33V83H211C225.5 83 235 72.5 235 58S225.5 33 211 33Z"/>
+  </g>
 </svg>

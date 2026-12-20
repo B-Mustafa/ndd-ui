@@ -1,9 +1,10 @@
 import Markdown, { defaultUrlTransform } from "react-markdown"
 import remarkGfm from "remark-gfm"
-import registry from "../docs/registry.md?raw"
+import catalog from "../registry.json"
 import overview from "../docs/README.md?raw"
 import cli from "../docs/cli.md?raw"
 import components from "../docs/components.md?raw"
+import registry from "../docs/registry.md?raw"
 import brand from "../docs/brand.md?raw"
 import licensing from "../docs/licensing.md?raw"
 import terms from "../docs/terms.md?raw"
@@ -12,68 +13,210 @@ import cookies from "../docs/cookies.md?raw"
 import mit from "../LICENSE?raw"
 import security from "../SECURITY.md?raw"
 import contributing from "../CONTRIBUTING.md?raw"
+import { repo } from "./playground"
 
-const pages = [
-  ["start", "Quick start", "README.md", overview],
-  ["cli", "CLI", "cli.md", cli],
-  ["components", "Components", "components.md", components],
-  ["registry", "Registry", "registry.md", registry],
-  ["brand", "Brand assets", "brand.md", brand],
-  ["contributing", "Contributing", "../CONTRIBUTING.md", contributing],
-  ["security", "Security", "../SECURITY.md", security],
+const license = "# MIT license\n\n" + mit.trim().replace(/^MIT License\s+/, "")
+
+// One list drives the sidebar, page metadata and sitemap.
+export const guides = [
   [
-    "license",
+    "/docs",
+    "Quick start",
+    "README.md",
+    overview,
+    "Add your first NDD UI component to React or Next.js with TypeScript. Install with npx or copy the source and customize it locally.",
+  ],
+  [
+    "/docs/cli",
+    "CLI",
+    "cli.md",
+    cli,
+    "List and install React components with the NDD UI CLI. Preview changes, choose a target directory and update local copies safely.",
+  ],
+  [
+    "/components",
+    "Components",
+    "components.md",
+    components,
+    "Browse open-source React components with live demos, TypeScript examples, install commands and accessibility notes for each interaction.",
+  ],
+  [
+    "/docs/registry",
+    "Registry",
+    "registry.md",
+    registry,
+    "Use the NDD UI registry with the shadcn CLI, read component JSON files and build the public catalog from TypeScript source.",
+  ],
+  [
+    "/docs/brand",
+    "Brand assets",
+    "brand.md",
+    brand,
+    "Download the NDD UI wordmark for light and dark surfaces, the compact mark and browser icon. Find color, spacing and sizing guidance.",
+  ],
+  [
+    "/docs/contributing",
+    "Contributing",
+    "../CONTRIBUTING.md",
+    contributing,
+    "Contribute to NDD UI on GitHub. Set up the playground, propose a React component, regenerate the registry and run the project checks.",
+  ],
+  [
+    "/docs/security",
+    "Security",
+    "../SECURITY.md",
+    security,
+    "Report a security issue privately to NDD Studio and learn which NDD UI components, registry files and command-line tools are in scope.",
+  ],
+  [
+    "/docs/license",
     "MIT license",
     "../LICENSE",
-    "# MIT license\n\n" + mit.trim().replace(/^MIT License\s+/, ""),
+    license,
+    "Read the MIT license and copyright notice for NDD UI components, documentation and the source installer.",
   ],
-  ["licensing", "License guide", "licensing.md", licensing],
-  ["terms", "Terms", "terms.md", terms],
-  ["privacy", "Privacy", "privacy.md", privacy],
-  ["cookies", "Cookies", "cookies.md", cookies],
-]
+  [
+    "/docs/licensing",
+    "License guide",
+    "licensing.md",
+    licensing,
+    "See how to retain the MIT notice when you copy React components, ship a client project, redistribute code or fork the NDD UI library.",
+  ],
+  [
+    "/docs/terms",
+    "Terms",
+    "terms.md",
+    terms,
+    "Review the draft terms for the free NDD UI website, documentation and playground.",
+    false,
+  ],
+  [
+    "/docs/privacy",
+    "Privacy",
+    "privacy.md",
+    privacy,
+    "Review the draft privacy notice for the NDD UI website, local installer, GitHub contributions and contact requests.",
+    false,
+  ],
+  [
+    "/docs/cookies",
+    "Cookies",
+    "cookies.md",
+    cookies,
+    "Review the draft storage notice for the NDD UI playground, documentation and command-line installer.",
+    false,
+  ],
+] as const
 
 function resolveLink(url: string) {
-  const target = pages.find((page) => page[2] === url)
-  if (target) return "#/docs/" + target[0]
+  const target = guides.find((guide) => guide[2] === url)
+  if (target) return target[0]
   if (url.startsWith("../public/")) return url.slice("../public".length)
-  if (url === "SECURITY.md") return "#/docs/security"
-  if (url === "LICENSE") return "#/docs/license"
-  if (url.startsWith("docs/")) return "https://github.com/B-Mustafa/ndd-ui/blob/main/" + url
+  if (url === "SECURITY.md") return "/docs/security"
+  if (url === "LICENSE") return "/docs/license"
+  if (url.startsWith("docs/")) return repo + "/blob/main/" + url
   if (url.startsWith("../")) {
     const path = url.slice(3)
     const view = path === "registry/ui" ? "tree" : "blob"
-    return "https://github.com/B-Mustafa/ndd-ui/" + view + "/main/" + path
+    return repo + "/" + view + "/main/" + path
   }
   return defaultUrlTransform(url)
 }
 
-export default function Docs({ page }: { page: string }) {
-  const [active, label, , source] = pages.find(([key]) => key === page) ?? pages[0]
+function Prose({ text }: { text: string }) {
   return (
-    <main className="reader">
-      <title>{label + " · NDD UI"}</title>
+    <Markdown
+      remarkPlugins={[remarkGfm]}
+      urlTransform={resolveLink}
+      components={{
+        table: ({ node: _node, ...props }) => (
+          <div className="table-scroll">
+            <table {...props} />
+          </div>
+        ),
+      }}
+    >
+      {text}
+    </Markdown>
+  )
+}
+
+export function Catalog() {
+  return (
+    <div className="catalog">
+      {catalog.items.map((item) => (
+        <a key={item.name} href={"/components/" + item.name}>
+          <strong>
+            {item.title} <span aria-hidden="true">↗</span>
+          </strong>{" "}
+          {item.description}
+        </a>
+      ))}
+    </div>
+  )
+}
+
+export function ComponentGuide({ name }: { name: string }) {
+  const item = catalog.items.find((entry) => entry.name === name)!
+  const usage = components.split("\n## " + item.title + "\n")[1]?.split("\n## ")[0]
+  if (!usage?.trim()) throw new Error("Add an example for " + name + " to docs/components.md")
+  return (
+    <div className="reader detail">
+      <article>
+        <h2 id="install">Install {item.title}</h2>
+        <p>
+          Run this in a React TypeScript project with Node.js 22.12 or newer, npm and Git. The{" "}
+          <a href="/docs/cli">CLI</a> copies the editable file into your UI folder.
+        </p>
+        <pre>
+          <code>{"npx github:B-Mustafa/ndd-ui add " + name}</code>
+        </pre>
+        <p>
+          <a href={repo + "/blob/main/" + item.files[0].path}>View TypeScript source</a>
+          {" · "}
+          <a href={"/r/" + name + ".json"}>Registry JSON</a>
+          {" · "}
+          <a href="/docs/license">MIT license</a>
+        </p>
+        <h2>Usage</h2>
+        <p>Adjust the import path to your project.</p>
+        <Prose text={usage} />
+        <h2>Explore more components</h2>
+        <Catalog />
+      </article>
+    </div>
+  )
+}
+
+export default function Docs({ path }: { path: string }) {
+  const guide = guides.find((entry) => entry[0] === path)!
+  return (
+    <main className="reader" id="content">
       <nav aria-label="Documentation">
-        {pages.map(([key, name]) => (
-          <a key={key} href={"#/docs/" + key} aria-current={key === active ? "page" : undefined}>
+        {guides.map(([href, name]) => (
+          <a key={href} href={href} aria-current={href === path ? "page" : undefined}>
             {name}
           </a>
         ))}
       </nav>
       <article>
-        <Markdown
-          remarkPlugins={[remarkGfm]}
-          urlTransform={resolveLink}
-          components={{
-            table: (properties) => (
-              <div className="table-scroll">
-                <table {...properties} />
-              </div>
-            ),
-          }}
-        >
-          {source}
-        </Markdown>
+        {path === "/components" ? (
+          <>
+            <h1>React components</h1>
+            <p>
+              Try each interaction, then install its TypeScript source. Every component works
+              without a CSS framework or an animation library.
+            </p>
+            <Catalog />
+            <h2>Installation options</h2>
+            <p>
+              Use the <a href="/docs/cli">NDD UI CLI</a>, copy a source file from GitHub or use the{" "}
+              <a href="/docs/registry">shadcn registry</a>. Keep the MIT notice with the file.
+            </p>
+          </>
+        ) : (
+          <Prose text={guide[3]} />
+        )}
       </article>
     </main>
   )

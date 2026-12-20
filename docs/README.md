@@ -2,6 +2,8 @@
 
 NDD UI provides standalone React components written in TypeScript. Choose a component, copy its source or use the CLI, then change it in your own project.
 
+Try the [live playground](https://ndd-ui.vercel.app/) or [browse the catalog](https://ndd-ui.vercel.app/components).
+
 ## Quick start
 
 From a React TypeScript project with Node.js 22.12 or newer, npm and Git, run the following.
@@ -36,4 +38,4 @@ export default function App() {
 - [Privacy notice](privacy.md)
 - [Cookies and local storage](cookies.md)
 
-For a general question, [open an issue](https://github.com/B-Mustafa/ndd-ui/issues/new). Send sensitive questions to [NDD Studio](mailto:hello@nddstudio.in) instead.
+For a general question, [open an issue](https://github.com/B-Mustafa/ndd-ui/issues/new/choose). Send sensitive questions to [NDD Studio](mailto:hello@nddstudio.in) instead.
