@@ -14,12 +14,12 @@ function tokens(value: Prism.TokenStream): React.ReactNode {
       typeof part === "string" ? (
         part
       ) : (
-        <span key={i} className={"tok " + part.type}>
+        <span key={i} className={"tok-" + part.type}>
           {tokens(part.content)}
         </span>
       ),
     )
-  return <span className={"tok " + value.type}>{tokens(value.content)}</span>
+  return <span className={"tok-" + value.type}>{tokens(value.content)}</span>
 }
 
 export function highlight(text: string, lang = "tsx") {

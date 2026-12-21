@@ -209,7 +209,7 @@ test("the built client hydrates, opens navigation and updates playground code", 
   )
   code.click()
   await waitFor(() => doc.querySelector(".stage code")?.textContent.includes("#91e2bb"))
-  await waitFor(() => doc.querySelector(".stage .tok.keyword"))
+  await waitFor(() => doc.querySelector(".stage .tok-keyword"))
   doc.querySelector(".playground .saveitem").click()
   await waitFor(() => window.localStorage.getItem("nddui-saved") === '["silk-field"]')
   doc.querySelector(".tools button[aria-label='Switch to light mode']").click()
@@ -266,7 +266,17 @@ test("each install guide renders both commands, a manual path and highlighted us
         ),
     )
     assert.ok(doc.querySelector("article").textContent.includes(item.name + ".tsx"))
-    assert.ok(doc.querySelector("article .language-tsx .tok.keyword"))
+    assert.ok(doc.querySelector("article .language-tsx .tok-keyword"))
     assert.equal(doc.querySelectorAll(".devices button").length, 3)
   }
+})
+
+test("highlighted JSX cannot inherit the homepage badge or other UI classes", () => {
+  for (const [path, doc] of pages) {
+    const nodes = doc.querySelectorAll("pre code span")
+    for (const node of nodes) assert.match(node.className, /^tok-[a-z0-9-]+$/, path)
+  }
+  const code = pages.get("/components/prism-fold").querySelector(".language-tsx")
+  assert.ok(code.querySelector(".tok-tag"))
+  assert.equal(code.querySelector(".tag"), null)
 })

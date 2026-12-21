@@ -2339,52 +2339,52 @@ button:disabled {
     min-height: min(525px, 70vh);
   }
 }
-.tok.comment {
+.tok-comment {
   color: #9d9da9;
 }
-.tok.keyword,
-.tok.atrule,
-.tok.tag {
+.tok-keyword,
+.tok-atrule,
+.tok-tag {
   color: #ff9e63;
 }
-.tok.function,
-.tok.class-name,
-.tok.builtin {
+.tok-function,
+.tok-class-name,
+.tok-builtin {
   color: #94caff;
 }
-.tok.attr-name,
-.tok.number,
-.tok.boolean,
-.tok.property,
-.tok.constant {
+.tok-attr-name,
+.tok-number,
+.tok-boolean,
+.tok-property,
+.tok-constant {
   color: #dab5ff;
 }
-.tok.string,
-.tok.attr-value,
-.tok.template-string {
+.tok-string,
+.tok-attr-value,
+.tok-template-string {
   color: #91e2bb;
 }
-.tok.punctuation,
-.tok.operator {
+.tok-punctuation,
+.tok-operator {
   color: #c2c3cf;
 }
-[data-theme="light"] .reader .tok.comment {
+[data-theme="light"] .reader .tok-comment {
   color: #595d64;
 }
-[data-theme="light"] .reader :is(.tok.keyword, .tok.atrule, .tok.tag) {
+[data-theme="light"] .reader :is(.tok-keyword, .tok-atrule, .tok-tag) {
   color: #a54000;
 }
-[data-theme="light"] .reader :is(.tok.function, .tok.class-name, .tok.builtin) {
+[data-theme="light"] .reader :is(.tok-function, .tok-class-name, .tok-builtin) {
   color: #005697;
 }
 [data-theme="light"]
   .reader
-  :is(.tok.attr-name, .tok.number, .tok.boolean, .tok.property, .tok.constant) {
+  :is(.tok-attr-name, .tok-number, .tok-boolean, .tok-property, .tok-constant) {
   color: #7624a6;
 }
-[data-theme="light"] .reader :is(.tok.string, .tok.attr-value, .tok.template-string) {
+[data-theme="light"] .reader :is(.tok-string, .tok-attr-value, .tok-template-string) {
   color: #0e6744;
 }
-[data-theme="light"] .reader :is(.tok.punctuation, .tok.operator) {
+[data-theme="light"] .reader :is(.tok-punctuation, .tok-operator) {
   color: #444654;
 }
