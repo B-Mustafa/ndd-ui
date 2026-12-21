@@ -6,7 +6,15 @@ This page covers the NDD UI playground and documentation built from this reposit
 
 ## Browser storage
 
-The application sets no cookies and does not write to local storage, session storage or IndexedDB. It has no advertising or analytics scripts. Colors, speed, pause state and button counts live in memory and reset on reload.
+The app sets no cookies and has no advertising or analytics scripts. It uses local storage for three features in this browser.
+
+| Key | Purpose | How to clear |
+| --- | --- | --- |
+| `nddui-theme` | Light or dark appearance | Change the theme or clear site data |
+| `nddui-saved` | IDs of bookmarked examples | Remove each bookmark or clear site data |
+| `nddui-recent` | Up to four recent preview or guide IDs for quick links | Choose Clear recent pages in search or clear site data |
+
+These values stay in the browser until changed or cleared. Search terms are filtered locally. Custom preview settings live in memory. A shared link includes the color, density, speed and pause state in its URL.
 
 Your browser may keep cached files and browsing history, including the documentation URL. To remove them, use your browser’s history and site data controls. Clearing those records does not remove source files from a project.
 

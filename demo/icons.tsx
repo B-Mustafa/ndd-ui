@@ -1,0 +1,54 @@
+const paths = {
+  arrow: '<path d="M4 12h16m-7-7 7 7-7 7"/>',
+  search: '<circle cx="10.5" cy="10.5" r="7.3"/><path d="m16 16 5 5"/>',
+  sun: '<circle cx="12" cy="12" r="4.5"/><path d="M12 1v3m0 16v3M1 12h3m16 0h3M4 4l2 2m12 12 2 2M4 20l2-2M18 6l2-2"/>',
+  moon: '<path d="M20.8 13.1A9 9 0 0 1 10.9 3 9.1 9.1 0 1 0 20.8 13.1Z"/>',
+  bookmark: '<path d="M6 3h12a1 1 0 0 1 1 1v17l-7-4.5L5 21V4a1 1 0 0 1 1-1Z"/>',
+  chev: '<path d="m6 9 6 6 6-6"/>',
+  close: '<path d="m6 6 12 12M6 18 18 6"/>',
+  menu: '<path d="M3 7h18M3 17h18"/>',
+  layers: '<path d="m12 3 10 5-10 5L2 8Z M2 12l10 5 10-5M2 16l10 5 10-5"/>',
+  grid: '<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>',
+  blocks: '<rect x="3" y="3" width="18" height="18" rx="3"/><path d="M3 9h18M10 9v12"/>',
+  book: '<path d="M12 5C8 2.5 4 3.5 2 4v15c3-1 6-1.4 10 1 3.5-2.4 7-2 10-1V4c-3-1-6-1.3-10 1v15"/>',
+  copy: '<rect x="8" y="8" width="13" height="13" rx="2.5"/><path d="M15 5V4a1 1 0 0 0-1-1H5a2 2 0 0 0-2 2v9a1 1 0 0 0 1 1h1"/>',
+  expand: '<path d="M3 9V3h6M15 3h6v6M21 15v6h-6M9 21H3v-6"/>',
+  reset: '<path d="M3 5v6h6M3.5 10a8.5 8.5 0 1 1 1 7"/>',
+  pause: '<path d="M9 6v12m6-12v12" stroke-width="2.75"/>',
+  play: '<path d="M7 5v14l11-7z" fill="currentColor"/>',
+  wave: '<path d="M1 13C4 9 7 6 12 12s8 3 11-1" stroke-width="2"/>',
+  dot: '<path d="M4 6h.1M12 5h.1M20 7h.1M4 12h.1M12 11h.1M20 13h.1M4 18h.1M12 17h.1M20 19h.1" stroke-width="3"/>',
+  orbit:
+    '<ellipse cx="12" cy="12" rx="11" ry="5" transform="rotate(-35,12,12)"/><ellipse cx="12" cy="12" rx="11" ry="5" transform="rotate(35,12,12)"/>',
+  trail: '<path d="M3 14 14 3M5 20 20 5M14 19l6-6"/>',
+  glow: '<rect x="1.8" y="6.5" width="20.4" height="11" rx="5.5"/><path d="M10 12h4"/>',
+  card: '<rect x="2" y="5" width="20" height="14" rx="3"/><path d="M2 10h20M6 15h3"/>',
+  faq: '<path d="M3 5h18M3 12h9M3 19h18m-5-8 2 2 3-3"/>',
+  team: '<circle cx="9" cy="8" r="4"/><path d="M2 20a7 7 0 0 1 14 0m0-16a4 4 0 0 1 0 8m2 2q4 2 4 6"/>',
+  case: '<rect x="2" y="7" width="20" height="14" rx="2"/><path d="M8 7V3h8v4M3 13h18m-9-1v3"/>',
+  code: '<path d="m7 7-5 5 5 5m10-10 5 5-5 5M14 4l-4 16"/>',
+  settings:
+    '<path d="M4 7h9m4 0h3M4 17h3m4 0h9"/><circle cx="15" cy="7" r="2.5"/><circle cx="9" cy="17" r="2.5"/>',
+  key: '<rect x="1" y="5" width="22" height="14" rx="2"/><path d="M5 10h.2m4.6 0h.2m4.6 0h.2m4 0h.2M8 15h8"/>',
+  check: '<path d="m5 12 4 4L19 6"/>',
+  clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v6l4 2"/>',
+}
+
+export type Glyph = keyof typeof paths
+// Only static path data from the original NDD UI artwork.
+export function Icon({ name, size = 18 }: { name: Glyph; size?: number }) {
+  return (
+    <svg
+      aria-hidden="true"
+      width={size}
+      height={size}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.75"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      dangerouslySetInnerHTML={{ __html: paths[name] }}
+    />
+  )
+}

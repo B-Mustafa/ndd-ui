@@ -10,7 +10,7 @@ In a TypeScript project already [configured for shadcn](https://ui.shadcn.com/do
 npx shadcn@latest add https://ndd-ui.vercel.app/r/silk-field.json
 ```
 
-Replace `silk-field` with `glow-button` or `section-menu` to install another item. The shadcn CLI uses its own project configuration. The [NDD UI CLI](cli.md) uses its output directory rules instead. Pick one installation path for each component.
+Replace `silk-field` with another catalog name such as `orbit`, `flip-card` or `section-menu` to install another item. The shadcn CLI uses its own project configuration. The [NDD UI CLI](cli.md) uses its output directory rules instead. Pick one installation path for each component.
 
 ## Integrate a catalog
 

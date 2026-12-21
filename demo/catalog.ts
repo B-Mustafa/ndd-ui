@@ -1,0 +1,133 @@
+import registry from "../registry.json"
+import type { Glyph } from "./icons"
+
+export const repo = "https://github.com/B-Mustafa/ndd-ui"
+export const collections = [
+  {
+    id: "components",
+    label: "Components",
+    icon: "grid",
+    desc: "Interactive React components with editable TypeScript source. Install individually or copy the code.",
+  },
+  {
+    id: "blocks",
+    label: "Blocks",
+    icon: "blocks",
+    desc: "Free React sections for pricing, team selection and common questions. Copy each example into a single TSX file.",
+  },
+  {
+    id: "templates",
+    label: "Templates",
+    icon: "layers",
+    desc: "Free, single-page React starters for a creative portfolio and a product launch. Try each layout and copy its source.",
+  },
+] as const
+export const groups = [
+  ...collections,
+  { id: "docs", label: "Docs", icon: "book", desc: "Setup, accessibility and reference guides." },
+] as const
+export interface Entry {
+  id: string
+  group: string
+  label: string
+  icon: Glyph
+  desc: string
+  path: string
+  tags?: string
+}
+function entry(
+  group: string,
+  id: string,
+  label: string,
+  icon: Glyph,
+  desc: string,
+  tags?: string,
+): Entry {
+  return {
+    id,
+    group,
+    label,
+    icon,
+    desc,
+    tags,
+    path: id === "quick-start" ? "/docs" : "/" + group + "/" + id,
+  }
+}
+const component = (id: string, icon: Glyph, desc: string, tags: string) => {
+  const item = registry.items.find((x) => x.name === id)
+  if (!item) throw new Error("Missing registry entry for " + id)
+  return entry("components", id, item.title, icon, desc, tags)
+}
+export const items = [
+  component(
+    "silk-field",
+    "wave",
+    "Flowing threads of light",
+    "ribbon waves animation canvas background",
+  ),
+  component(
+    "dot-terrain",
+    "dot",
+    "Waves of light and shadow",
+    "dots grid animation particles background",
+  ),
+  component("orbit", "orbit", "Rings in motion", "sphere animation background"),
+  component(
+    "light-trails",
+    "trail",
+    "A stream of moving rays",
+    "streaks lines animation background",
+  ),
+  component("glow-button", "glow", "A pointer-lit button", "spotlight hover interaction"),
+  component("flip-card", "card", "Two views in one card", "interaction pass ticket"),
+  component("section-menu", "menu", "Keyboard-friendly navigation", "dropdown links disclosure"),
+  entry(
+    "blocks",
+    "pricing",
+    "Pricing toggle",
+    "card",
+    "Monthly and annual plans",
+    "subscription price billing",
+  ),
+  entry("blocks", "faq", "FAQ accordion", "faq", "Expandable answers", "collapse questions"),
+  entry("blocks", "team", "Team picker", "team", "Select project members", "invitation people"),
+  entry(
+    "templates",
+    "portfolio",
+    "Studio portfolio",
+    "case",
+    "A selection of design work",
+    "creative agency personal",
+  ),
+  entry("templates", "launch", "Product launch", "orbit", "A software landing page", "saas app"),
+]
+export const docs = [
+  entry("docs", "quick-start", "Quick start", "book", "Install your first component"),
+  entry("docs", "cli", "CLI", "code", "Copy source with npx"),
+  entry("docs", "customize", "Customization", "settings", "Style and share a preview"),
+  entry("docs", "shortcuts", "Keyboard shortcuts", "key", "Navigate without a mouse"),
+  entry("docs", "registry", "Registry", "layers", "Use the shadcn CLI"),
+  entry("docs", "contributing", "Contributing", "team", "Help improve the library"),
+]
+const sections: Entry[] = groups
+  .filter((g) => g.id !== "docs")
+  .map((g) => ({ ...g, path: "/" + g.id, group: "Library" }))
+export const destinations: Entry[] = [
+  ...items,
+  ...docs,
+  ...sections,
+  {
+    ...entry("Library", "saved", "Saved items", "bookmark", "Bookmarks on this browser"),
+    path: "/saved",
+  },
+  ...["brand", "security", "license", "licensing", "terms", "privacy", "cookies"].map((id) =>
+    entry(
+      "docs",
+      id,
+      id === "license" ? "MIT license" : id.charAt(0).toUpperCase() + id.slice(1),
+      "book",
+      "Documentation",
+    ),
+  ),
+  { ...entry("Library", "home", "Home", "grid", "NDD UI playground"), path: "/" },
+]

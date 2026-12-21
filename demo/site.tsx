@@ -1,13 +1,16 @@
 import { renderToStaticMarkup, renderToString } from "react-dom/server"
 import catalog from "../registry.json"
 import Docs, { ComponentGuide, guides } from "./docs"
-import { Navigation, Playground, repo } from "./playground"
+import { Navigation, Brand } from "./navigation"
+import { Playground } from "./playground"
+import { items, collections, repo } from "./catalog"
 
 export interface Page {
   path: string
   title: string
   description: string
   component?: string
+  collection?: string
   noindex?: boolean
 }
 
@@ -20,10 +23,37 @@ export const pages: Page[] = [
   },
   ...guides.map(([path, name, , , description, index]) => ({
     path,
+    collection: path === "/components" ? "components" : undefined,
     title: (path === "/components" ? "React component library" : name) + " · NDD UI",
     description,
     noindex: index === false,
   })),
+  ...collections
+    .slice(1)
+    .map((group) => ({
+      path: "/" + group.id,
+      collection: group.id,
+      title: "Free React " + group.label + " · NDD UI",
+      description: group.desc,
+    })),
+  {
+    path: "/saved",
+    collection: "saved",
+    title: "Saved items · NDD UI",
+    description: "Your bookmarked components, blocks and templates in this browser.",
+    noindex: true,
+  },
+  ...items
+    .filter((x) => x.group !== "components")
+    .map((item) => ({
+      path: item.path,
+      component: item.id,
+      title:
+        item.label + " · React " + (item.group === "blocks" ? "block" : "template") + " · NDD UI",
+      description:
+        item.desc +
+        ". Try this interactive React example and copy its standalone TypeScript source under the MIT license.",
+    })),
   ...catalog.items.map((item) => ({
     path: "/components/" + item.name,
     component: item.name,
@@ -50,76 +80,72 @@ export const pages: Page[] = [
 function Main({ page }: { page: Page }) {
   if (page.path === "/404")
     return (
-      <main id="content" className="hero">
+      <main id="content" className="hero inside">
         <h1>
           Page not found<span>.</span>
         </h1>
-        <a className="primary" href="/components">
-          Browse components →
-        </a>
+        <div className="cta">
+          <a href="/components" className="btn primary">
+            Browse components →
+          </a>
+        </div>
       </main>
     )
-  if (page.path !== "/" && !page.component) return <Docs path={page.path} />
-  const item = catalog.items.find((entry) => entry.name === page.component)
-  const playground = renderToString(<Playground only={page.component} />, {
-    identifierPrefix: "demo-",
-  })
+  if (!page.collection && !page.component && page.path !== "/") return <Docs path={page.path} />
+  const item = items.find((x) => x.id === page.component)
+  const group = collections.find((x) => x.id === (item?.group || page.collection))
+  const preview = renderToString(
+    <Playground only={page.component} collection={page.collection} />,
+    { identifierPrefix: "demo-" },
+  )
+  const registered = catalog.items.find((x) => x.name === page.component)
   return (
-    <main id="content">
-      {item ? (
-        <div className="hero component-hero">
-          <nav aria-label="Breadcrumb">
-            <a href="/components">Components</a> / {item.title}
+    <main id="content" className={page.collection ? "collection wrap" : item ? "detail wrap" : ""}>
+      {(item || page.collection) && (
+        <>
+          <nav aria-label="Breadcrumb" className="crumb">
+            <a href="/">NDD UI</a>
+            <span>/</span>
+            {item ? <a href={"/" + item.group}>{group?.label}</a> : "Library"}
+            {item && (
+              <>
+                <span>/</span>
+                {item.label}
+              </>
+            )}
           </nav>
-          <h1>
-            {item.title}
-            <span>.</span>
-          </h1>
-          <p>{item.description}</p>
-        </div>
-      ) : (
-        <div className="hero home">
-          <a href="/docs/license" className="badge">
-            <i /> Open source · MIT license ↗
-          </a>
-          <h1>
-            React components
-            <br /> with a pulse<span>.</span>
-          </h1>
-          <p>
-            Customize a component in your browser.
-            <br /> Copy the TypeScript source into your React project.
-          </p>
-          <div className="actions">
-            <a className="primary" href="/components">
-              Browse components <span>→</span>
-            </a>
-            <a href="/docs">Read docs</a>
-          </div>
-        </div>
+          <h1>{item?.label || group?.label || "Saved items"}</h1>
+          <p>{registered?.description || item?.desc || group?.desc || page.description}</p>
+        </>
       )}
       <div
         id="playground"
         data-only={page.component}
-        dangerouslySetInnerHTML={{ __html: playground }}
+        data-collection={page.collection}
+        dangerouslySetInnerHTML={{ __html: preview }}
       />
-      {item ? (
-        <ComponentGuide name={item.name} />
-      ) : (
-        <div className="library-links">
-          <h2>Explore the source</h2>
-          {catalog.items.map((entry) => (
-            <a key={entry.name} href={"/components/" + entry.name}>
-              <strong>{entry.title} ↗</strong>
-              <span>{entry.description}</span>
-            </a>
-          ))}
+      {registered ? (
+        <ComponentGuide name={registered.name} />
+      ) : item ? (
+        <div className="reader example-guide">
+          <article>
+            <h2>Use this {item.group === "blocks" ? "block" : "template"}</h2>
+            <p>
+              Choose Code and copy the complete example into <code>{item.id}.tsx</code>. Import its
+              default export in your React project. The labels and data are examples you can edit.
+              This preview runs locally in the browser.
+            </p>
+            <p>
+              <a href={repo + "/blob/main/demo/examples/" + item.id + ".tsx"}>TypeScript source</a>{" "}
+              · <a href="/docs/license">MIT license</a> ·{" "}
+              <a href={"/" + item.group}>All {item.group}</a>
+            </p>
+          </article>
         </div>
-      )}
+      ) : null}
     </main>
   )
 }
-
 function Site({ page }: { page: Page }) {
   const nav = renderToString(<Navigation path={page.path} />, { identifierPrefix: "nav-" })
   return (
@@ -127,26 +153,19 @@ function Site({ page }: { page: Page }) {
       <a className="skip" href="#content">
         Skip to content
       </a>
-      <header>
-        <a className="brand" href="/" aria-label="NDD UI home">
-          <img src="/brand/ndd-ui-dark.svg" alt="NDD UI" width="102" height="36" />
-        </a>
-        <nav
-          id="component-nav"
-          aria-label="Main"
-          data-path={page.path}
-          dangerouslySetInnerHTML={{ __html: nav }}
-        />
-        <a href="/docs">Docs</a>
-        <a className="github" aria-label="GitHub" href={repo}>
-          GitHub ↗
-        </a>
-      </header>
+      <div id="component-nav" data-path={page.path} dangerouslySetInnerHTML={{ __html: nav }} />
       <Main page={page} />
-      <footer>
-        <a href="https://nddstudio.in">Made by NDD Studio</a>
+      <footer className="wrap">
+        <Brand />
+        <a className="credit" href="https://nddstudio.in">
+          By NDD Studio
+        </a>
         <nav className="legal" aria-label="Project links">
           <a href="/components">Components</a>
+          <a href="/blocks">Blocks</a>
+          <a href="/templates">Templates</a>
+          <a href="/docs">Docs</a>
+          <button data-search>Search</button>
           <a href="/docs/contributing">Contribute</a>
           <a href="/docs/license">MIT license</a>
           <a href="/docs/terms">Terms</a>
@@ -155,6 +174,7 @@ function Site({ page }: { page: Page }) {
           <a href="/docs/security">Security</a>
         </nav>
       </footer>
+      <div id="notice" role="status" aria-live="polite"></div>
     </>
   )
 }
@@ -183,7 +203,7 @@ function Metadata({ page, preview }: { page: Page; preview: boolean }) {
         ]
       : [
           {
-            "@type": path === "/components" ? "CollectionPage" : "TechArticle",
+            "@type": page.collection ? "CollectionPage" : "TechArticle",
             url,
             headline: title,
             description,
@@ -203,10 +223,7 @@ function Metadata({ page, preview }: { page: Page; preview: boolean }) {
       />
       {path !== "/404" && <link rel="canonical" href={url} />}
       <meta property="og:site_name" content="NDD UI" />
-      <meta
-        property="og:type"
-        content={path === "/" || path === "/components" ? "website" : "article"}
-      />
+      <meta property="og:type" content={path === "/" || page.collection ? "website" : "article"} />
       <meta property="og:url" content={url} />
       <meta property="og:title" content={title} />
       <meta property="og:description" content={description} />

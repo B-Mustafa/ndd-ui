@@ -1,3 +1,7 @@
+import { DotTerrain } from "../registry/ui/dot-terrain"
+import { LightTrails } from "../registry/ui/light-trails"
+import { Orbit } from "../registry/ui/orbit"
+import { FlipCard } from "../registry/ui/flip-card"
 import test from "node:test"
 import assert from "node:assert/strict"
 import { JSDOM } from "jsdom"
@@ -105,69 +109,103 @@ test("button forwards events, respects reduced motion and disables native clicks
   assert.equal(clicks, 1)
 })
 
-test("field pauses offscreen, handles reduced motion and releases resources", (t) => {
-  const { w, root } = fixture(t)
+for (const Effect of [SilkField, DotTerrain, Orbit, LightTrails])
+  test(Effect.name + " pauses offscreen, handles reduced motion and releases resources", (t) => {
+    const { w, root } = fixture(t)
+    const media = Object.assign(new w.EventTarget(), { matches: true })
+    Object.assign(w, { matchMedia: () => media })
+    let strokes = 0,
+      observers = 0
+    const ctx = {
+      setTransform() {},
+      clearRect() {},
+      beginPath() {},
+      save() {},
+      restore() {},
+      arc() {},
+      ellipse() {},
+      scale() {},
+      translate() {},
+      rotate() {},
+      fill() {
+        strokes++
+      },
+      fillRect() {
+        strokes++
+      },
+      createLinearGradient() {
+        return { addColorStop() {} }
+      },
+      moveTo() {},
+      lineTo() {},
+      stroke() {
+        strokes++
+      },
+    }
+    Object.defineProperties(w.HTMLCanvasElement.prototype, {
+      clientWidth: { get: () => 360 },
+      clientHeight: { get: () => 220 },
+      getContext: { value: () => ctx },
+    })
+    const frames = new Map<number, FrameRequestCallback>()
+    let intersect: (entries: { isIntersecting: boolean }[]) => void
+    class Observer {
+      observe() {
+        observers++
+      }
+      disconnect() {
+        observers--
+      }
+    }
+    const stubs = {
+      ResizeObserver: Observer,
+      IntersectionObserver: class extends Observer {
+        constructor(callback: typeof intersect) {
+          super()
+          intersect = callback
+        }
+      },
+      requestAnimationFrame: (cb: FrameRequestCallback) => {
+        frames.set(1, cb)
+        return 1
+      },
+      cancelAnimationFrame: (id: number) => {
+        frames.delete(id)
+      },
+    }
+    Object.assign(globalThis, stubs)
+    t.after(() => {
+      for (const name of Object.keys(stubs)) Reflect.deleteProperty(globalThis, name)
+    })
+    act(() => root.render(<Effect density={Number.NaN} />))
+    assert.ok(strokes > 0)
+    assert.equal(frames.size, 0)
+    media.matches = false
+    media.dispatchEvent(new w.Event("change"))
+    assert.equal(frames.size, 1)
+    intersect!([{ isIntersecting: false }])
+    assert.equal(frames.size, 0)
+    intersect!([{ isIntersecting: true }])
+    assert.equal(frames.size, 1)
+    act(() => root.render(<Effect paused />))
+    assert.equal(frames.size, 0)
+    act(() => root.render(null))
+    assert.equal(observers, 0)
+  })
+
+test("Flip Card exposes only the active face and works without motion", (t) => {
+  const { w, root, node } = fixture(t)
   const media = Object.assign(new w.EventTarget(), { matches: true })
   Object.assign(w, { matchMedia: () => media })
-  let strokes = 0,
-    observers = 0
-  const ctx = {
-    setTransform() {},
-    clearRect() {},
-    beginPath() {},
-    moveTo() {},
-    lineTo() {},
-    stroke() {
-      strokes++
-    },
-  }
-  Object.defineProperties(w.HTMLCanvasElement.prototype, {
-    clientWidth: { get: () => 360 },
-    clientHeight: { get: () => 220 },
-    getContext: { value: () => ctx },
-  })
-  const frames = new Map<number, FrameRequestCallback>()
-  let intersect: (entries: { isIntersecting: boolean }[]) => void
-  class Observer {
-    observe() {
-      observers++
-    }
-    disconnect() {
-      observers--
-    }
-  }
-  const stubs = {
-    ResizeObserver: Observer,
-    IntersectionObserver: class extends Observer {
-      constructor(callback: typeof intersect) {
-        super()
-        intersect = callback
-      }
-    },
-    requestAnimationFrame: (cb: FrameRequestCallback) => {
-      frames.set(1, cb)
-      return 1
-    },
-    cancelAnimationFrame: (id: number) => {
-      frames.delete(id)
-    },
-  }
-  Object.assign(globalThis, stubs)
-  t.after(() => {
-    for (const name of Object.keys(stubs)) Reflect.deleteProperty(globalThis, name)
-  })
-  act(() => root.render(<SilkField density={Number.NaN} />))
-  assert.ok(strokes > 0)
-  assert.equal(frames.size, 0)
-  media.matches = false
-  media.dispatchEvent(new w.Event("change"))
-  assert.equal(frames.size, 1)
-  intersect!([{ isIntersecting: false }])
-  assert.equal(frames.size, 0)
-  intersect!([{ isIntersecting: true }])
-  assert.equal(frames.size, 1)
-  act(() => root.render(<SilkField paused />))
-  assert.equal(frames.size, 0)
-  act(() => root.render(null))
-  assert.equal(observers, 0)
+  const changes: boolean[] = []
+  act(() => root.render(<FlipCard front="Front" back="Back" onFlip={(v) => changes.push(v)} />))
+  const trigger = node.querySelector("button")!
+  const face = () => trigger.querySelector<HTMLElement>('[aria-hidden="false"]')!
+  assert.equal(face().textContent, "Front")
+  assert.equal(face().style.transition, "none")
+  act(() => trigger.click())
+  assert.equal(trigger.getAttribute("aria-pressed"), "true")
+  assert.equal(face().textContent, "Back")
+  act(() => trigger.click())
+  assert.deepEqual(changes, [true, false])
 })

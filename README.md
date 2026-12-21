@@ -21,6 +21,12 @@ NDD UI is an open-source collection of React components by [NDD Studio](https://
 | [Silk Field](https://ndd-ui.vercel.app/components/silk-field) | Draws a flowing ribbon on canvas. Adjust its density, color and speed. | [silk-field.tsx](registry/ui/silk-field.tsx) |
 | [Glow Button](https://ndd-ui.vercel.app/components/glow-button) | Follows the pointer with a soft highlight while preserving native button behavior. | [glow-button.tsx](registry/ui/glow-button.tsx) |
 | [Section Menu](https://ndd-ui.vercel.app/components/section-menu) | Opens a list of links with optional descriptions, arrow keys and Escape. | [section-menu.tsx](registry/ui/section-menu.tsx) |
+| [Dot Terrain](https://ndd-ui.vercel.app/components/dot-terrain) | Animates waves of dots behind a hero or across a canvas. | [dot-terrain.tsx](registry/ui/dot-terrain.tsx) |
+| [Orbit](https://ndd-ui.vercel.app/components/orbit) | Draws a rotating sphere of rings. | [orbit.tsx](registry/ui/orbit.tsx) |
+| [Light Trails](https://ndd-ui.vercel.app/components/light-trails) | Animates a field of diagonal streaks. | [light-trails.tsx](registry/ui/light-trails.tsx) |
+| [Flip Card](https://ndd-ui.vercel.app/components/flip-card) | Reveals a second face on click, tap or keyboard activation. | [flip-card.tsx](registry/ui/flip-card.tsx) |
+
+The [blocks](https://ndd-ui.vercel.app/blocks) and [templates](https://ndd-ui.vercel.app/templates) are standalone TSX examples. Use Code to copy them directly. The CLI installs the seven components above.
 
 ## Use a component
 
@@ -80,7 +86,7 @@ npm ci
 npm run dev
 ```
 
-Open the local address Vite prints. Select **Docs** for the built-in reference and policies. The demo uses all three source files directly. Run `npm run check` for component tests, registry consistency, TypeScript and the static site build and checks for broken links, page metadata and sitemap coverage. Run `npm run preview` after building for a local preview. See the [publishing guide](docs/publishing.md) for URLs and indexing.
+Open the local address Vite prints. Select **Docs** for the built-in reference and policies. The demo uses all seven component source files directly. Run `npm run check` for component tests, registry consistency, TypeScript and the static site build and checks for broken links, page metadata and sitemap coverage. Run `npm run preview` after building for a local preview. See the [publishing guide](docs/publishing.md) for URLs and indexing.
 
 ## Documentation and policies
 
@@ -90,6 +96,6 @@ The MIT license applies now. The website terms, privacy notice and cookie policy
 
 ## Project scope
 
-This is the free component library. Future Pro page sections, blocks and templates will be developed separately. Everything in this repository is available under the [MIT license](LICENSE).
+This is the free component library. Future Pro page sections, blocks and templates will be developed separately. The source and examples are available under the [MIT license](LICENSE). The bundled Inter fonts use the [SIL Open Font License](public/fonts/Inter-LICENSE.txt).
 
 [Report a bug](https://github.com/B-Mustafa/ndd-ui/issues/new?template=bug.yml) · [Suggest a component](https://github.com/B-Mustafa/ndd-ui/issues/new?template=component.yml) · [Contributing guide](CONTRIBUTING.md)

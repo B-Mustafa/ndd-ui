@@ -1,6 +1,8 @@
 import Markdown, { defaultUrlTransform } from "react-markdown"
 import remarkGfm from "remark-gfm"
 import catalog from "../registry.json"
+import customize from "../docs/customize.md?raw"
+import shortcuts from "../docs/shortcuts.md?raw"
 import overview from "../docs/README.md?raw"
 import cli from "../docs/cli.md?raw"
 import components from "../docs/components.md?raw"
@@ -13,7 +15,7 @@ import cookies from "../docs/cookies.md?raw"
 import mit from "../LICENSE?raw"
 import security from "../SECURITY.md?raw"
 import contributing from "../CONTRIBUTING.md?raw"
-import { repo } from "./playground"
+import { repo } from "./catalog"
 
 const license = "# MIT license\n\n" + mit.trim().replace(/^MIT License\s+/, "")
 
@@ -39,6 +41,20 @@ export const guides = [
     "components.md",
     components,
     "Browse open-source React components with live demos, TypeScript examples, install commands and accessibility notes for each interaction.",
+  ],
+  [
+    "/docs/customize",
+    "Customization",
+    "customize.md",
+    customize,
+    "Adjust React background colors, density and motion. Share a configured preview or copy usage code with the selected values.",
+  ],
+  [
+    "/docs/shortcuts",
+    "Keyboard shortcuts",
+    "shortcuts.md",
+    shortcuts,
+    "Search NDD UI, navigate menus, bookmark examples and close expanded React previews with a keyboard.",
   ],
   [
     "/docs/registry",
@@ -161,7 +177,7 @@ export function ComponentGuide({ name }: { name: string }) {
   const usage = components.split("\n## " + item.title + "\n")[1]?.split("\n## ")[0]
   if (!usage?.trim()) throw new Error("Add an example for " + name + " to docs/components.md")
   return (
-    <div className="reader detail">
+    <div className="reader example-guide">
       <article>
         <h2 id="install">Install {item.title}</h2>
         <p>
@@ -191,14 +207,17 @@ export function ComponentGuide({ name }: { name: string }) {
 export default function Docs({ path }: { path: string }) {
   const guide = guides.find((entry) => entry[0] === path)!
   return (
-    <main className="reader" id="content">
-      <nav aria-label="Documentation">
-        {guides.map(([href, name]) => (
-          <a key={href} href={href} aria-current={href === path ? "page" : undefined}>
-            {name}
-          </a>
-        ))}
-      </nav>
+    <main className="reader docs wrap" id="content">
+      <aside>
+        <h2>Documentation</h2>
+        <nav aria-label="Documentation">
+          {guides.map(([href, name]) => (
+            <a key={href} href={href} aria-current={href === path ? "page" : undefined}>
+              {name}
+            </a>
+          ))}
+        </nav>
+      </aside>
       <article>
         {path === "/components" ? (
           <>

@@ -1,192 +1,576 @@
-import { useState } from "react"
+import { useEffect, useRef, useState } from "react"
 import { SilkField } from "../registry/ui/silk-field"
+import { DotTerrain } from "../registry/ui/dot-terrain"
+import { Orbit } from "../registry/ui/orbit"
+import { LightTrails } from "../registry/ui/light-trails"
+import { FlipCard } from "../registry/ui/flip-card"
 import { GlowButton } from "../registry/ui/glow-button"
 import { SectionMenu } from "../registry/ui/section-menu"
-import catalog from "../registry.json"
+import Pricing from "./examples/pricing"
+import Faq from "./examples/faq"
+import Team from "./examples/team"
+import Portfolio from "./examples/portfolio"
+import Launch from "./examples/launch"
+import { items, collections, type Entry } from "./catalog"
+import { Icon } from "./icons"
+import { Save, useSaved, notice } from "./preferences"
 
-export const repo = "https://github.com/B-Mustafa/ndd-ui"
-const links = catalog.items.map(({ name, title, description }) => ({
-  label: title,
-  href: "/components/" + name,
-  description,
-}))
+const effects: Partial<Record<string, typeof SilkField>> = {
+  "silk-field": SilkField,
+  "dot-terrain": DotTerrain,
+  orbit: Orbit,
+  "light-trails": LightTrails,
+}
+const examples: Partial<Record<string, () => React.JSX.Element>> = {
+  pricing: Pricing,
+  faq: Faq,
+  team: Team,
+  portfolio: Portfolio,
+  launch: Launch,
+}
+const raw = import.meta.glob<string>(["../registry/ui/*.tsx", "./examples/*.tsx"], {
+  query: "?raw",
+  import: "default",
+})
+const colors = ["#ff8618", "#eeeef2", "#b5d7ff", "#d4b6fa", "#91e2bb"]
+const defaults = { color: colors[0], speed: 0.8, density: 48, paused: false }
+type Settings = typeof defaults
+const fill = { height: "100%", aspectRatio: "auto" }
+const links = items
+  .filter((x) => x.group === "components")
+  .slice(0, 3)
+  .map((x) => ({ label: x.label, href: x.path }))
+const componentName = (name: string) =>
+  name
+    .split("-")
+    .map((s) => s[0].toUpperCase() + s.slice(1))
+    .join("")
 
-export function Navigation({ path }: { path: string }) {
+export function settingsFromUrl(query: string): Settings {
+  const params = new URLSearchParams(query)
+  const color = params.get("color") || ""
+  const value = (key: "density" | "speed", min: number, max: number, scale: number) => {
+    const s = params.get(key)
+    const n = Number(s)
+    return s && Number.isFinite(n) && n >= min && n <= max
+      ? Math.round(n * scale) / scale
+      : defaults[key]
+  }
+  return {
+    color: /^[0-9a-f]{6}$/i.test(color) ? "#" + color : defaults.color,
+    density: value("density", 8, 96, 1),
+    speed: value("speed", 0, 3, 10),
+    paused: params.get("paused") === "1",
+  }
+}
+
+function usage(item: Entry, settings: Settings) {
+  const name = componentName(item.id)
+  const { color, speed, density, paused } = settings
+  const props: Record<string, string> = {
+    "glow-button": ">Try me</GlowButton>",
+    "flip-card": ' front="Studio Pass" back="Member 0128" />',
+    "section-menu": ' label="Browse" items={' + JSON.stringify(links, null, 2) + "} />",
+  }
+  const body =
+    props[item.id] ??
+    ' color="' +
+      color +
+      '" density={' +
+      density +
+      "} speed={" +
+      speed +
+      "}" +
+      (paused ? " paused" : "") +
+      " />"
   return (
-    <SectionMenu
-      label="Components"
-      currentHref={path}
-      items={[{ label: "All components", href: "/components" }, ...links]}
-    />
+    '"use client"\n\nimport { ' +
+    name +
+    ' } from "@/components/ui/' +
+    item.id +
+    '"\n\nexport default function Example() {\n  return (\n    <' +
+    name +
+    body +
+    "\n  )\n}"
   )
 }
 
-const fieldStyle = { background: "#050505", height: "100%", aspectRatio: "auto" }
-const colors = ["#ff7116", "#fff5df", "#8bc5ff", "#c1a5ff", "#91e2bb"]
+function Example({ item }: { item: Entry }) {
+  const [count, update] = useState(0)
+  const Demo = examples[item.id]
+  if (Demo) return <Demo />
+  if (item.id === "glow-button")
+    return (
+      <GlowButton
+        onClick={() => update(count + 1)}
+        style={{ fontSize: 18, borderColor: "#ff8b42a8" }}
+      >
+        {count ? "Clicked " + count + "×" : "Hover here"}
+      </GlowButton>
+    )
+  if (item.id === "flip-card")
+    return (
+      <FlipCard
+        front={
+          <>
+            <b>Forma</b>
+            <strong style={{ fontSize: 26 }}>Studio Pass</strong>
+          </>
+        }
+        back={
+          <>
+            <b>Member 0128</b>
+            <span>Design studio access</span>
+          </>
+        }
+      />
+    )
+  if (item.id === "section-menu") return <SectionMenu label="Browse components" items={links} />
+  throw new Error("Missing preview for " + item.id)
+}
 
-function Field() {
-  const [color, setColor] = useState(colors[0])
-  const [paused, setPaused] = useState(false)
-  const [density, setDensity] = useState(48)
-  const [speed, setSpeed] = useState(0.8)
-  const [copy, setCopy] = useState("Copy code")
-  const [code, setCode] = useState(false)
-  const snippet =
-    'import { SilkField } from "@/components/ui/silk-field"\n\n' +
-    "export function Background() {\n  return (\n    <SilkField\n" +
-    '      color="' +
-    color +
-    '"\n      density={' +
-    density +
-    "}\n      speed={" +
-    speed +
-    "}" +
-    (paused ? "\n      paused" : "") +
-    "\n    />\n  )\n}"
-  async function copyCode() {
-    try {
-      await navigator.clipboard.writeText(snippet)
-      setCopy("Copied")
-    } catch {
-      setCopy("Select code to copy")
+function Tile({ item }: { item: Entry }) {
+  const [hover, setHover] = useState(false)
+  const Effect = effects[item.id]
+  return (
+    <article
+      className="tile"
+      onPointerEnter={() => setHover(true)}
+      onPointerLeave={() => setHover(false)}
+    >
+      <div className="mini" inert aria-hidden="true">
+        {Effect ? (
+          <Effect style={fill} density={32} paused={!hover} />
+        ) : (
+          <div className={"host " + item.group}>
+            <Example item={item} />
+          </div>
+        )}
+      </div>
+      <a className="caption" href={item.path}>
+        <b>{item.label}</b>
+        <span>{item.desc}</span>
+      </a>
+      <Save item={item} />
+    </article>
+  )
+}
+
+function Gallery({ category }: { category: string }) {
+  const saved = useSaved()
+  const list =
+    category === "saved"
+      ? saved
+          .slice()
+          .reverse()
+          .flatMap((id) => items.filter((x) => x.id === id))
+      : category === "featured"
+        ? ["orbit", "flip-card", "dot-terrain"].map((id) => items.find((i) => i.id === id)!)
+        : items.filter((x) => x.group === category)
+  return list.length ? (
+    <div className="tiles">
+      {list.map((x) => (
+        <Tile key={x.id} item={x} />
+      ))}
+    </div>
+  ) : (
+    <div className="blank">
+      <Icon name="bookmark" size={30} />
+      <h2>No saved items yet</h2>
+      <p>Use a bookmark button to keep an example in this browser.</p>
+      <a className="btn primary" href="/components">
+        Browse components
+      </a>
+    </div>
+  )
+}
+
+function SettingsPanel({
+  value,
+  change,
+  reduced,
+}: {
+  value: Settings
+  change: (v: Settings) => void
+  reduced: boolean
+}) {
+  const [tune, show] = useState(false)
+  const running = !value.paused && !reduced && value.speed > 0
+  const play = () => change({ ...value, paused: running, speed: value.speed || defaults.speed })
+  return (
+    <>
+      <div className={"inspector" + (tune ? " shown" : "")} id="inspector">
+        <div className="controls-top">
+          <b>Customize</b>
+          <button
+            aria-label="Reset settings"
+            title="Reset settings"
+            onClick={() => change(defaults)}
+          >
+            <Icon name="reset" size={16} />
+          </button>
+        </div>
+        <div className="tone">Color</div>
+        <div className="swatches">
+          {colors.map((color, i) => (
+            <button
+              key={color}
+              aria-label={["Orange", "White", "Blue", "Lavender", "Mint"][i]}
+              aria-pressed={value.color === color}
+              style={{ background: color }}
+              onClick={() => change({ ...value, color })}
+            />
+          ))}
+          <input
+            aria-label="Custom color"
+            type="color"
+            value={value.color}
+            onChange={(e) => change({ ...value, color: e.target.value })}
+          />
+        </div>
+        {(["speed", "density"] as const).map((key) => (
+          <label key={key}>
+            {key === "speed" ? "Speed" : "Density"}
+            <output>{value[key]}</output>
+            <input
+              type="range"
+              value={value[key]}
+              min={key === "speed" ? 0 : 8}
+              max={key === "speed" ? 3 : 96}
+              step={key === "speed" ? 0.1 : 1}
+              onChange={(e) => change({ ...value, [key]: e.target.valueAsNumber })}
+            />
+          </label>
+        ))}
+        <div className="anim">
+          {reduced ? "Reduced motion is on" : "Animate"}
+          <button
+            role="switch"
+            aria-label="Animate"
+            disabled={reduced}
+            aria-checked={running}
+            onClick={play}
+          />
+        </div>
+      </div>
+      {!reduced && (
+        <button className="pause" aria-label={running ? "Pause" : "Play"} onClick={play}>
+          <Icon name={running ? "pause" : "play"} size={17} />
+        </button>
+      )}
+      <button
+        data-action="tune"
+        aria-label="Customize"
+        aria-expanded={tune}
+        aria-controls="inspector"
+        onClick={() => show(!tune)}
+      >
+        <Icon name={tune ? "close" : "settings"} />
+      </button>
+    </>
+  )
+}
+
+function Workspace({
+  item,
+  settings,
+  change,
+}: {
+  item: Entry
+  settings: Settings
+  change: (v: Settings) => void
+}) {
+  const [code, showCode] = useState(false)
+  const [source, showSource] = useState(item.group !== "components")
+  const [text, setText] = useState("")
+  const [error, fail] = useState(false)
+  const [full, expand] = useState(false)
+  const [reduced, reduce] = useState(false)
+  const panel = useRef<HTMLElement>(null)
+  const button = useRef<HTMLButtonElement>(null)
+  const Effect = effects[item.id]
+  const isComponent = item.group === "components"
+  const displayed = source ? text : usage(item, settings)
+  const fullLabel = full ? "Exit full screen" : "Expand preview"
+  useEffect(() => {
+    const media = window.matchMedia("(prefers-reduced-motion: reduce)")
+    const sync = () => reduce(media.matches)
+    sync()
+    media.addEventListener("change", sync)
+    return () => media.removeEventListener("change", sync)
+  }, [])
+  useEffect(() => {
+    if (!source || text) return
+    const path = (isComponent ? "../registry/ui/" : "./examples/") + item.id + ".tsx"
+    let cancelled = false
+    raw[path]()
+      .then((value) => {
+        if (!cancelled) setText(value)
+      })
+      .catch(() => fail(true))
+    return () => {
+      cancelled = true
     }
-    window.setTimeout(() => setCopy("Copy code"), 1800)
+  }, [source, text, item, isComponent])
+  useEffect(() => {
+    if (!full) return
+    const element = panel.current!
+    const outside: HTMLElement[] = []
+    for (
+      let node: HTMLElement | null = element;
+      node && node !== document.body;
+      node = node.parentElement
+    ) {
+      for (const sibling of node.parentElement!.children) {
+        if (
+          sibling instanceof window.HTMLElement &&
+          sibling !== node &&
+          sibling.id !== "notice" &&
+          !sibling.inert
+        ) {
+          sibling.inert = true
+          outside.push(sibling)
+        }
+      }
+    }
+    function exit(e: KeyboardEvent) {
+      if (e.key === "Escape" && !e.defaultPrevented) expand(false)
+    }
+    window.addEventListener("keydown", exit)
+    button.current?.focus({ preventScroll: true })
+    return () => {
+      window.removeEventListener("keydown", exit)
+      outside.forEach((el) => (el.inert = false))
+      button.current?.focus({ preventScroll: true })
+    }
+  }, [full])
+  async function copy() {
+    if (!displayed) {
+      showCode(true)
+      return
+    }
+    try {
+      await navigator.clipboard.writeText(displayed)
+      notice(source ? "Source copied" : "Usage copied · Install the component first")
+    } catch {
+      showCode(true)
+      window.requestAnimationFrame(() => {
+        const el = panel.current?.querySelector("pre code")
+        if (el) {
+          const range = document.createRange()
+          range.selectNodeContents(el)
+          const selection = window.getSelection()
+          selection?.removeAllRanges()
+          selection?.addRange(range)
+          notice("Code selected. Use Ctrl+C or ⌘C.")
+        }
+      })
+    }
   }
-  function reset() {
-    setColor(colors[0])
-    setPaused(false)
-    setDensity(48)
-    setSpeed(0.8)
+  async function share() {
+    const url = new URL(item.path, location.origin)
+    url.search = new URLSearchParams({
+      color: settings.color.slice(1),
+      speed: String(settings.speed),
+      density: String(settings.density),
+      paused: settings.paused ? "1" : "0",
+    }).toString()
+    try {
+      await navigator.clipboard.writeText(url.href)
+      notice("Link copied with your settings")
+    } catch {
+      window.prompt("Copy this link", url.href)
+    }
   }
   return (
-    <section id="silk-field" className="showcase" aria-label="Silk Field playground">
-      <div className="title">
-        <h2>
-          <svg width="30" height="16" aria-hidden="true" viewBox="0 0 30 16">
-            <path d="M1 9Q8 0 15 8T29 7" stroke="#ff8618" fill="none" strokeWidth="2.2" />
-          </svg>
-          Silk Field
-        </h2>
-        <div className="switch" role="group" aria-label="Silk Field display">
-          <button aria-pressed={!code} onClick={() => setCode(false)}>
+    <section
+      id={item.id}
+      ref={panel}
+      className={"playground" + (full ? " full" : "")}
+      aria-label={item.label + " playground"}
+      role={full ? "dialog" : undefined}
+      aria-modal={full || undefined}
+    >
+      <div className="bar">
+        <div className="barname">
+          <Icon name={item.icon} size={26} />
+          <h2>{item.label}</h2>
+        </div>
+        <div className="seg switch" role="group" aria-label="Display">
+          <button
+            aria-pressed={!code}
+            onClick={() => {
+              showCode(false)
+              if (isComponent) showSource(false)
+            }}
+          >
             Preview
           </button>
-          <button aria-pressed={code} onClick={() => setCode(true)}>
+          <button aria-pressed={code} onClick={() => showCode(true)}>
             Code
           </button>
         </div>
-        <a href="/components/silk-field#install">
-          Install <span aria-hidden="true">↗</span>
-        </a>
-      </div>
-      <div className="workspace">
-        <div className="stage">
-          {code ? (
-            <>
-              <button className="copy" onClick={copyCode} aria-live="polite">
-                {copy}
-              </button>
-              <pre tabIndex={0}>
-                <code>{snippet}</code>
-              </pre>
-            </>
-          ) : (
-            <SilkField
-              color={color}
-              density={density}
-              speed={speed}
-              paused={paused}
-              style={fieldStyle}
-            />
+        <div className="baracts">
+          <Save item={item} />
+          {Effect && (
+            <button
+              className="ico"
+              onClick={share}
+              title="Copy link with settings"
+              aria-label="Copy link with settings"
+            >
+              <svg
+                width={17}
+                height={17}
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth={2}
+                strokeLinecap="round"
+                aria-hidden="true"
+              >
+                <path d="M10 13a5 5 0 0 0 7 0l4-4a5 5 0 1 0-7-7l-2 2M14 11a5 5 0 0 0-7 0l-4 4a5 5 0 1 0 7 7l2-2" />
+              </svg>
+            </button>
           )}
-        </div>
-        <div className="controls">
-          <div>
-            <strong>Customize</strong>
-            <button onClick={reset}>Reset</button>
-          </div>
-          <div className="palette" role="group" aria-label="Color">
-            {colors.map((value, index) => (
-              <button
-                key={value}
-                aria-label={["Orange", "Cream", "Blue", "Lilac", "Mint"][index]}
-                aria-pressed={value === color}
-                style={{ backgroundColor: value }}
-                onClick={() => setColor(value)}
-              />
-            ))}
-            <input
-              aria-label="Custom color"
-              type="color"
-              value={color}
-              onChange={(e) => setColor(e.target.value)}
-            />
-          </div>
-          <label>
-            Speed <span>{speed.toFixed(1)}</span>
-            <input
-              type="range"
-              min={0}
-              max={3}
-              step={0.1}
-              value={speed}
-              onChange={(e) => setSpeed(e.target.valueAsNumber)}
-            />
-          </label>
-          <label>
-            Density <span>{density}</span>
-            <input
-              type="range"
-              min={8}
-              max={96}
-              value={density}
-              onChange={(e) => setDensity(e.target.valueAsNumber)}
-            />
-          </label>
-          <button className="pause" onClick={() => setPaused(!paused)}>
-            {paused ? "Play animation" : "Pause animation"}
+          <button
+            data-action="copy"
+            onClick={copy}
+            title={source ? "Copy source" : "Copy usage"}
+            aria-label="Copy code"
+          >
+            <Icon name="copy" size={16} />
+            <span>Copy code</span>
           </button>
-          <p className="reduced">Reduced motion is on.</p>
+          <button
+            className="ico"
+            ref={button}
+            title={fullLabel}
+            aria-label={fullLabel}
+            onClick={() => expand(!full)}
+          >
+            <Icon name={full ? "close" : "expand"} size={17} />
+          </button>
         </div>
+      </div>
+      <div className="stage">
+        {!code ? (
+          <div className="view">
+            {Effect ? (
+              <>
+                <Effect className="activeCanvas" style={fill} {...settings} />
+                <SettingsPanel value={settings} change={change} reduced={reduced} />
+              </>
+            ) : (
+              <div className={"host " + item.group}>
+                <Example item={item} />
+              </div>
+            )}
+          </div>
+        ) : (
+          <div className="source-pane">
+            <div className="file-actions">
+              {isComponent ? (
+                <>
+                  <button aria-pressed={!source} onClick={() => showSource(false)}>
+                    Usage
+                  </button>
+                  <button aria-pressed={source} onClick={() => showSource(true)}>
+                    Source
+                  </button>
+                  <a href={item.path + "#install"}>Install ↗</a>
+                </>
+              ) : (
+                <span>{item.id}.tsx · MIT</span>
+              )}
+            </div>
+            <pre tabIndex={0} aria-label="React code">
+              <code>
+                {displayed || (error ? "Source unavailable. Reload to retry." : "Loading source…")}
+              </code>
+            </pre>
+          </div>
+        )}
       </div>
     </section>
   )
 }
 
-function Example({ name }: { name: string }) {
-  const [count, setCount] = useState(0)
-  if (name === "glow-button") {
+export function Playground({ only, collection }: { only?: string; collection?: string }) {
+  const [settings, change] = useState(defaults)
+  const [light, theme] = useState(false)
+  useEffect(() => {
+    change(settingsFromUrl(window.location.search))
+    const sync = () => theme(document.documentElement.dataset.theme === "light")
+    sync()
+    window.addEventListener("ndd-theme", sync)
+    return () => window.removeEventListener("ndd-theme", sync)
+  }, [])
+  if (collection)
     return (
-      <GlowButton onClick={() => setCount((c) => c + 1)}>
-        {count ? "Clicked " + count + "×" : "Try me"}
-      </GlowButton>
+      <>
+        <nav className="filters" aria-label="Library sections">
+          {[...collections, { id: "saved", icon: "bookmark" as const, label: "Saved" }].map((g) => (
+            <a key={g.id} href={"/" + g.id} aria-current={collection === g.id ? "page" : undefined}>
+              <Icon name={g.icon} size={16} />
+              {g.label}
+            </a>
+          ))}
+        </nav>
+        <Gallery category={collection} />
+      </>
     )
-  }
-  if (name === "section-menu") return <SectionMenu label="Browse components" items={links} />
-  throw new Error("Missing playground for " + name)
-}
-
-export function Playground({ only }: { only?: string }) {
+  const item = items.find((x) => x.id === (only || "silk-field"))!
+  const workspace = <Workspace item={item} settings={settings} change={change} />
+  if (only) return workspace
   return (
     <>
-      {(!only || only === "silk-field") && <Field />}
-      {only !== "silk-field" && (
-        <div className={only ? "single" : "pair"}>
-          {catalog.items
-            .filter((item) => item.name !== "silk-field" && (!only || only === item.name))
-            .map(({ name, title }) => (
-              <section key={name} id={name}>
-                <div className="title">
-                  <h2>{title}</h2>
-                  <a href={"/components/" + name + "#install"}>Install ↗</a>
-                </div>
-                <div className="sample">
-                  <Example name={name} />
-                </div>
-              </section>
-            ))}
+      <section className="hero">
+        <div id="landscape">
+          <DotTerrain
+            variant="edges"
+            light={light}
+            speed={0.62}
+            paused={settings.paused || settings.speed === 0}
+            color={settings.color}
+            style={fill}
+          />
         </div>
-      )}
+        <div className="inside">
+          <a className="tag" href="/components/silk-field">
+            <em />
+            New <span>·</span> Silk Field <span>↗</span>
+          </a>
+          <h1>
+            React components
+            <br /> with a pulse<span>.</span>
+          </h1>
+          <p>
+            Animated components, blocks, and templates for React.
+            <br /> Customize in your browser and copy the code.
+          </p>
+          <div className="cta">
+            <a className="btn primary" href="/components">
+              Browse components
+              <Icon name="arrow" />
+            </a>
+            <a className="btn" href="/docs">
+              <Icon name="book" size={19} />
+              Read docs
+            </a>
+          </div>
+        </div>
+      </section>
+      <div className="screen">{workspace}</div>
+      <section className="more wrap">
+        <div className="rowTitle">
+          <h2>Explore the library</h2>
+          <a href="/components">
+            All components <span>↗</span>
+          </a>
+        </div>
+        <Gallery category="featured" />
+      </section>
     </>
   )
 }

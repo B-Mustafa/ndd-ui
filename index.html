@@ -1,9 +1,17 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme="dark">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="theme-color" content="#090909" />
+    <script>
+      try {
+        if (localStorage.getItem("nddui-theme") === "light")
+          document.documentElement.dataset.theme = "light"
+      } catch {}
+    </script>
+    <link rel="preload" href="/fonts/inter-400.woff" as="font" type="font/woff" crossorigin />
+    <link rel="preload" href="/fonts/inter-700.woff" as="font" type="font/woff" crossorigin />
     <link rel="icon" type="image/png" sizes="48x48" href="/favicon.png" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />

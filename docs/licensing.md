@@ -15,6 +15,8 @@ Each component includes the full MIT notice in its source. The CLI and shadcn re
 
 The software is provided as is. Read the full license for the warranty and liability terms. Dependencies and tools have their own licenses. Check the actual dependencies you redistribute.
 
+The website bundles Inter under the [SIL Open Font License](../public/fonts/Inter-LICENSE.txt). The standalone components do not require downloading the font.
+
 ## Future commercial products
 
 There is no Pro license or checkout in this repository. Any future separately distributed paid sections or templates would need their own license. The current MIT grant on these files remains in place.

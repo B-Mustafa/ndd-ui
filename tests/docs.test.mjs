@@ -54,3 +54,29 @@ test("all documentation pages render, and internal links are valid", async () =>
     await server.close()
   }
 })
+
+test("the library, shortcuts and shared settings resolve to real pages", async () => {
+  const server = await createServer({
+    server: { middlewareMode: true, hmr: false, watch: null },
+    optimizeDeps: { noDiscovery: true },
+    appType: "custom",
+  })
+  try {
+    const { settingsFromUrl } = await server.ssrLoadModule("/demo/playground.tsx")
+    const { destinations } = await server.ssrLoadModule("/demo/catalog.ts")
+    const { pages } = await server.ssrLoadModule("/demo/site.tsx")
+    for (const x of destinations)
+      assert.ok(
+        pages.some((p) => p.path === x.path),
+        x.path,
+      )
+    const val = settingsFromUrl("?color=91e2bb&speed=1.5&density=60&paused=1")
+    assert.deepEqual(val, { color: "#91e2bb", speed: 1.5, density: 60, paused: true })
+    assert.deepEqual(
+      settingsFromUrl("?color=%22%3E&speed=Infinity&density=-1"),
+      settingsFromUrl(""),
+    )
+  } finally {
+    await server.close()
+  }
+})

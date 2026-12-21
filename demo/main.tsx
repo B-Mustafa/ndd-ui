@@ -1,11 +1,17 @@
 import { hydrateRoot } from "react-dom/client"
-import { Navigation, Playground } from "./playground"
+import { Navigation } from "./navigation"
+import { Playground } from "./playground"
 
 function legacyDocs() {
   const match = /^#\/docs(?:\/([a-z-]+))?$/.exec(location.hash)
   if (!match) return false
   const slug = match[1] || "start"
-  const route = slug === "components" ? "/components" : slug === "start" ? "/docs" : "/docs/" + slug
+  const route =
+    slug === "components"
+      ? "/components"
+      : slug === "start" || slug === "quick-start"
+        ? "/docs"
+        : "/docs/" + slug
   location.replace(route + location.search)
   return true
 }
@@ -16,8 +22,15 @@ if (!legacyDocs()) {
   hydrateRoot(nav, <Navigation path={nav.dataset.path!} />, { identifierPrefix: "nav-" })
   const demo = document.getElementById("playground")
   if (demo)
-    hydrateRoot(demo, <Playground only={demo.dataset.only} />, { identifierPrefix: "demo-" })
+    hydrateRoot(
+      demo,
+      <Playground only={demo.dataset.only} collection={demo.dataset.collection} />,
+      { identifierPrefix: "demo-" },
+    )
 
+  document
+    .querySelector("[data-search]")
+    ?.addEventListener("click", () => window.dispatchEvent(new window.Event("ndd-search")))
   // Enhance static code examples without shipping the Markdown parser.
   for (const block of document.querySelectorAll(".reader pre")) {
     if (!navigator.clipboard?.writeText) break

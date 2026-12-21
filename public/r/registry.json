@@ -38,6 +38,54 @@
           "type": "registry:ui"
         }
       ]
+    },
+    {
+      "name": "dot-terrain",
+      "type": "registry:ui",
+      "title": "Dot Terrain",
+      "description": "Layered waves of animated dots for full-width backgrounds or the edges of a hero.",
+      "files": [
+        {
+          "path": "registry/ui/dot-terrain.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "orbit",
+      "type": "registry:ui",
+      "title": "Orbit",
+      "description": "An animated sphere of elliptical rings with adjustable density, speed and color.",
+      "files": [
+        {
+          "path": "registry/ui/orbit.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "light-trails",
+      "type": "registry:ui",
+      "title": "Light Trails",
+      "description": "A canvas of diagonal light streaks with adjustable color, speed and density.",
+      "files": [
+        {
+          "path": "registry/ui/light-trails.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "flip-card",
+      "type": "registry:ui",
+      "title": "Flip Card",
+      "description": "A two-sided card that flips on click, tap, Enter or Space and respects reduced motion.",
+      "files": [
+        {
+          "path": "registry/ui/flip-card.tsx",
+          "type": "registry:ui"
+        }
+      ]
     }
   ]
 }

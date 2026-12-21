@@ -8,8 +8,9 @@ This notice describes the code in NDD Studio’s open-source NDD UI repository, 
 
 | Activity | Information involved | Purpose and storage |
 | --- | --- | --- |
-| Try a component | Motion preferences, canvas size, pointer position, selected settings and menu state | The browser uses these values to render the example. The demo keeps them in memory and resets them on reload. |
-| Read documentation | Requested page path | Your browser can keep the URL in its history. The demo has no reading history database. |
+| Try a component | Motion preferences, canvas size, pointer position, selected settings and menu state | The browser uses these values to render the example. The demo keeps them in memory. Shared preview links include the chosen settings in the requested URL. |
+| Read documentation | Requested page path | Your browser can keep the URL in its history. |
+| Browse and save examples | Theme, bookmarked IDs and up to four recent example or guide IDs | Local storage in this browser makes these choices available on later visits. The app does not upload the stored list. |
 | Run the installer | Component names, selected directory, whether a source directory exists and the contents of conflicting target files | The CLI checks local paths, compares existing files and writes the components you request. It sends no project contents to NDD Studio. |
 | Download source or tools | Requests to GitHub, npm or another registry that your tools use | Providers handle downloads, caching and service security according to their policies. |
 | Open an issue or pull request | Public profile, submitted text, commits, attachments and any details you include | Maintainers use these to review changes, diagnose problems and preserve project history. |
@@ -25,7 +26,7 @@ Public contributions are available to other people. Messages to NDD Studio pass 
 
 ## Retention and control
 
-Playground controls reset on reload. Installed components remain in your project until you change or delete them. Your package manager can retain downloads and command logs. See the [cookies and storage policy](cookies.md).
+Playground controls reset on reload or use settings provided by the URL. Clear recent pages from search, remove bookmarks from Saved or clear the browser’s site data. Installed components remain in your project until you change or delete them. Your package manager can retain downloads and command logs. See the [cookies and storage policy](cookies.md).
 
 Public contributions may remain in Git history, forks, caches and backups even after an original post is edited. Email is kept as needed to handle the request, resolve disputes or comply with applicable obligations. This project does not specify a fixed mailbox deletion schedule.
 

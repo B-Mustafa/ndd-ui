@@ -7,7 +7,7 @@ const read = (file) => readFileSync("dist/" + file, "utf8")
 const catalog = JSON.parse(read("r/registry.json"))
 const origin = new URL(process.env.SITE_URL || catalog.homepage).origin
 const preview = process.env.VERCEL_ENV === "preview"
-const noindex = ["/404", "/docs/terms", "/docs/privacy", "/docs/cookies"]
+const noindex = ["/404", "/saved", "/docs/terms", "/docs/privacy", "/docs/cookies"]
 const pages = new Map()
 for (const file of readdirSync("dist", { recursive: true })) {
   if (!file.endsWith(".html")) continue
@@ -97,6 +97,12 @@ test("the built client hydrates, opens navigation and updates playground code", 
     MutationObserver: window.MutationObserver,
   }
   Object.assign(globalThis, globals)
+  window.HTMLDialogElement.prototype.showModal = function () {
+    this.setAttribute("open", "")
+  }
+  window.HTMLDialogElement.prototype.close = function () {
+    this.removeAttribute("open")
+  }
   const errors = []
   const report = console.error
   console.error = (...parts) => {
@@ -121,9 +127,51 @@ test("the built client hydrates, opens navigation and updates playground code", 
   }
   nav.click()
   await waitFor(() => nav.getAttribute("aria-expanded") === "true")
+  assert.ok(doc.querySelector("#panel-components a[href='/components/orbit']"))
+  nav.click()
+  await waitFor(() => nav.getAttribute("aria-expanded") === "false")
+  const mint = doc.querySelector('button[aria-label="Mint"]')
+  mint.click()
+  await waitFor(() => mint.getAttribute("aria-pressed") === "true")
   code.click()
-  await waitFor(() => doc.querySelector(".stage pre"))
-  doc.querySelector('button[aria-label="Mint"]').click()
-  await waitFor(() => doc.querySelector(".stage code").textContent.includes("#91e2bb"))
+  await waitFor(() => doc.querySelector(".stage code")?.textContent.includes("#91e2bb"))
+  doc.querySelector(".playground .saveitem").click()
+  await waitFor(() => window.localStorage.getItem("nddui-saved") === '["silk-field"]')
+  doc.querySelector(".tools button[aria-label='Switch to light mode']").click()
+  await waitFor(() => doc.documentElement.dataset.theme === "light")
+  window.dispatchEvent(
+    new window.KeyboardEvent("keydown", { key: "k", ctrlKey: true, bubbles: true }),
+  )
+  await waitFor(() => doc.querySelector("#command[open]"))
+  const input = doc.querySelector("#command input")
+  Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype, "value").set.call(
+    input,
+    "pricing",
+  )
+  input.dispatchEvent(new window.Event("input", { bubbles: true }))
+  await waitFor(() =>
+    doc.querySelector("#matches [role=option]")?.textContent.includes("Pricing toggle"),
+  )
+  doc.querySelector("#command button[aria-label='Close search']").click()
+  await waitFor(() => !doc.querySelector("#command[open]"))
+  doc.querySelector(".file-actions button:last-of-type").click()
+  await waitFor(() =>
+    doc.querySelector(".stage code")?.textContent.includes("export function SilkField"),
+  )
+  doc.querySelector('button[aria-label="Expand preview"]').click()
+  await waitFor(() => doc.querySelector(".playground.full"))
+  window.dispatchEvent(new window.KeyboardEvent("keydown", { key: "Escape", bubbles: true }))
+  await waitFor(() => !doc.querySelector(".playground.full"))
   assert.deepEqual(errors, [])
+})
+test("each free example has a live demo, source and a listing", () => {
+  for (const group of ["blocks", "templates"]) {
+    const links = pages.get("/" + group).querySelectorAll(".tile a")
+    assert.equal(links.length, group === "blocks" ? 3 : 2)
+    for (const a of links) {
+      const doc = pages.get(new URL(a.href).pathname)
+      assert.ok(doc.querySelector(".stage .host button,.stage .host summary"))
+      assert.match(doc.querySelector("article a").href, /demo\/examples\/.+\.tsx$/)
+    }
+  }
 })
