@@ -13,6 +13,18 @@ const outputs = new Map([
   ["jsx/registry.json", jsxIndex],
 ])
 
+// Fail review builds on unexpected examples, including accidental private ZIP exports.
+if (check) {
+  const allowed = ["faq.tsx", "launch.tsx", "portfolio.tsx", "pricing.tsx", "team.tsx"]
+  const examples = await readdir(join(root, "demo/examples"))
+  for (const file of examples)
+    if (!allowed.includes(file))
+      throw new Error("Review new free example before publishing: " + file)
+  for (const file of await readdir(join(root, "public"), { recursive: true })) {
+    if (/\.(zip|gz|tar|jsx|tsx|map|sql)$|(?:^|\/)(private|pro|secure)\//i.test(file))
+      throw new Error("Unapproved public file: " + file)
+  }
+}
 // Only package files explicitly listed in the public catalog.
 for (const item of index.items) {
   if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(item.name) || outputs.has(item.name + ".json")) {

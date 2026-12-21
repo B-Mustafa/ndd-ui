@@ -19,7 +19,7 @@ export const collections = [
     id: "templates",
     label: "Templates",
     icon: "layers",
-    desc: "Free, single-page React starters for a creative portfolio and a product launch. Try each layout and copy its source.",
+    desc: "Explore React website templates on a draggable canvas and download free MIT starters for a creative portfolio or product launch.",
   },
 ] as const
 export const groups = [
@@ -58,7 +58,26 @@ const component = (id: string, icon: Glyph, desc: string, tags: string) => {
   if (!item) throw new Error("Missing registry entry for " + id)
   return entry("components", id, item.title, icon, desc, tags)
 }
+const typeAndMotion = new Set(["type-tide", "split-flap", "vinyl-dial"])
 export const items = [
+  component(
+    "type-tide",
+    "tide",
+    "Scrub a variable font",
+    "animated text typography variable weight wave lettering",
+  ),
+  component(
+    "split-flap",
+    "flap",
+    "Mechanical text display",
+    "animated text typography airport departure board flip clock",
+  ),
+  component(
+    "vinyl-dial",
+    "vinyl",
+    "A circular range control",
+    "rotary slider record volume pointer music knob interaction",
+  ),
   component(
     "silk-field",
     "wave",
@@ -126,6 +145,14 @@ export const items = [
   ),
   entry("templates", "launch", "Product launch", "orbit", "A software landing page", "saas app"),
 ]
+const components = items.filter((item) => item.group === "components")
+export const componentSections = {
+  "Type & motion": components.filter((item) => typeAndMotion.has(item.id)),
+  Interface: components.filter(
+    (item) => !typeAndMotion.has(item.id) && !/background|trefoil/.test(item.tags || ""),
+  ),
+  Backgrounds: components.filter((item) => /background|trefoil/.test(item.tags || "")),
+}
 export const docs = [
   entry("docs", "quick-start", "Quick start", "book", "Install your first component"),
   entry("docs", "cli", "CLI", "code", "Copy source with npx"),
@@ -160,7 +187,13 @@ export const destinations: Entry[] = [
     entry(
       "docs",
       id,
-      id === "license" ? "MIT license" : id.charAt(0).toUpperCase() + id.slice(1),
+      id === "license"
+        ? "MIT license"
+        : id === "licensing"
+          ? "License guide"
+          : id === "brand"
+            ? "Brand assets"
+            : id.charAt(0).toUpperCase() + id.slice(1),
       "book",
       "Documentation",
     ),

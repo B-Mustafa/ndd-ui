@@ -31,6 +31,9 @@ test("Compare Slider clamps the starting point and announces changes to the nati
     ),
   )
   const slider = node.querySelector("input")!
+  const rail = node.querySelector<HTMLElement>('[aria-hidden="true"] > span')!
+  assert.equal(rail.style.left, "100%")
+  assert.equal(rail.style.opacity, "0")
   assert.equal(slider.type, "range")
   assert.equal(slider.value, "100")
   assert.equal(slider.getAttribute("aria-label"), "Color grade")
@@ -44,4 +47,15 @@ test("Compare Slider clamps the starting point and announces changes to the nati
     node.querySelector<HTMLElement>('[style*="clip-path"]')!.style.clipPath,
     "inset(0 65% 0 0)",
   )
+
+  assert.equal(rail.style.left, "35%")
+  assert.equal(rail.style.opacity, "1")
+  act(() => {
+    Object.getOwnPropertyDescriptor(w.HTMLInputElement.prototype, "value")!.set!.call(slider, "0")
+    slider.dispatchEvent(new w.Event("input", { bubbles: true }))
+  })
+  assert.equal(slider.getAttribute("aria-valuetext"), "0% before, 100% after")
+  assert.equal(rail.style.left, "0%")
+  assert.equal(rail.style.opacity, "0")
+  assert.deepEqual(changes, [35, 0])
 })

@@ -57,7 +57,10 @@ export function FlipCard({
     padding: "calc(2 * var(--ndd-space, .7rem))",
     borderRadius: "var(--ndd-radius,18px)",
     backfaceVisibility: "hidden",
-    transition: reduced ? "none" : "transform .55s cubic-bezier(.2,.6,.2,1)",
+    position: "relative",
+    WebkitBackfaceVisibility: "hidden",
+    boxShadow: "0 14px 34px -10px #0006",
+    transition: reduced ? "none" : "box-shadow 620ms ease-in-out",
     overflowWrap: "anywhere",
   }
   return (
@@ -80,7 +83,8 @@ export function FlipCard({
         padding: 0,
         width: "min(100%, 320px)",
         aspectRatio: "1.6",
-        perspective: 900,
+        perspective: 1150,
+        opacity: 1,
         outlineOffset: 4,
         ...style,
       }}
@@ -97,26 +101,37 @@ export function FlipCard({
         {label}
       </span>
       <span
-        aria-hidden={flipped}
         style={{
-          ...face,
-          textShadow: "0 1px 5px #111",
-          transform: flipped ? "rotateY(-180deg)" : "rotateY(0)",
-          background:
-            "repeating-radial-gradient(at 10% 10%,#ffb90020,#fff1 2px,transparent 3px,transparent 6px),linear-gradient(120deg,#301d1b,var(--ndd-accent,#b63604) 65%,var(--ndd-accent,#e87328))",
+          display: "grid",
+          transformStyle: "preserve-3d",
+          transform: flipped ? "rotateY(-180deg)" : "rotateY(0deg)",
+          transition: reduced ? "none" : "transform 720ms cubic-bezier(.38,.06,.22,1)",
         }}
       >
-        {front}
-      </span>
-      <span
-        aria-hidden={!flipped}
-        style={{
-          ...face,
-          background: "#292929",
-          transform: flipped ? "rotateY(0)" : "rotateY(180deg)",
-        }}
-      >
-        {back}
+        <span
+          aria-hidden={flipped}
+          style={{
+            ...face,
+            textShadow: "0 1px 5px #111",
+            transform: "translateZ(.5px)",
+            boxShadow: flipped ? "0 5px 12px -6px #0004" : face.boxShadow,
+            background:
+              "repeating-radial-gradient(at 10% 10%,#ffb90020,#fff1 2px,transparent 3px,transparent 6px),linear-gradient(120deg,#301d1b,var(--ndd-accent,#b63604) 65%,var(--ndd-accent,#e87328))",
+          }}
+        >
+          {front}
+        </span>
+        <span
+          aria-hidden={!flipped}
+          style={{
+            ...face,
+            background: "#292929",
+            transform: "rotateY(180deg) translateZ(.5px)",
+            boxShadow: flipped ? face.boxShadow : "0 5px 12px -6px #0004",
+          }}
+        >
+          {back}
+        </span>
       </span>
     </button>
   )

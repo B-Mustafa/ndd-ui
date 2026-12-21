@@ -1,0 +1,278 @@
+/* Identical link hierarchy for the pinned sidebar and the left-hand drawer. */
+.nav-brand {
+  display: flex;
+  align-items: center;
+  gap: clamp(10px, 1.1vw, 19px);
+  flex: none;
+}
+#nav .navgroup > .studio-link {
+  padding-right: 1px;
+}
+#nav .navgroup > [data-nav] {
+  padding: 0;
+  width: 26px;
+  min-height: 32px;
+}
+#nav .navgroup > [data-nav]:hover {
+  background: var(--bg2);
+}
+.sidebar-toggle {
+  color: var(--dim);
+}
+.directory {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: var(--line2) transparent;
+  scroll-padding: 18px;
+  padding-bottom: 32px;
+}
+.directory:not(:hover, :focus-within) {
+  scrollbar-color: transparent transparent;
+}
+.directory > div + div {
+  padding-top: 14px;
+  margin-top: 14px;
+  border-top: 1px solid var(--line);
+}
+.directory :is(a, summary) {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  min-height: 34px;
+  padding: 6px 10px;
+  border-radius: 7px;
+  font-size: 0.875rem;
+  line-height: 1.35;
+  font-weight: 450;
+  letter-spacing: -0.017em;
+  color: var(--secondary);
+  outline-offset: -2px;
+}
+.directory summary {
+  cursor: pointer;
+  list-style: none;
+  color: var(--dim);
+  user-select: none;
+  font-size: 0.815rem;
+  font-weight: 520;
+}
+.directory summary::-webkit-details-marker {
+  display: none;
+}
+.directory .directory-heading,
+.directory .directory-docs summary {
+  color: var(--fg);
+  font-size: 0.91rem;
+  font-weight: 595;
+}
+.directory .directory-heading span {
+  font-size: 0.75rem;
+  font-weight: 475;
+  font-variant-numeric: tabular-nums;
+  color: var(--dim);
+  margin-left: auto;
+}
+.directory details + details,
+.directory > div:not(.directory-docs) details {
+  margin-top: 8px;
+}
+.directory :is(a, summary) svg {
+  color: var(--dim);
+  flex: none;
+}
+.directory summary svg {
+  margin-left: auto;
+  transition: transform 220ms;
+}
+.directory details:not([open]) summary svg {
+  transform: rotate(-90deg);
+}
+.directory :is(a, summary):hover {
+  color: var(--fg);
+  background: var(--bg2);
+}
+.directory a[aria-current] {
+  color: var(--fg);
+  font-weight: 550;
+  background: color-mix(in srgb, var(--brand) 10%, var(--bg));
+}
+.directory a[aria-current] :is(svg, span) {
+  color: var(--brand);
+}
+.directory .directory-heading[aria-current] {
+  color: var(--brand);
+}
+
+#mobile {
+  position: fixed;
+  inset: 0 auto 0 0;
+  margin: 0;
+  padding: 0 18px;
+  width: min(352px, 91vw);
+  max-width: none;
+  height: 100dvh;
+  max-height: none;
+  background: var(--panel);
+  border: 0;
+  border-right: 1px solid var(--line);
+  border-radius: 0;
+  overflow: hidden;
+}
+#mobile[open] {
+  display: flex;
+  flex-direction: column;
+}
+#mobile .drawerbar,
+#mobile .find {
+  flex: none;
+}
+#mobile .drawerbar .brand img {
+  width: 84px;
+  height: auto;
+}
+#mobile .directory {
+  margin: 0 -8px;
+  padding: 0 8px max(30px, env(safe-area-inset-bottom));
+  flex: 1;
+}
+#mobile .directory :is(a, summary) {
+  min-height: 42px;
+  font-size: 0.95rem;
+}
+#mobile .directory summary {
+  font-size: 0.87rem;
+}
+@media (prefers-reduced-motion: no-preference) {
+  #mobile[open] {
+    animation: sidebar-in 260ms cubic-bezier(0.18, 0.75, 0.22, 1);
+  }
+  #mobile[open]::backdrop {
+    animation: sidebar-shade 200ms ease-out;
+  }
+  @keyframes sidebar-in {
+    from {
+      transform: translateX(-100%);
+    }
+  }
+  @keyframes sidebar-shade {
+    from {
+      opacity: 0;
+    }
+  }
+  @supports (interpolate-size: allow-keywords) {
+    .directory details::details-content {
+      interpolate-size: allow-keywords;
+      overflow: hidden;
+      height: 0;
+      transition:
+        height 230ms cubic-bezier(0.26, 0.7, 0.26, 1),
+        content-visibility 230ms allow-discrete;
+    }
+    .directory details[open]::details-content {
+      height: auto;
+    }
+  }
+}
+.library-layout .shelf {
+  display: none;
+}
+.guide .docs {
+  display: block;
+  max-width: 760px;
+  padding-block: 0;
+}
+.guide {
+  padding-block: 30px 84px;
+}
+.library-layout.collection #playground {
+  margin-top: 36px;
+}
+.library-layout .component-index {
+  container: library / inline-size;
+}
+.component-index section:first-child {
+  margin-top: 0;
+}
+@media (min-width: 901px) {
+  .library-layout {
+    --directory-width: clamp(208px, 17.8vw, 270px);
+    position: relative;
+    padding-top: 36px;
+    min-height: calc(100dvh - var(--header));
+  }
+  html:has(.sidebar-toggle[aria-expanded="true"]) .library-layout {
+    padding-left: calc(var(--directory-width) + clamp(30px, 3.5vw, 70px));
+  }
+  html:has(.sidebar-toggle[aria-expanded="true"]) .shelf {
+    display: block;
+    position: absolute;
+    inset: 0 auto 0 0;
+    width: var(--directory-width);
+    border-right: 1px solid var(--line);
+  }
+  .shelf .directory {
+    position: sticky;
+    top: calc(var(--header) + 1px);
+    max-height: calc(100dvh - var(--header) - 1px);
+    padding: 21px clamp(12px, 1.3vw, 22px) 34px 0;
+  }
+  html:has(.sidebar-toggle[aria-expanded="false"]) .guide .docs {
+    margin: auto;
+  }
+}
+@container library (900px < width <= 1080px) {
+  .component-index .sample-grid[data-set] .sample:nth-child(n) {
+    grid-column: span 4;
+  }
+  .component-index .sample-grid[data-set] .sample:nth-child(n) .sample-body {
+    --art-height: 318px;
+  }
+}
+@container library (560px < width <= 900px) {
+  .component-index .sample-grid {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+  }
+  .component-index .sample-grid[data-set] .sample:nth-child(n) {
+    grid-column: span 6;
+  }
+  .component-index .sample-grid[data-set] .piece-split-flap:nth-child(n) {
+    grid-column: 1/-1;
+  }
+  .component-index .sample-grid[data-set] .sample:nth-child(n) .sample-body {
+    --art-height: clamp(311px, 39cqw, 378px);
+  }
+}
+@container library (width <= 560px) {
+  .component-index .sample-grid[data-set] .sample:nth-child(n) {
+    grid-column: 1/-1;
+  }
+}
+@media (max-width: 900px) {
+  .sidebar-toggle {
+    display: none;
+  }
+  .nav-brand {
+    gap: 9px;
+  }
+  .nav-brand .burger {
+    width: 38px;
+    height: 42px;
+    margin-left: -8px;
+  }
+  .library-layout.collection {
+    padding-top: 28px;
+  }
+}
+@media (max-width: 380px) {
+  .top .tools {
+    gap: 2px;
+  }
+  .top .nav-brand {
+    gap: 5px;
+  }
+}
+[data-theme="light"] .directory a[aria-current] :is(svg, span),
+[data-theme="light"] .directory .directory-heading[aria-current] {
+  color: #a33f06;
+}

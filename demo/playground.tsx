@@ -1,57 +1,42 @@
+import { ComponentIndex, effectColors, Filmstrip, HomeSections } from "./home"
+import { effects, Example, readSample, type SampleState } from "./showcase"
+import { Canvas, PosterLink } from "./canvas"
 import { useEffect, useRef, useState } from "react"
 import { useLanguage, LanguagePicker } from "./language"
-import { ContourKnot } from "../registry/ui/contour-knot"
-import StepperDemo from "./samples/stepper"
-import { PrismFold } from "../registry/ui/prism-fold"
-import CompareDemo from "./samples/compare-slider"
-import TabsDemo from "./samples/motion-tabs"
 import { Installer } from "./installer"
 import { Code } from "./code"
-import { SilkField } from "../registry/ui/silk-field"
-import { DotTerrain } from "../registry/ui/dot-terrain"
-import { Orbit } from "../registry/ui/orbit"
-import { LightTrails } from "../registry/ui/light-trails"
-import FlipCardDemo from "./samples/flip-card"
-import GlowButtonDemo from "./samples/glow-button"
-import SectionMenuDemo from "./samples/section-menu"
-import Pricing from "./examples/pricing"
-import Faq from "./examples/faq"
-import Team from "./examples/team"
-import Portfolio from "./examples/portfolio"
-import Launch from "./examples/launch"
-import { items, collections, type Entry } from "./catalog"
+import { items, type Entry } from "./catalog"
 import { Icon } from "./icons"
 import { Save, useSaved, notice } from "./preferences"
 
-export const effects: Partial<Record<string, typeof SilkField>> = {
-  "contour-knot": ContourKnot,
-  "prism-fold": PrismFold,
-  "silk-field": SilkField,
-  "dot-terrain": DotTerrain,
-  orbit: Orbit,
-  "light-trails": LightTrails,
-}
-const examples: Partial<Record<string, () => React.JSX.Element>> = {
-  stepper: StepperDemo,
-  "glow-button": GlowButtonDemo,
-  "flip-card": FlipCardDemo,
-  "section-menu": SectionMenuDemo,
-  "compare-slider": CompareDemo,
-  "motion-tabs": TabsDemo,
-  pricing: Pricing,
-  faq: Faq,
-  team: Team,
-  portfolio: Portfolio,
-  launch: Launch,
-}
-const raw = import.meta.glob<string>(["../registry/ui/*.tsx", "./examples/*.tsx"], {
-  query: "?raw",
-  import: "default",
-})
-const rawJsx = import.meta.glob<string>(["../registry/ui/*.tsx", "./examples/*.tsx"], {
-  query: "?ndd-jsx",
-  import: "default",
-})
+const raw = import.meta.glob<string>(
+  [
+    "../registry/ui/*.tsx",
+    "./examples/portfolio.tsx",
+    "./examples/launch.tsx",
+    "./examples/faq.tsx",
+    "./examples/team.tsx",
+    "./examples/pricing.tsx",
+  ],
+  {
+    query: "?raw",
+    import: "default",
+  },
+)
+const rawJsx = import.meta.glob<string>(
+  [
+    "../registry/ui/*.tsx",
+    "./examples/portfolio.tsx",
+    "./examples/launch.tsx",
+    "./examples/faq.tsx",
+    "./examples/team.tsx",
+    "./examples/pricing.tsx",
+  ],
+  {
+    query: "?ndd-jsx",
+    import: "default",
+  },
+)
 const samples = import.meta.glob<string>("./samples/*.tsx", {
   query: "?raw",
   import: "default",
@@ -94,9 +79,17 @@ export function settingsFromUrl(query: string): Settings {
   }
 }
 
-export function usage(item: Entry, settings: Settings) {
+export function usage(item: Entry, settings: Settings, live?: SampleState) {
   const sample = samples["./samples/" + item.id + ".tsx"]
-  if (sample) return sample.replace("../../registry/ui/", "@/components/ui/")
+  if (sample) {
+    const standalone = sample.replace("../../registry/ui/", "@/components/ui/")
+    if (!live) return standalone
+    // Use a function replacement so text containing $& or $' stays literal.
+    return standalone.replace(
+      /^const initial = .+$/m,
+      () => "const initial = " + JSON.stringify(live),
+    )
+  }
   const name = componentName(item.id)
   const { color, speed, density, paused } = settings
   const body =
@@ -121,12 +114,6 @@ export function usage(item: Entry, settings: Settings) {
   )
 }
 
-export function Example({ item }: { item: Entry }) {
-  const Demo = examples[item.id]
-  if (Demo) return <Demo />
-  throw new Error("Missing preview for " + item.id)
-}
-
 function Tile({ item }: { item: Entry }) {
   const [hover, setHover] = useState(false)
   const Effect = effects[item.id]
@@ -140,7 +127,7 @@ function Tile({ item }: { item: Entry }) {
         {Effect ? (
           <Effect style={fill} density={32} paused={!hover} />
         ) : (
-          <div className={"host " + item.group}>
+          <div className={"host " + item.group + " demo-" + item.id}>
             <Example item={item} />
           </div>
         )}
@@ -162,11 +149,7 @@ function Gallery({ category }: { category: string }) {
           .slice()
           .reverse()
           .flatMap((id) => items.filter((x) => x.id === id))
-      : category === "featured"
-        ? ["prism-fold", "compare-slider", "motion-tabs"].map(
-            (id) => items.find((i) => i.id === id)!,
-          )
-        : items.filter((x) => x.group === category)
+      : items.filter((x) => x.group === category)
   return list.length ? (
     <div className="tiles">
       {list.map((x) => (
@@ -283,15 +266,18 @@ function SettingsPanel({
 }
 
 function Workspace({
+  select,
   item,
   settings,
   change,
 }: {
+  select?: (id: string) => void
   item: Entry
   settings: Settings
   change: (v: Settings) => void
 }) {
   const [page, setPage] = useState<"preview" | "code" | "install">("preview")
+  const [live, setLive] = useState<SampleState>()
   const code = page === "code"
   const [width, resize] = useState<number>(0)
   const [pixels, measure] = useState(0)
@@ -302,7 +288,14 @@ function Workspace({
     setPage("code")
     codeButton.current?.focus({ preventScroll: true })
   }
-  useEffect(() => resize(previewWidth(location.search)), [])
+  useEffect(() => {
+    resize(previewWidth(location.search))
+    setLive(readSample(item.id, select ? "" : location.search))
+    if (!select && new URLSearchParams(location.search).get("view") === "source") {
+      showSource(true)
+      setPage("code")
+    }
+  }, [select, item.id])
   useEffect(() => {
     if (!frame.current || !window.ResizeObserver) return
     const observer = new ResizeObserver(([entry]) => measure(Math.round(entry.contentRect.width)))
@@ -322,7 +315,7 @@ function Workspace({
   const button = useRef<HTMLButtonElement>(null)
   const Effect = effects[item.id]
   const isComponent = item.group === "components"
-  const displayed = source ? text : usage(item, settings)
+  const displayed = source ? text : usage(item, settings, live)
   const fullLabel = full ? "Exit full screen" : "Expand preview"
   useEffect(() => {
     const media = window.matchMedia("(prefers-reduced-motion: reduce)")
@@ -412,6 +405,10 @@ function Workspace({
         density: String(settings.density),
         paused: settings.paused ? "1" : "0",
       }).toString()
+    if (live)
+      for (const [key, value] of Object.entries(live)) {
+        url.searchParams.set(key === "index" ? "city" : key, String(value))
+      }
     if (lang === "jsx") url.searchParams.set("lang", "jsx")
     if (width) url.searchParams.set("width", String(width))
     try {
@@ -435,7 +432,27 @@ function Workspace({
       <div className="bar">
         <div className="barname">
           <Icon name={item.icon} size={26} />
-          <h2>{item.label}</h2>
+          {select ? (
+            <div className="example-picker">
+              <span>{item.label}</span>
+              <Icon name="chev" size={14} />
+              <select
+                aria-label="Featured component"
+                value={item.id}
+                onChange={(e) => select(e.target.value)}
+              >
+                {items
+                  .filter((x) => x.group === "components")
+                  .map((x) => (
+                    <option value={x.id} key={x.id}>
+                      {x.label}
+                    </option>
+                  ))}
+              </select>
+            </div>
+          ) : (
+            <h2>{item.label}</h2>
+          )}
         </div>
         {page === "preview" && (
           <div className="devices" role="group" aria-label="Preview width">
@@ -525,8 +542,13 @@ function Workspace({
               {Effect ? (
                 <Effect className="activeCanvas" style={fill} {...settings} />
               ) : (
-                <div className={"host " + item.group}>
-                  <Example item={item} />
+                <div className={"host " + item.group + " demo-" + item.id}>
+                  <Example
+                    key={live ? "live" : "initial"}
+                    item={item}
+                    state={live}
+                    change={setLive}
+                  />
                 </div>
               )}
             </div>
@@ -566,94 +588,78 @@ function Workspace({
 }
 
 export function Playground({ only, collection }: { only?: string; collection?: string }) {
-  const [settings, change] = useState(defaults)
-  const [light, theme] = useState(false)
+  const [custom, setCustom] = useState<Record<string, Settings>>({})
+  const [showcase, select] = useState("silk-field")
   useEffect(() => {
-    change(settingsFromUrl(window.location.search))
-    const sync = () => theme(document.documentElement.dataset.theme === "light")
-    sync()
-    window.addEventListener("ndd-theme", sync)
-    return () => window.removeEventListener("ndd-theme", sync)
-  }, [])
-  if (collection)
+    setCustom({ [only || "silk-field"]: settingsFromUrl(window.location.search) })
+  }, [only])
+  if (collection === "templates")
     return (
       <>
-        <nav className="filters" aria-label="Library sections">
-          {[...collections, { id: "saved", icon: "bookmark" as const, label: "Saved" }].map((g) => (
-            <a key={g.id} href={"/" + g.id} aria-current={collection === g.id ? "page" : undefined}>
-              <Icon name={g.icon} size={16} />
-              {g.label}
-            </a>
-          ))}
-        </nav>
-        <Gallery category={collection} />
+        <Canvas />
+        <div className="free-label" id="free">
+          <h2>Free templates</h2>
+          <a href="/docs/license">MIT license</a>
+        </div>
+        <Gallery category="templates" />
       </>
     )
-  const item = items.find((x) => x.id === (only || "silk-field"))!
-  const workspace = <Workspace item={item} settings={settings} change={change} />
+  if (collection)
+    return collection === "components" ? <ComponentIndex /> : <Gallery category={collection} />
+  const item = items.find((x) => x.id === (only || showcase))!
+  const workspace = (
+    <Workspace
+      key={item.id}
+      select={only ? undefined : select}
+      item={item}
+      settings={custom[item.id] ?? { ...defaults, color: effectColors[item.id] ?? defaults.color }}
+      change={(next) => setCustom((old) => ({ ...old, [item.id]: next }))}
+    />
+  )
   if (only) return workspace
   return (
     <>
-      <Masthead light={light} />
-      <div className="screen">{workspace}</div>
-      <section className="more wrap">
-        <div className="rowTitle">
-          <h2>Explore the library</h2>
-          <a href="/components">
-            All components <span>↗</span>
+      <Masthead />
+      <div className="screen" id="try">
+        <Filmstrip selected={item} select={select} />
+        {workspace}
+        <div className="home-byline">
+          <a href={item.path}>
+            <Icon name="book" size={15} />
+            {item.label} docs
+          </a>
+          <a href="#components">
+            Explore the library <Icon name="chev" size={15} />
           </a>
         </div>
-        <Gallery category="featured" />
-      </section>
+      </div>
+      <HomeSections current={item} />
     </>
   )
 }
 
-function Masthead({ light }: { light: boolean }) {
-  const [paused, pause] = useState(false)
+function Masthead() {
   return (
-    <section className="masthead wrap">
-      <div className="mast-copy">
+    <section className="intro">
+      <div className="wrap">
+        <PosterLink />
         <h1>
-          React components
-          <br />
-          with a pulse<span>.</span>
+          React components{" "}
+          <span>
+            with a pulse<b>.</b>
+          </span>
         </h1>
-        <p>
-          Open-source components, blocks and templates. Tune the motion, then copy the JSX or TSX.
-        </p>
+        <p>Open-source components and blocks. Try them here, then copy the JSX or TSX.</p>
         <div className="mast-actions">
-          <a className="btn primary" href="/components">
-            Browse components <Icon name="arrow" size={17} />
+          <a className="btn primary" href="#components">
+            Browse components <Icon name="arrow" size={16} />
           </a>
           <a className="btn" href="/docs">
-            <Icon name="book" size={18} />
+            <Icon name="book" size={17} />
             Read docs
           </a>
         </div>
       </div>
-      <figure className="artwork">
-        <ContourKnot
-          style={fill}
-          color={light ? "#dc4a04" : "#ff7916"}
-          ink={light ? "#fdfdfd" : "#080808"}
-          paused={paused}
-          speed={0.62}
-        />
-        <figcaption>
-          <a href="/components/contour-knot">
-            Contour Knot <span aria-hidden="true">↗</span>
-          </a>
-          <button
-            className="ico"
-            aria-pressed={paused}
-            aria-label={paused ? "Play Contour Knot" : "Pause Contour Knot"}
-            onClick={() => pause(!paused)}
-          >
-            <Icon name={paused ? "play" : "pause"} size={16} />
-          </button>
-        </figcaption>
-      </figure>
     </section>
   )
 }

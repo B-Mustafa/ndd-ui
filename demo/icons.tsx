@@ -1,4 +1,8 @@
 const paths = {
+  tide: '<path d="M3 8V4h18v4M12 4v16M8 20h8M3 12v5M21 10v9"/>',
+  flap: '<rect x="2" y="4" width="20" height="16" rx="2"/><path d="M12 4v16M2 12h20M6 8h2m8 8h2"/>',
+  vinyl:
+    '<circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="3"/><path d="M5 12a7 7 0 0 1 7-7m7 7a7 7 0 0 1-7 7"/>',
   knot: '<path d="M12 5C20-3 25 12 17 13S9 23 5 20-1 9 6 10 15 1 19 6 16 22 10 17 5 2 12 5Z"/>',
   step: '<rect x="2" y="5" width="20" height="14" rx="4"/><path d="M5 12h4m5 0h5m-2.5-2.5v5"/>',
   studio: '<path d="M3 4h18v16H3zM3 14h18M9 4v10M15 4v10"/>',
@@ -20,6 +24,7 @@ const paths = {
   bookmark: '<path d="M6 3h12a1 1 0 0 1 1 1v17l-7-4.5L5 21V4a1 1 0 0 1 1-1Z"/>',
   chev: '<path d="m6 9 6 6 6-6"/>',
   close: '<path d="m6 6 12 12M6 18 18 6"/>',
+  sidebar: '<rect x="3" y="4" width="18" height="16" rx="3"/><path d="M9 4v16"/>',
   menu: '<path d="M3 7h18M3 17h18"/>',
   layers: '<path d="m12 3 10 5-10 5L2 8Z M2 12l10 5 10-5M2 16l10 5 10-5"/>',
   grid: '<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>',

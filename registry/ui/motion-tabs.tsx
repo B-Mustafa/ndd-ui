@@ -28,6 +28,8 @@ import { useId, useRef, useState, type CSSProperties, type ReactNode } from "rea
 export interface MotionTabsProps {
   label: string
   items: readonly { id: string; label: string; content: ReactNode }[]
+  /** Keep one panel mounted when presenting different data in the same view. */
+  sharedPanel?: boolean
   initialId?: string
   onSelect?: (id: string) => void
   className?: string
@@ -39,6 +41,7 @@ export function MotionTabs({
   items,
   label,
   initialId,
+  sharedPanel = false,
   onSelect,
   className,
   style,
@@ -57,6 +60,7 @@ export function MotionTabs({
     setActive(items[next].id)
     onSelect?.(items[next].id)
   }
+  const panelId = (i: number) => base + "-panel-" + (sharedPanel ? "shared" : i)
   return (
     <div className={className} style={{ width: "100%", ...style }}>
       <style>
@@ -80,7 +84,7 @@ export function MotionTabs({
             isolation: "isolate",
             display: "grid",
             gridTemplateColumns: "repeat(" + items.length + ",minmax(0,1fr))",
-            minWidth: items.length * 72,
+            minWidth: items.length * 60,
           }}
         >
           <span
@@ -104,7 +108,7 @@ export function MotionTabs({
               id={base + "-tab-" + i}
               role="tab"
               aria-selected={i === current}
-              aria-controls={base + "-panel-" + i}
+              aria-controls={panelId(i)}
               tabIndex={i === current ? 0 : -1}
               ref={(el) => {
                 buttons.current[i] = el
@@ -129,10 +133,12 @@ export function MotionTabs({
                 background: "transparent",
                 border: "none",
                 borderRadius: "max(0px, calc(var(--ndd-radius, 15px) - 5px))",
-                padding: "var(--ndd-space,10px) 8px",
+                padding: "var(--ndd-space,10px) 4px",
                 minHeight: 40,
                 font: "inherit",
-                fontSize: "0.9em",
+                fontSize: ".85em",
+                lineHeight: 1.25,
+                opacity: 1,
                 fontWeight: 550,
                 color:
                   i === current
@@ -148,19 +154,22 @@ export function MotionTabs({
           ))}
         </div>
       </div>
-      {items.map((item, i) => (
-        <div
-          key={item.id}
-          hidden={i !== current}
-          role="tabpanel"
-          tabIndex={0}
-          id={base + "-panel-" + i}
-          aria-labelledby={base + "-tab-" + i}
-          style={{ marginTop: 18 }}
-        >
-          {item.content}
-        </div>
-      ))}
+      {(sharedPanel ? [items[current]] : items).map((item, index) => {
+        const i = sharedPanel ? current : index
+        return (
+          <div
+            key={panelId(i)}
+            hidden={i !== current}
+            role="tabpanel"
+            tabIndex={0}
+            id={panelId(i)}
+            aria-labelledby={base + "-tab-" + i}
+            style={{ marginTop: 18 }}
+          >
+            {item.content}
+          </div>
+        )
+      })}
     </div>
   )
 }

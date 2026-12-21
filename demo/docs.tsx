@@ -17,11 +17,12 @@ import security from "../SECURITY.md?raw"
 import contributing from "../CONTRIBUTING.md?raw"
 import { highlight } from "./syntax"
 import { methods } from "./installer"
+import { Sidebar } from "./sidebar"
 import { repo } from "./catalog"
 
 const license = "# MIT license\n\n" + mit.trim().replace(/^MIT License\s+/, "")
 
-// One list drives the sidebar, page metadata and sitemap.
+// Guide content, metadata and sitemap entries.
 export const guides = [
   [
     "/docs",
@@ -239,36 +240,29 @@ export function ComponentGuide({ name }: { name: string }) {
 export default function Docs({ path }: { path: string }) {
   const guide = guides.find((entry) => entry[0] === path)!
   return (
-    <main className="reader docs wrap" id="content">
-      <aside>
-        <h2>Documentation</h2>
-        <nav aria-label="Documentation">
-          {guides.map(([href, name]) => (
-            <a key={href} href={href} aria-current={href === path ? "page" : undefined}>
-              {name}
-            </a>
-          ))}
-        </nav>
-      </aside>
-      <article>
-        {path === "/components" ? (
-          <>
-            <h1>React components</h1>
-            <p>
-              Try each interaction, then install its JSX or TSX source. Every component works
-              without a CSS framework or an animation library.
-            </p>
-            <Catalog />
-            <h2>Installation options</h2>
-            <p>
-              Use the <a href="/docs/cli">NDD UI CLI</a>, copy a source file from GitHub or use the{" "}
-              <a href="/docs/registry">shadcn registry</a>. Keep the MIT notice with the file.
-            </p>
-          </>
-        ) : (
-          <Prose text={guide[3]} />
-        )}
-      </article>
+    <main className="library-layout guide wrap" id="content">
+      <Sidebar path={path} />
+      <div className="reader docs">
+        <article>
+          {path === "/components" ? (
+            <>
+              <h1>React components</h1>
+              <p>
+                Try each interaction, then install its JSX or TSX source. Every component works
+                without a CSS framework or an animation library.
+              </p>
+              <Catalog />
+              <h2>Installation options</h2>
+              <p>
+                Use the <a href="/docs/cli">NDD UI CLI</a>, copy a source file from GitHub or use
+                the <a href="/docs/registry">shadcn registry</a>. Keep the MIT notice with the file.
+              </p>
+            </>
+          ) : (
+            <Prose text={guide[3]} />
+          )}
+        </article>
+      </div>
     </main>
   )
 }

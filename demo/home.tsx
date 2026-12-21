@@ -1,0 +1,419 @@
+import { useState, type CSSProperties } from "react"
+import { Canvas } from "./canvas"
+import { type Entry, items, componentSections } from "./catalog"
+import { Icon } from "./icons"
+import { methods, ManualInstall } from "./installer"
+import { LanguagePicker, useLanguage } from "./language"
+import { Save, notice } from "./preferences"
+import { effects, Example } from "./showcase"
+import { PrintShop } from "./print-shop"
+import { variables, themeQuery, type Design } from "./theme"
+
+const byId = (id: string) => items.find((item) => item.id === id)!
+const featured = [
+  "type-tide",
+  "vinyl-dial",
+  "split-flap",
+  "compare-slider",
+  "contour-knot",
+  "motion-tabs",
+]
+const picks = [
+  "silk-field",
+  "type-tide",
+  "contour-knot",
+  "vinyl-dial",
+  "split-flap",
+  "compare-slider",
+]
+export const effectColors: Record<string, string> = {
+  "silk-field": "#ff8618",
+  "contour-knot": "#c2a4ff",
+  "dot-terrain": "#6af8c6",
+  "prism-fold": "#5083ff",
+  orbit: "#f9bf68",
+  "light-trails": "#ff684f",
+}
+const fill = { width: "100%", height: "100%", aspectRatio: "auto" }
+const components = items.filter((i) => i.group === "components")
+const collections = {
+  Featured: featured.map(byId),
+  Interface: componentSections.Interface,
+  "Type & motion": [...componentSections["Type & motion"]].sort(
+    (a, b) => featured.indexOf(a.id) - featured.indexOf(b.id),
+  ),
+  Backgrounds: componentSections.Backgrounds,
+}
+
+function Miniature({ id }: { id: string }) {
+  const Effect = effects[id]
+  if (Effect) return <Effect paused color={effectColors[id]} style={fill} density={26} />
+  if (id === "compare-slider")
+    return (
+      <svg viewBox="0 0 56 36" width="100%" height="100%" preserveAspectRatio="xMidYMid slice">
+        <rect width={28} height={36} fill="#526371" />
+        <rect x={28} width={28} height={36} fill="#ed764e" />
+        <circle cx={29} cy={15} r={8} fill="#fff4c3" />
+        <path d="M0 13L16 16L29 21L41 15L56 13V36H0" fill="#0d071c" opacity=".52" />
+        <path d="M0 20L26 30L40 25L56 18V36H0" fill="#160f20" opacity=".8" />
+        <path d="M28 0V36" stroke="white" />
+        <circle cx={28} cy={18} r={2.5} fill="white" />
+      </svg>
+    )
+  if (id === "type-tide")
+    return (
+      <span className="micro-type">
+        <b>A</b>a
+      </span>
+    )
+  if (id === "split-flap")
+    return (
+      <span className="micro-flap">
+        <b>1</b>
+        <b>2</b>
+      </span>
+    )
+  return <span className="micro-disc" />
+}
+
+export function Filmstrip({ selected, select }: { selected: Entry; select: (id: string) => void }) {
+  const options = picks.includes(selected.id) ? picks : [...picks.slice(0, -1), selected.id]
+  return (
+    <div className="filmstrip" role="group" aria-label="Try a component">
+      {options.map((id) => (
+        <button key={id} aria-pressed={id === selected.id} onClick={() => select(id)}>
+          <span aria-hidden="true" className="home-thumb">
+            {picks.includes(id) ? <Miniature id={id} /> : <Icon name={byId(id).icon} />}
+          </span>
+          {byId(id).label}
+        </button>
+      ))}
+    </div>
+  )
+}
+
+/** The two lead studies have their own artwork outside the copyable components. */
+function Sleeve() {
+  return (
+    <span aria-hidden="true" className="record-sleeve">
+      <svg viewBox="0 0 300 300" fill="#20201b">
+        <rect width="300" height="300" rx="4" fill="#f2ead8" />
+        <g fontFamily="Inter, sans-serif">
+          <text x="13" y="30" fontSize="16" fontWeight="720" letterSpacing="-1">
+            Stereo
+          </text>
+          <path d="M15 41h270M15 255h270" stroke="currentColor" strokeWidth="2" />
+          <text x="281" y="29" fontSize="11" fontWeight="590" textAnchor="end" letterSpacing="1.5">
+            SIDE A
+          </text>
+          <path d="M15 265h56m-56 4h45m-45 4h46m-46 4h37" stroke="currentColor" strokeWidth="2" />
+        </g>
+        <g fill="none" stroke="#262620" strokeWidth="3">
+          {Array.from({ length: 18 }, (_, i) => (
+            <ellipse key={i} cx="150" cy="148" rx={132 - i * 3} ry={97 - i * 4} />
+          ))}
+        </g>
+        <circle cx="254" cy="269" r="8" />
+        <circle cx="275" cy="269" r="8" />
+      </svg>
+    </span>
+  )
+}
+
+function TideLines() {
+  return (
+    <svg
+      className="tide-lines"
+      viewBox="0 0 800 440"
+      aria-hidden="true"
+      preserveAspectRatio="none"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="0.85"
+    >
+      {Array.from({ length: 34 }, (_, i) => (
+        <path
+          key={i}
+          d={`M -5 ${210 + 5 * i} C 115 ${172 + 9 * i}, 125 ${430 + i * 3}, 331 ${394 + i * 2} S 654 ${384 - 10 * i}, 805 ${228 - 5 * i}`}
+        />
+      ))}
+    </svg>
+  )
+}
+
+function Sample({ item }: { item: Entry }) {
+  const [paused, pause] = useState(false)
+  const Effect = effects[item.id]
+  const color = effectColors[item.id]
+  const url = item.path + (color ? "?color=" + color.slice(1) : "")
+  return (
+    <article className={"sample piece-" + item.id}>
+      <div className={"sample-body sample-" + item.id}>
+        {item.id === "vinyl-dial" && <Sleeve />}
+        {item.id === "type-tide" && <TideLines />}
+        {Effect ? (
+          <>
+            <Effect color={color} style={fill} paused={paused} />
+            <button
+              className="sample-toggle"
+              aria-label={(paused ? "Play " : "Pause ") + item.label}
+              onClick={() => pause(!paused)}
+            >
+              <Icon name={paused ? "play" : "pause"} size={16} />
+            </button>
+          </>
+        ) : (
+          <Example item={item} />
+        )}
+      </div>
+      <div className="sample-caption">
+        <a href={url}>
+          {item.label}
+          <Icon name="arrow" size={16} />
+        </a>
+        <a
+          className="ico"
+          href={url + (color ? "&" : "?") + "view=source"}
+          aria-label={"View " + item.label + " source"}
+          title="View source"
+        >
+          <Icon name="code" size={17} />
+        </a>
+        <Save item={item} />
+      </div>
+    </article>
+  )
+}
+
+function Studies({ category }: { category: keyof typeof collections }) {
+  return (
+    <div className="sample-grid" data-set={category}>
+      {collections[category].map((item) => (
+        <Sample key={item.id} item={item} />
+      ))}
+    </div>
+  )
+}
+
+export function ComponentIndex() {
+  return (
+    <div className="component-index">
+      {(["Type & motion", "Interface", "Backgrounds"] as const).map((group) => (
+        <section key={group}>
+          <h2 className="home-title">{group}</h2>
+          <Studies category={group} />
+        </section>
+      ))}
+    </div>
+  )
+}
+
+function Shelf() {
+  const [category, show] = useState<keyof typeof collections>("Featured")
+  return (
+    <section className="home-band wrap" id="components" aria-labelledby="collection-name">
+      <div className="shelf-heading">
+        <h2 id="collection-name" className="home-title">
+          Components
+        </h2>
+        <a className="home-link" href="/components">
+          View all {components.length}
+          <Icon name="arrow" size={16} />
+        </a>
+        <div className="home-filter" role="group" aria-label="Filter components">
+          {(Object.keys(collections) as Array<keyof typeof collections>).map((key) => (
+            <button key={key} onClick={() => show(key)} aria-pressed={category === key}>
+              {key}
+            </button>
+          ))}
+        </div>
+      </div>
+      <Studies category={category} />
+    </section>
+  )
+}
+
+const blocks = ["team", "pricing", "faq"].map(byId)
+function Blocks() {
+  const [selected, pick] = useState(blocks[0])
+  return (
+    <section id="blocks" className="home-band wrap home-split" aria-labelledby="blocks-name">
+      <div className="split-words">
+        <h2 className="home-title" id="blocks-name">
+          Page blocks
+        </h2>
+        <p>Start with a working section. Each block fits in a single React file.</p>
+        <div className="block-list" role="group" aria-label="Choose a page block">
+          {blocks.map((item) => (
+            <button key={item.id} aria-pressed={selected === item} onClick={() => pick(item)}>
+              <Icon name={item.icon} size={19} />
+              {item.label}
+              <Icon name="chev" size={16} />
+            </button>
+          ))}
+        </div>
+        <a className="home-link" href="/blocks">
+          Browse blocks <Icon name="arrow" size={16} />
+        </a>
+      </div>
+      <div className={"block-stage block-" + selected.id}>
+        <div className="block-paper" aria-hidden="true" />
+        <div className="block-demo" key={selected.id}>
+          <Example item={selected} />
+        </div>
+        <a className="block-code" href={selected.path + "?view=source"}>
+          <Icon name="code" size={16} /> View source
+        </a>
+      </div>
+    </section>
+  )
+}
+const presets: Record<string, Design> = {
+  Folio: { accent: "#ed541e", paper: "Sand", font: "serif", radius: 3, space: 10 },
+  Signal: { accent: "#c8fc58", paper: "Graphite", font: "mono", radius: 0, space: 9 },
+  Cobalt: { accent: "#3157ee", paper: "Paper", font: "sans", radius: 20, space: 10 },
+  Orchid: { accent: "#cfadff", paper: "Graphite", font: "humanist", radius: 13, space: 11 },
+}
+
+function Studio() {
+  const [name, choose] = useState("Folio")
+  const design = presets[name]
+  return (
+    <section
+      className="home-band home-split home-studio wrap"
+      id="themes"
+      aria-labelledby="studio-name"
+    >
+      <div className="split-words">
+        <h2 className="home-title" id="studio-name">
+          Theme Studio
+        </h2>
+        <p>
+          Give the same print shop four different looks. Take a preset into the editor and export
+          the CSS variables.
+        </p>
+        <div className="preset-tray" role="group" aria-label="Shop theme">
+          {Object.entries(presets).map(([title, preset]) => (
+            <button key={title} onClick={() => choose(title)} aria-pressed={name === title}>
+              <span aria-hidden="true" style={variables(preset) as CSSProperties}>
+                Aa
+              </span>
+              {title}
+            </button>
+          ))}
+        </div>
+        <a className="home-link" href={"/themes?" + themeQuery(design, "shop")}>
+          Open Theme Studio <Icon name="arrow" size={16} />
+        </a>
+      </div>
+      <div className="theme-canvas" style={variables(design) as CSSProperties}>
+        <PrintShop design={design} />
+      </div>
+    </section>
+  )
+}
+
+function Setup({ current }: { current: Entry }) {
+  const language = useLanguage()
+  const [method, show] = useState(0)
+  const [selection, select] = useState("")
+  const chosen = selection || current.id
+  const choices = methods(chosen, language.value)
+  const option = choices[method]
+  async function copy() {
+    try {
+      await navigator.clipboard.writeText(option.command)
+      notice("Install command copied")
+    } catch {
+      const range = document.createRange()
+      range.selectNodeContents(document.getElementById("add-command")!)
+      const picker = window.getSelection()
+      picker?.removeAllRanges()
+      picker?.addRange(range)
+      notice("Command selected. Use Ctrl+C or ⌘C.")
+    }
+  }
+  return (
+    <section
+      className="home-band wrap home-split home-setup"
+      id="install"
+      aria-labelledby="install-name"
+    >
+      <div className="split-words">
+        <h2 className="home-title" id="install-name">
+          Add a component
+        </h2>
+        <p>
+          Install just the file you need. Edit the source in your project, in TypeScript or
+          JavaScript.
+        </p>
+        <a className="home-link" href="/docs">
+          Read the quick start <Icon name="arrow" size={16} />
+        </a>
+      </div>
+      <div className="home-terminal">
+        <div className="terminal-pickers">
+          <label>
+            <Icon name={byId(chosen).icon} size={20} />
+            {byId(chosen).label} <Icon name="chev" size={15} />
+            <select
+              value={chosen}
+              onChange={(e) => select(e.target.value)}
+              aria-label="Component to install"
+            >
+              {components.map((entry) => (
+                <option key={entry.id} value={entry.id}>
+                  {entry.label}
+                </option>
+              ))}
+            </select>
+          </label>
+          <LanguagePicker {...language} />
+        </div>
+        <div className="terminal-choices" role="group" aria-label="Choose installer">
+          {choices.map((choice, i) => (
+            <button key={choice.name} aria-pressed={method === i} onClick={() => show(i)}>
+              {choice.name}
+            </button>
+          ))}
+        </div>
+        {option.command ? (
+          <>
+            {" "}
+            <div className="terminal-code">
+              <span aria-hidden="true">$</span>
+              <code id="add-command">{option.command}</code>
+              <button className="ico" aria-label="Copy install command" onClick={copy}>
+                <Icon name="copy" />
+              </button>
+            </div>
+            <p>{option.note}</p>
+          </>
+        ) : (
+          <ManualInstall item={byId(chosen)} lang={language.value} />
+        )}
+      </div>
+    </section>
+  )
+}
+export function HomeSections({ current }: { current: Entry }) {
+  return (
+    <>
+      <Shelf />
+      <div className="home-band wrap" id="templates">
+        <Canvas home />
+        <div className="home-byline">
+          <a href="/templates#free">
+            Free starters <Icon name="arrow" size={16} />
+          </a>
+          <a href="/templates">
+            Open template canvas <Icon name="expand" size={15} />
+          </a>
+        </div>
+      </div>
+      <Blocks />
+      <Studio />
+      <Setup current={current} />
+    </>
+  )
+}

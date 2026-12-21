@@ -1,4 +1,5 @@
 import { renderToStaticMarkup, renderToString } from "react-dom/server"
+import { Sidebar, hasSidebar } from "./sidebar"
 import catalog from "../registry.json"
 import Docs, { ComponentGuide, guides } from "./docs"
 import { Navigation, Brand } from "./navigation"
@@ -38,7 +39,7 @@ export const pages: Page[] = [
   ...collections.slice(1).map((group) => ({
     path: "/" + group.id,
     collection: group.id,
-    title: "Free React " + group.label + " · NDD UI",
+    title: (group.id === "templates" ? "React " : "Free React ") + group.label + " · NDD UI",
     description: group.desc,
   })),
   {
@@ -66,6 +67,9 @@ export const pages: Page[] = [
       item.title +
       " · React " +
       ({
+        "type-tide": "variable font animation",
+        "vinyl-dial": "rotary slider",
+        "split-flap": "split-flap text animation",
         "silk-field": "animated background",
         "glow-button": "button with a pointer highlight",
         "section-menu": "navigation menu",
@@ -116,22 +120,32 @@ function Main({ page }: { page: Page }) {
   )
   const registered = catalog.items.find((x) => x.name === page.component)
   return (
-    <main id="content" className={page.collection ? "collection wrap" : item ? "detail wrap" : ""}>
+    <main
+      id="content"
+      className={
+        page.collection === "templates"
+          ? "collection template-room wrap"
+          : page.collection
+            ? "collection library-layout wrap"
+            : item
+              ? "detail library-layout wrap"
+              : ""
+      }
+    >
+      {hasSidebar(page.path) && <Sidebar path={page.path} />}
       {(item || page.collection) && (
         <>
-          <nav aria-label="Breadcrumb" className="crumb">
-            <a href="/">NDD UI</a>
-            <span>/</span>
-            {item ? <a href={"/" + item.group}>{group?.label}</a> : "Library"}
-            {item && (
-              <>
-                <span>/</span>
-                {item.label}
-              </>
-            )}
-          </nav>
+          {page.collection !== "templates" && (
+            <nav aria-label="Breadcrumb" className="crumb">
+              <a href="/">NDD UI</a>
+              <span>/</span>
+              {item ? <a href={"/" + item.group}>{group?.label}</a> : "Library"}
+            </nav>
+          )}
           <h1>{item?.label || group?.label || "Saved items"}</h1>
-          <p>{registered?.description || item?.desc || group?.desc || page.description}</p>
+          {page.collection !== "templates" && (
+            <p>{registered?.description || item?.desc || group?.desc || page.description}</p>
+          )}
         </>
       )}
       <div
@@ -173,26 +187,59 @@ function Site({ page }: { page: Page }) {
       </a>
       <div id="component-nav" data-path={page.path} dangerouslySetInnerHTML={{ __html: nav }} />
       <Main page={page} />
-      <footer className="wrap">
-        <Brand />
-        <a className="credit" href="https://nddstudio.in">
-          By NDD Studio
-        </a>
-        <nav className="legal" aria-label="Project links">
-          <a href="/components">Components</a>
-          <a href="/blocks">Blocks</a>
-          <a href="/templates">Templates</a>
-          <a href="/themes">Theme Studio</a>
-          <a href="/docs">Docs</a>
-          <button data-search>Search</button>
-          <a href="/docs/contributing">Contribute</a>
-          <a href="/docs/license">MIT license</a>
-          <a href="/docs/terms">Terms</a>
-          <a href="/docs/privacy">Privacy</a>
-          <a href="/docs/cookies">Cookies</a>
-          <a href="/docs/security">Security</a>
-        </nav>
-      </footer>
+      {page.path === "/" ? (
+        <footer className="wrap home-footer">
+          <div>
+            <Brand />
+            <a href="https://nddstudio.in">By NDD Studio ↗</a>
+          </div>
+          <nav aria-label="Explore">
+            <b>Library</b>
+            <a href="/components">Components</a>
+            <a href="/blocks">Blocks</a>
+            <a href="/templates">Templates</a>
+            <a href="/themes">Theme Studio</a>
+            <a href="/saved">Saved items</a>
+          </nav>
+          <nav aria-label="Developers">
+            <b>Developers</b>
+            <a href="/docs">Quick start</a>
+            <a href="/docs/cli">CLI</a>
+            <a href="/docs/registry">Registry</a>
+            <a href="/docs/contributing">Contribute</a>
+            <a href={repo}>GitHub ↗</a>
+          </nav>
+          <nav aria-label="Project links">
+            <b>Project</b>
+            <a href="/docs/license">MIT license</a>
+            <a href="/docs/terms">Terms</a>
+            <a href="/docs/privacy">Privacy</a>
+            <a href="/docs/cookies">Cookies</a>
+            <a href="/docs/security">Security</a>
+          </nav>
+        </footer>
+      ) : (
+        <footer className="wrap">
+          <Brand />
+          <a className="credit" href="https://nddstudio.in">
+            By NDD Studio
+          </a>
+          <nav className="legal" aria-label="Project links">
+            <a href="/components">Components</a>
+            <a href="/blocks">Blocks</a>
+            <a href="/templates">Templates</a>
+            <a href="/themes">Theme Studio</a>
+            <a href="/docs">Docs</a>
+            <button data-search>Search</button>
+            <a href="/docs/contributing">Contribute</a>
+            <a href="/docs/license">MIT license</a>
+            <a href="/docs/terms">Terms</a>
+            <a href="/docs/privacy">Privacy</a>
+            <a href="/docs/cookies">Cookies</a>
+            <a href="/docs/security">Security</a>
+          </nav>
+        </footer>
+      )}
       <div id="notice" role="status" aria-live="polite"></div>
     </>
   )

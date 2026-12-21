@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState, type KeyboardEvent } from "react"
-import { groups, items, docs, destinations, repo } from "./catalog"
+import { groups, items, docs, destinations, repo, componentSections } from "./catalog"
 import { Icon } from "./icons"
+import { hasSidebar, LibraryLinks, revealLink } from "./sidebar"
 import { list, persist, useSaved, read } from "./preferences"
-import { SilkField } from "../registry/ui/silk-field"
 
 export function Brand() {
   return (
@@ -167,8 +167,6 @@ function Search() {
   )
 }
 
-const entries = (id: string) => (id === "docs" ? docs : items.filter((x) => x.group === id))
-
 export function Navigation({ path }: { path: string }) {
   const [open, setOpen] = useState("")
   const [shortcut, setShortcut] = useState("Ctrl K")
@@ -176,6 +174,22 @@ export function Navigation({ path }: { path: string }) {
   const menu = useRef<HTMLElement>(null)
   const mobile = useRef<HTMLDialogElement>(null)
   const saved = useSaved()
+  const pinned = hasSidebar(path)
+  const [collapsed, collapse] = useState(false)
+  const toggleLabel = pinned && !collapsed ? "Hide sidebar" : "Open sidebar"
+  function showMenu() {
+    setOpen("")
+    mobile.current?.showModal()
+    revealLink(mobile.current)
+  }
+  function toggleSidebar() {
+    if (!pinned) return showMenu()
+    setOpen("")
+    collapse((value) => !value)
+  }
+  useEffect(() => {
+    if (pinned && !collapsed) revealLink(document.getElementById("library-sidebar"))
+  }, [pinned, collapsed])
   const current = path.split("/")[1]
   const themeLabel = "Switch to " + (light ? "dark" : "light") + " mode"
   function search() {
@@ -201,9 +215,13 @@ export function Navigation({ path }: { path: string }) {
         "recent",
         JSON.stringify([page.id, ...list("recent").filter((id) => id !== page.id)].slice(0, 4)),
       )
+    let desktop = window.innerWidth > 900
     function resize() {
       setOpen("")
-      if (window.innerWidth > 900 && mobile.current?.open) mobile.current.close()
+      const wide = window.innerWidth > 900
+      if (desktop !== wide && mobile.current?.open) mobile.current.close()
+      if (!desktop && wide) revealLink(document.getElementById("library-sidebar"))
+      desktop = wide
     }
     function outside(e: Event) {
       if (e.target instanceof Node && !menu.current?.contains(e.target)) setOpen("")
@@ -285,73 +303,108 @@ export function Navigation({ path }: { path: string }) {
     <>
       <header id="header">
         <div className="top wrap">
-          <Brand />
-          <div className="vline" />
+          <div className="nav-brand">
+            <button
+              type="button"
+              className="ico burger"
+              aria-label="Open menu"
+              aria-haspopup="dialog"
+              aria-controls="mobile"
+              onClick={showMenu}
+            >
+              <Icon name="menu" size={22} />
+            </button>
+            <Brand />
+            <button
+              type="button"
+              className="ico sidebar-toggle"
+              onClick={toggleSidebar}
+              aria-label={toggleLabel}
+              title={toggleLabel}
+              aria-expanded={pinned ? !collapsed : undefined}
+              aria-haspopup={pinned ? undefined : "dialog"}
+              aria-controls={pinned ? "library-sidebar" : "mobile"}
+            >
+              <Icon name="sidebar" size={19} />
+            </button>
+          </div>
           <nav id="nav" aria-label="Main" ref={menu} onKeyDown={move}>
-            {groups.map((g) => (
-              <div
-                className="navgroup"
-                key={g.id}
-                onBlur={(e) => {
-                  if (!e.currentTarget.contains(e.relatedTarget))
-                    setOpen((o) => (o === g.id ? "" : o))
-                }}
-              >
-                <button
-                  id={"nav-" + g.id}
-                  data-nav={g.id}
-                  className={current === g.id ? "on" : ""}
-                  aria-expanded={open === g.id}
-                  aria-controls={"panel-" + g.id}
-                  onClick={() => setOpen(open === g.id ? "" : g.id)}
+            {groups.map((g) =>
+              g.id !== "components" ? (
+                <a
+                  key={g.id}
+                  href={"/" + g.id}
+                  className="studio-link"
+                  aria-current={current === g.id ? "page" : undefined}
                 >
                   {g.label}
-                  <Icon name="chev" size={13} />
-                </button>
+                </a>
+              ) : (
                 <div
-                  className={"dropdown" + (g.id === "components" ? " wide" : "")}
-                  hidden={open !== g.id}
-                  id={"panel-" + g.id}
-                  aria-labelledby={"nav-" + g.id}
+                  className="navgroup"
+                  key={g.id}
+                  onBlur={(e) => {
+                    if (!e.currentTarget.contains(e.relatedTarget))
+                      setOpen((o) => (o === g.id ? "" : o))
+                  }}
                 >
-                  <div className="menubody">
-                    <div className="choices">
-                      <div className="menuitems">
-                        {entries(g.id).map((x) => (
-                          <a
-                            className="menuitem"
-                            href={x.path}
-                            key={x.id}
-                            aria-current={x.path === path ? "page" : undefined}
-                          >
-                            <span className="minicon">
-                              <Icon name={x.icon} />
-                            </span>
-                            <span>
-                              <b>{x.label}</b>
-                              <small>{x.desc}</small>
-                            </span>
-                          </a>
-                        ))}
-                      </div>
-                    </div>
-                    {g.id === "components" && (
-                      <a className="spot" href="/components/silk-field">
-                        {open === g.id && (
-                          <SilkField style={{ height: "70%", aspectRatio: "auto" }} density={32} />
-                        )}
-                        <span>Silk Field</span>
-                        <small>Try the playground</small>
-                      </a>
-                    )}
-                  </div>
-                  <a className="seeall" href={"/" + g.id}>
-                    <Icon name={g.icon} size={16} />
-                    {g.id === "docs" ? "All documentation" : "Browse all " + g.label.toLowerCase()}
+                  <a
+                    href="/components"
+                    className="studio-link"
+                    aria-current={current === g.id ? "page" : undefined}
+                  >
+                    {g.label}
                   </a>
+                  <button
+                    aria-label="Component shortcuts"
+                    id={"nav-" + g.id}
+                    data-nav={g.id}
+                    className={current === g.id ? "on" : ""}
+                    aria-expanded={open === g.id}
+                    aria-controls={"panel-" + g.id}
+                    onClick={() => setOpen(open === g.id ? "" : g.id)}
+                  >
+                    <Icon name="chev" size={14} />
+                  </button>
+                  <div
+                    className={"dropdown" + (g.id === "components" ? " wide" : "")}
+                    hidden={open !== g.id}
+                    id={"panel-" + g.id}
+                    aria-labelledby={"nav-" + g.id}
+                  >
+                    <div className="library-menu">
+                      {Object.entries(componentSections).map(([name, list]) => (
+                        <div key={name} role="group" aria-label={name}>
+                          <strong>{name}</strong>
+                          {list.map((x) => (
+                            <a
+                              key={x.id}
+                              className="menuitem"
+                              href={x.path}
+                              aria-current={x.path === path ? "page" : undefined}
+                            >
+                              <Icon name={x.icon} size={18} />
+                              <span>{x.label}</span>
+                            </a>
+                          ))}
+                          {name === "Type & motion" && (
+                            <a className="vinyl-spot" href="/components/vinyl-dial">
+                              <span aria-hidden="true" />
+                              <b>Vinyl Dial</b>
+                              <small>Try the dial</small>
+                            </a>
+                          )}
+                        </div>
+                      ))}
+                    </div>
+                    <a className="seeall" href={"/" + g.id}>
+                      <Icon name={g.icon} size={16} />
+                      Browse all components
+                    </a>
+                  </div>
                 </div>
-              </div>
-            ))}
+              ),
+            )}
             <a
               className="studio-link"
               href="/themes"
@@ -402,14 +455,6 @@ export function Navigation({ path }: { path: string }) {
                 <path d="M12 1a11 11 0 0 0-3.48 21.43c.55.1.75-.24.75-.53v-2.1c-3.06.67-3.7-1.3-3.7-1.3-.5-1.28-1.22-1.62-1.22-1.62-1-.68.08-.67.08-.67 1.11.08 1.69 1.14 1.69 1.14.98 1.68 2.57 1.2 3.2.92.1-.71.39-1.2.7-1.47-2.44-.28-5.01-1.22-5.01-5.44 0-1.2.43-2.18 1.13-2.95-.11-.28-.49-1.4.11-2.91 0 0 .92-.3 3.03 1.13a10.5 10.5 0 0 1 5.5 0c2.1-1.43 3.02-1.13 3.02-1.13.6 1.51.22 2.63.11 2.91.71.77 1.14 1.75 1.14 2.95 0 4.23-2.58 5.16-5.04 5.44.4.34.75 1.01.75 2.04v3.02c0 .29.2.64.76.53A11 11 0 0 0 12 1Z" />
               </svg>
             </a>
-            <button
-              className="ico burger"
-              aria-label="Open menu"
-              aria-haspopup="dialog"
-              onClick={() => mobile.current?.showModal()}
-            >
-              <Icon name="menu" size={23} />
-            </button>
           </div>
         </div>
       </header>
@@ -421,7 +466,7 @@ export function Navigation({ path }: { path: string }) {
         onClick={(e) => {
           if (
             e.target === e.currentTarget &&
-            e.clientX < e.currentTarget.getBoundingClientRect().left
+            e.clientX >= e.currentTarget.getBoundingClientRect().right
           )
             mobile.current?.close()
         }}
@@ -436,37 +481,7 @@ export function Navigation({ path }: { path: string }) {
           <Icon name="search" />
           Search library
         </button>
-        <nav aria-label="Mobile">
-          {groups.map((g) => (
-            <details name="mobile-nav" open={g.id === current} key={g.id}>
-              <summary>
-                <Icon name={g.icon} />
-                {g.label}
-                <Icon name="chev" />
-              </summary>
-              <div>
-                <a href={"/" + g.id}>All {g.label.toLowerCase()}</a>
-                {entries(g.id).map((x) => (
-                  <a key={x.id} href={x.path} aria-current={x.path === path ? "page" : undefined}>
-                    {x.label}
-                  </a>
-                ))}
-              </div>
-            </details>
-          ))}
-          <a
-            className="savedRow"
-            href="/themes"
-            aria-current={path === "/themes" ? "page" : undefined}
-          >
-            <Icon name="studio" />
-            Theme Studio
-          </a>
-          <a href="/saved" className="savedRow">
-            <Icon name="bookmark" />
-            Saved items<span>{saved.length}</span>
-          </a>
-        </nav>
+        <LibraryLinks path={path} />
       </dialog>
       <Search />
     </>

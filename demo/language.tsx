@@ -19,9 +19,11 @@ export function useLanguage() {
     sync()
     window.addEventListener("pageshow", sync)
     window.addEventListener("storage", sync)
+    window.addEventListener("ndd-language", sync)
     return () => {
       window.removeEventListener("pageshow", sync)
       window.removeEventListener("storage", sync)
+      window.removeEventListener("ndd-language", sync)
     }
   }, [])
   return {
@@ -29,12 +31,13 @@ export function useLanguage() {
     choose: (next: Language) => {
       set(next)
       document.documentElement.dataset.language = next
-      persist("language", next)
+      const stored = persist("language", next)
       const url = new URL(location.href)
       if (url.searchParams.has("lang")) {
         url.searchParams.set("lang", next)
         window.history.replaceState(null, "", url)
       }
+      if (stored) window.dispatchEvent(new window.Event("ndd-language"))
     },
   }
 }

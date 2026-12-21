@@ -74,49 +74,71 @@ export function CompareSlider({
     >
       <div style={layer}>{after}</div>
       <div style={{ ...layer, clipPath: "inset(0 " + (100 - value) + "% 0 0)" }}>{before}</div>
-      <div
-        aria-hidden="true"
-        style={{
-          position: "absolute",
-          insetBlock: 0,
-          left: value + "%",
-          width: 2,
-          transform: "translateX(-50%)",
-          background: "var(--ndd-accent,#fff)",
-          boxShadow: "0 0 12px #0006",
-        }}
-      />
-      <div
-        aria-hidden="true"
-        style={{
-          position: "absolute",
-          left: "clamp(22px, " + value + "%, 100% - 22px)",
-          top: "50%",
-          transform: "translate(-50%, -50%)",
-          borderRadius: "50%",
-          width: 40,
-          height: 40,
-          display: "grid",
-          placeItems: "center",
-          color: "var(--ndd-on-accent,#141414)",
-          background: "var(--ndd-accent,#fff)",
-          boxShadow: "0 3px 17px #0006",
-        }}
-      >
-        <svg
-          width={22}
-          height={22}
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth={2}
-          strokeLinecap="round"
-          strokeLinejoin="round"
+      <style>{`
+        .ndd-compare-range { appearance:none; background:transparent; padding:0; border:0 }
+        .ndd-compare-range::-webkit-slider-thumb { appearance:none; width:1px; height:100% }
+        .ndd-compare-range::-moz-range-thumb { width:1px; height:100%; border:0 }
+      `}</style>
+      <div aria-hidden="true" style={{ ...layer, color: "var(--ndd-on-accent,#141414)" }}>
+        {/* The divider and the grip share one axis. Leave an inward-facing tab at either end. */}
+        <span
+          style={{
+            position: "absolute",
+            insetBlock: 0,
+            left: value + "%",
+            width: 2,
+            transform: "translateX(-50%)",
+            background: "var(--ndd-accent,#fff)",
+            boxShadow: "0 0 12px #0006",
+            opacity: value === 0 || value === 100 ? 0 : 1,
+          }}
+        />
+        <span
+          style={{
+            position: "absolute",
+            top: "50%",
+            transform: "translateY(-50%)",
+            left: "min(calc(" + value + "% - 22px), 100% - 32px)",
+            right: "min(calc(" + (100 - value) + "% - 22px), 100% - 32px)",
+            height: 44,
+            borderRadius: 24,
+            background: "var(--ndd-accent,#fff)",
+            boxShadow: "0 3px 17px #0005",
+          }}
+        />
+        <span
+          style={{
+            ...layer,
+            maskImage:
+              "linear-gradient(to right, transparent 3px,black 13px,black calc(100% - 13px),transparent calc(100% - 3px))",
+          }}
         >
-          <path d="m8 8-4 4 4 4m8-8 4 4-4 4" />
-        </svg>
+          {["left", "right"].map((side) => (
+            <svg
+              key={side}
+              width="14"
+              height="14"
+              viewBox="0 0 14 14"
+              style={{
+                position: "absolute",
+                top: "50%",
+                transform: "translateY(-50%)",
+                [side]:
+                  "min(calc(" + (side === "left" ? value : 100 - value) + "% - 14px), 100% - 24px)",
+              }}
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            >
+              <path d={side === "left" ? "m9 3-4 4 4 4" : "m5 3 4 4-4 4"} />
+            </svg>
+          ))}
+        </span>
       </div>
       <input
+        className="ndd-compare-range"
         type="range"
         min={0}
         max={100}
@@ -135,7 +157,7 @@ export function CompareSlider({
           cursor: "ew-resize",
           touchAction: "pan-y",
         }}
-        onFocus={() => setFocus(true)}
+        onFocus={(e) => setFocus(e.currentTarget.matches(":focus-visible"))}
         onBlur={() => setFocus(false)}
         onChange={(e) => {
           const percent = e.currentTarget.valueAsNumber

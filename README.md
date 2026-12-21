@@ -19,6 +19,9 @@ NDD UI is an open-source collection of React components by [NDD Studio](https://
 
 | Component | What it does | Source |
 | --- | --- | --- |
+| [Type Tide](https://ndd-ui.vercel.app/components/type-tide) | Change letter weights in a wave across editable text. | [type-tide.tsx](registry/ui/type-tide.tsx) |
+| [Vinyl Dial](https://ndd-ui.vercel.app/components/vinyl-dial) | Adjust a value using a record player dial. | [vinyl-dial.tsx](registry/ui/vinyl-dial.tsx) |
+| [Split Flap](https://ndd-ui.vercel.app/components/split-flap) | Animate text on a split-flap departure board. | [split-flap.tsx](registry/ui/split-flap.tsx) |
 | [Silk Field](https://ndd-ui.vercel.app/components/silk-field) | Draws a flowing ribbon on canvas. Adjust its density, color and speed. | [silk-field.tsx](registry/ui/silk-field.tsx) |
 | [Glow Button](https://ndd-ui.vercel.app/components/glow-button) | Follows the pointer with a soft highlight while preserving native button behavior. | [glow-button.tsx](registry/ui/glow-button.tsx) |
 | [Section Menu](https://ndd-ui.vercel.app/components/section-menu) | Opens a list of links with optional descriptions, arrow keys and Escape. | [section-menu.tsx](registry/ui/section-menu.tsx) |
@@ -32,13 +35,13 @@ NDD UI is an open-source collection of React components by [NDD Studio](https://
 | [Contour Knot](https://ndd-ui.vercel.app/components/contour-knot) | Draw the homepage knot with animated rings on canvas. | [contour-knot.tsx](registry/ui/contour-knot.tsx) |
 | [Stepper](https://ndd-ui.vercel.app/components/stepper) | Adjust a quantity between two limits with keyboard-accessible controls. | [stepper.tsx](registry/ui/stepper.tsx) |
 
-The [blocks](https://ndd-ui.vercel.app/blocks) and [templates](https://ndd-ui.vercel.app/templates) are standalone JSX and TSX examples. Use Code to copy them directly. The CLI installs the components above.
+The free [blocks](https://ndd-ui.vercel.app/blocks) and [templates](https://ndd-ui.vercel.app/templates) are standalone JSX and TSX examples. Use Code to copy them directly. The CLI installs the components above. Pro templates appear as image previews only. Their source is kept outside this repository.
 
 ## Use a component
 
 ### Install with NDD UI
 
-From your React project, use Node.js 22.12 or newer, npm and Git. The preview runs directly from this GitHub repository.
+From your React project, use Node.js 22.12 or newer, npm and Git. The installer runs directly from this GitHub repository.
 
 ```sh
 npx github:B-Mustafa/ndd-ui list

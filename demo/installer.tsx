@@ -36,6 +36,68 @@ export function methods(id: string, lang: Language = "tsx") {
   ] as const
 }
 
+export function ManualInstall({
+  item,
+  lang,
+  onSource,
+}: {
+  item: Entry
+  lang: Language
+  onSource?: () => void
+}) {
+  const [busy, setBusy] = useState(false)
+  async function download() {
+    setBusy(true)
+    try {
+      const response = await fetch("/r/" + (lang === "jsx" ? "jsx/" : "") + item.id + ".json")
+      if (!response.ok) throw new Error()
+      const file = (await response.json()).files[0]
+      if (
+        file.path !== "registry/ui/" + item.id + "." + lang ||
+        !file.content.includes("MIT License")
+      )
+        throw new Error()
+      const url = URL.createObjectURL(
+        new Blob([file.content], { type: "text/plain;charset=UTF-8" }),
+      )
+      const link = document.createElement("a")
+      link.href = url
+      link.download = item.id + "." + lang
+      link.click()
+      window.setTimeout(() => URL.revokeObjectURL(url), 10000)
+    } catch {
+      notice("Couldn’t download the file. Open the source to copy it.")
+    } finally {
+      setBusy(false)
+    }
+  }
+  return (
+    <div className="manual-install">
+      <p>
+        Save{" "}
+        <code>
+          {item.id}.{lang}
+        </code>{" "}
+        in your UI folder and keep the MIT notice.
+      </p>
+      <div>
+        <button type="button" className="btn primary" onClick={download} disabled={busy}>
+          <Icon name="download" size={16} />
+          {busy ? "Preparing…" : "Download " + lang.toUpperCase()}
+        </button>
+        {onSource ? (
+          <button type="button" className="btn" onClick={onSource}>
+            View source
+          </button>
+        ) : (
+          <a className="btn" href={item.path + "?view=source&lang=" + lang}>
+            View source
+          </a>
+        )}
+      </div>
+    </div>
+  )
+}
 export function Installer({
   item,
   openCode,
@@ -66,7 +128,7 @@ export function Installer({
             </button>
           ))}
         </div>
-        <p>{method.note}</p>
+        {method.command && <p>{method.note}</p>}
         {method.command ? (
           <div className="command-line">
             <Icon name="terminal" size={18} />
@@ -93,9 +155,7 @@ export function Installer({
             </button>
           </div>
         ) : (
-          <button className="manual" onClick={() => openCode(true)}>
-            Open source <Icon name="code" size={16} />
-          </button>
+          <ManualInstall item={item} lang={language.value} onSource={() => openCode(true)} />
         )}
         <p>Once installed, adjust the import path to match your project.</p>
         <button className="btn primary" onClick={() => openCode(false)}>

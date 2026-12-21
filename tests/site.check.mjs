@@ -68,7 +68,7 @@ test("static internal links, anchors and assets resolve without JavaScript", () 
   for (const path of pages.keys()) if (path !== "/404") assert.ok(reachable.has(path), path)
 })
 
-test("each registry component has a preview, installation command, example and source", () => {
+test("each registry component has a preview, correct install instructions, example and source", () => {
   for (const item of catalog.items) {
     const doc = pages.get("/components/" + item.name)
     assert.equal(doc.querySelector("#playground").dataset.only, item.name)
@@ -79,6 +79,11 @@ test("each registry component has a preview, installation command, example and s
         .querySelector("article .language-tsx")
         .textContent.includes(item.files[0].path.split("/").pop().slice(0, -4)),
     )
+    for (const prefix of ["r/", "r/jsx/"]) {
+      const file = prefix + item.name + ".json"
+      assert.ok(doc.querySelector('a[href="/' + file + '"]'))
+      assert.match(JSON.parse(read(file)).files[0].content, /MIT License/)
+    }
     assert.ok(doc.querySelector('a[href$="' + item.files[0].path + '"]'))
   }
 })
@@ -116,7 +121,8 @@ test("the built client hydrates, opens navigation and updates playground code", 
     for (const key in globals) Reflect.deleteProperty(globalThis, key)
   })
   const bundle = doc.querySelector('script[type="module"]').getAttribute("src")
-  const nav = doc.querySelector("#component-nav button")
+  assert.equal(doc.querySelector("#nav .navgroup > a").getAttribute("href"), "/components")
+  const nav = doc.querySelector("#nav-components")
   const code = doc.querySelector(".switch button:nth-child(2)")
   await import("../dist" + bundle)
   const waitFor = async (predicate) => {
@@ -131,14 +137,25 @@ test("the built client hydrates, opens navigation and updates playground code", 
   assert.ok(doc.querySelector("#panel-components a[href='/components/orbit']"))
   nav.click()
   await waitFor(() => nav.getAttribute("aria-expanded") === "false")
+  const sidebarButton = doc.querySelector(".sidebar-toggle")
+  sidebarButton.click()
+  await waitFor(() => doc.querySelector("#mobile[open]"))
+  doc.querySelector('#mobile [aria-label="Close menu"]').click()
+  await waitFor(() => !doc.querySelector("#mobile[open]"))
   window.innerWidth = 390
   window.dispatchEvent(new window.Event("resize"))
   const mobile = doc.querySelector("#mobile")
   const burger = doc.querySelector("button[aria-label='Open menu']")
   burger.click()
   await waitFor(() => mobile.open)
-  assert.equal(mobile.querySelectorAll("summary").length, 4)
-  mobile.querySelector("summary").click()
+  const guides = mobile.querySelector(".directory-docs details")
+  assert.ok(guides.open && guides.querySelector('a[href="/docs/cli"]'))
+  guides.querySelector("summary").click()
+  assert.ok(!guides.open)
+  assert.equal(
+    mobile.querySelectorAll('.directory a[href^="/components/"]').length,
+    catalog.items.length,
+  )
   assert.ok(mobile.querySelector("details[open] a[href='/components/orbit']"))
   mobile.querySelector(".find").click()
   await waitFor(() => !mobile.open && doc.querySelector("#command[open]"))
@@ -198,8 +215,8 @@ test("the built client hydrates, opens navigation and updates playground code", 
       "npx shadcn@latest add " + catalog.homepage + "/r/silk-field.json",
   )
   doc.querySelector(".method-tabs button:last-child").click()
-  await waitFor(() => doc.querySelector(".manual"))
-  doc.querySelector(".manual").click()
+  await waitFor(() => doc.querySelector(".manual-install button:last-child"))
+  doc.querySelector(".manual-install button:last-child").click()
   await waitFor(() =>
     doc.querySelector(".stage code")?.textContent.includes("export function SilkField"),
   )
@@ -260,6 +277,78 @@ test("the built client hydrates, opens navigation and updates playground code", 
   await waitFor(() => doc.querySelector(".playground.full"))
   window.dispatchEvent(new window.KeyboardEvent("keydown", { key: "Escape", bubbles: true }))
   await waitFor(() => !doc.querySelector(".playground.full"))
+  doc.querySelector(".filmstrip button:nth-child(3)").click()
+  await waitFor(() => doc.querySelector(".playground#contour-knot"))
+  assert.equal(doc.querySelector('[aria-label="Custom color"]').value, "#c2a4ff")
+  assert.match(doc.querySelector("#add-command").textContent, /add contour-knot$/)
+  doc.querySelector(".filmstrip button:first-child").click()
+  await waitFor(() => doc.querySelector(".playground#silk-field"))
+  assert.equal(doc.querySelector('[aria-label="Custom color"]').value, "#91e2bb")
+  doc.querySelector(".filmstrip button:nth-child(2)").click()
+  await waitFor(() => doc.querySelector('#try input[aria-label="Edit the word"]'))
+  const edit = doc.querySelector('#try input[aria-label="Edit the word"]')
+  const label = 'NDD $& "UI"'
+  Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype, "value").set.call(edit, label)
+  edit.dispatchEvent(new window.Event("input", { bubbles: true }))
+  await waitFor(() =>
+    doc.querySelector('#try input[type="range"]').getAttribute("aria-label").endsWith(label),
+  )
+  doc.querySelector("#try .switch button:nth-child(2)").click()
+  await waitFor(() => doc.querySelector("#try code")?.textContent.includes(JSON.stringify(label)))
+  doc.querySelector("#try .switch button:nth-child(3)").click()
+  await waitFor(() =>
+    doc.querySelector("#try .command-line code")?.textContent.includes("ndd-ui add type-tide"),
+  )
+  assert.match(doc.querySelector("#add-command").textContent, /ndd-ui add type-tide/)
+  doc.querySelector("#try .method-tabs button:last-child").click()
+  await waitFor(() =>
+    doc.querySelector("#try .manual-install button")?.textContent.includes("Download"),
+  )
+  doc.querySelector("#try .switch button:first-child").click()
+  await waitFor(() => doc.querySelector('#try input[aria-label="Edit the word"]')?.value === label)
+  doc.querySelector(".filmstrip button:first-child").click()
+  await waitFor(() => doc.querySelector(".playground#silk-field"))
+  doc.querySelector(".home-filter button:nth-child(3)").click()
+  await waitFor(() => doc.querySelectorAll(".sample-grid article").length === 3)
+  doc.querySelector(".sample-split-flap button").click()
+  await waitFor(() => doc.querySelector(".sample-split-flap").textContent.includes("LISBON"))
+  doc.querySelector(".home-filter button:last-child").click()
+  await waitFor(() => doc.querySelectorAll(".sample-grid canvas").length === 6)
+  doc.querySelector(".home-filter button:nth-child(2)").click()
+  await waitFor(() => doc.querySelector(".sample-stepper"))
+  assert.equal(doc.querySelectorAll(".sample-grid canvas").length, 0)
+  doc.querySelector(".sample-glow-button button").click()
+  await waitFor(() => doc.querySelector(".sample-glow-button button").textContent === "Lights off")
+  doc.querySelector(".block-list button:nth-child(2)").click()
+  await waitFor(() => doc.querySelector(".block-pricing"))
+  doc.querySelector('[aria-label="Annual billing"]').click()
+  await waitFor(() => doc.querySelector(".block-demo").textContent.includes("$180"))
+  assert.ok(doc.querySelector('a[href="/blocks/pricing?view=source"]'))
+  doc.querySelector(".preset-tray button:nth-child(2)").click()
+  await waitFor(() => doc.querySelector('#themes a[href*="accent=c8fc58"]'))
+  assert.equal(
+    doc.querySelector("#themes .theme-canvas").style.getPropertyValue("--ndd-accent"),
+    "#c8fc58",
+  )
+  doc.querySelector('[aria-label="Next template"]').click()
+  await waitFor(() => doc.querySelector(".picked strong").textContent === "Take/One")
+  doc.querySelector(".gate-buttons button:last-child").click()
+  await waitFor(
+    () => doc.querySelector(".access[open] #gate-title").textContent === "Download Take/One",
+  )
+  assert.equal(doc.querySelector(".access a").getAttribute("href"), "/templates#free")
+  doc.querySelector(".access .btn").click()
+  await waitFor(() => !doc.querySelector(".access[open]"))
+  doc.querySelector("#install .language-picker button:last-child").click()
+  await waitFor(() => doc.querySelector("#add-command").textContent.endsWith("--jsx"))
+  doc.querySelector("#install .terminal-choices button:nth-child(2)").click()
+  await waitFor(() =>
+    doc.querySelector("#add-command").textContent.endsWith("/r/jsx/silk-field.json"),
+  )
+  doc.querySelector("#install .terminal-choices button:last-child").click()
+  await waitFor(() =>
+    doc.querySelector("#install .manual-install button")?.textContent.includes("Download JSX"),
+  )
   assert.deepEqual(errors, [])
 })
 test("each free example has a live demo, source and a listing", () => {
@@ -274,15 +363,16 @@ test("each free example has a live demo, source and a listing", () => {
   }
 })
 
-test("each install guide renders both commands, a manual path and highlighted usage code", () => {
+test("install guides show released commands only, a manual path and highlighted usage code", () => {
   for (const item of catalog.items) {
     const doc = pages.get("/components/" + item.name)
-    assert.ok(
+    assert.equal(
       doc
         .querySelector("article")
         .textContent.includes(
           "npx shadcn@latest add " + catalog.homepage + "/r/" + item.name + ".json",
         ),
+      true,
     )
     assert.ok(doc.querySelector("article").textContent.includes(item.name + ".tsx"))
     assert.ok(doc.querySelector("article .language-tsx .tok-keyword"))
@@ -309,4 +399,99 @@ test("Theme Studio has an example for every published component before hydration
   )
   assert.ok(doc.querySelector("a[href='/themes']"))
   assert.ok(doc.querySelector("#theme-studio a[download]"))
+})
+
+test("Pro cards ship poster images only, without archives or secret product source", () => {
+  const doc = pages.get("/templates")
+  const canvas = doc.querySelector(".canvas-group")
+  const posters = ["mare", "firth", "take"]
+  assert.deepEqual(
+    Array.from(canvas.querySelectorAll(".sheet img"), (x) => x.getAttribute("src")),
+    posters.map((x) => "/posters/" + x + ".webp"),
+  )
+  assert.equal(canvas.querySelectorAll("a[download],iframe,script,object,embed").length, 0)
+  assert.equal(canvas.querySelector("dialog a").getAttribute("href"), "#free")
+  const files = readdirSync("dist", { recursive: true })
+  for (const f of files) {
+    assert.doesNotMatch(f, /\.(zip|tar|gz|jsx|tsx|map|sql)$|(?:^|\/)(private|pro|secure)\//i)
+    if (f.endsWith(".js") || f.endsWith(".html") || f.endsWith(".css") || f.endsWith(".json")) {
+      assert.doesNotMatch(
+        read(f),
+        /NDD_PRIVATE_EDITION|mare-residences|firth-links|takeone-films|SUPABASE_SERVICE_ROLE_KEY/,
+      )
+    }
+    if (f.startsWith("r/")) assert.ok(!posters.some((x) => f.endsWith("/" + x + ".json")))
+  }
+})
+test("Each component has a contextual index and a single page title", () => {
+  for (const item of catalog.items) {
+    const doc = pages.get("/components/" + item.name)
+    assert.equal(
+      doc.querySelector('.shelf [aria-current="page"]').getAttribute("href"),
+      "/components/" + item.name,
+    )
+    assert.equal(
+      doc.querySelectorAll('.shelf a[href^="/components/"]').length,
+      catalog.items.length,
+    )
+  }
+})
+
+test("homepage exposes the hands-on library and carries only flattened Pro previews", () => {
+  const home = pages.get("/")
+  for (const id of ["try", "components", "templates", "themes", "blocks", "install"]) {
+    assert.ok(home.querySelector("main #" + id), id)
+  }
+  assert.equal(home.querySelectorAll(".sample-grid article").length, 6)
+  assert.equal(home.querySelectorAll(".sample-grid [inert]").length, 0)
+  assert.equal(home.querySelectorAll(".sample-grid a[href*='view=source']").length, 6)
+  assert.equal(home.querySelectorAll(".sheet img[src^='/posters/']").length, 3)
+  assert.equal(
+    home.querySelectorAll("#templates a[download], #templates iframe, #templates embed").length,
+    0,
+  )
+  const choices = home.querySelectorAll(".terminal-pickers select option")
+  assert.deepEqual(
+    Array.from(choices, (option) => option.value).sort(),
+    catalog.items.map((i) => i.name).sort(),
+  )
+})
+
+test("the component index has a working preview and source action for every item", () => {
+  const index = pages.get("/components")
+  const studies = index.querySelectorAll(".sample-grid article")
+  assert.equal(studies.length, catalog.items.length)
+  assert.equal(index.querySelectorAll(".sample-grid [inert]").length, 0)
+  for (const item of catalog.items) {
+    const entry = index.querySelector(".piece-" + item.name)
+    assert.ok(entry?.querySelector("button,input,canvas"))
+    assert.ok(entry.querySelector('a[href^="/components/' + item.name + '"][href*="view=source"]'))
+  }
+})
+
+test("guides, component listings and detail pages use the same visible directory", () => {
+  const links = (nav) => Array.from(nav.querySelectorAll("a"), (a) => a.getAttribute("href"))
+  const reference = links(pages.get("/docs").querySelector("#library-sidebar"))
+  const all = [...pages.keys()].filter((path) => !["/", "/404"].includes(path))
+  assert.deepEqual([...reference].sort(), all.sort())
+  for (const [path, page] of pages) {
+    const drawer = page.querySelector("#mobile .directory")
+    assert.deepEqual(links(drawer), reference, path)
+    const pin = page.querySelector("#library-sidebar")
+    const button = page.querySelector(".sidebar-toggle")
+    if (["/", "/404", "/templates", "/themes"].includes(path)) {
+      assert.equal(button.getAttribute("aria-controls"), "mobile")
+      assert.equal(pin, null)
+      continue
+    }
+    assert.equal(button.getAttribute("aria-controls"), pin.id)
+    assert.equal(button.getAttribute("aria-expanded"), "true")
+    assert.deepEqual(links(pin), reference, path)
+    for (const location of [drawer, pin]) {
+      const active = location.querySelectorAll('a[aria-current="page"]')
+      assert.equal(active.length, 1, path)
+      assert.equal(active[0].getAttribute("href"), path)
+      assert.equal(active[0].closest("details:not([open])"), null)
+    }
+  }
 })

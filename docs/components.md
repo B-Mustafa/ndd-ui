@@ -201,7 +201,7 @@ export function Details() {
 
 Pass a descriptive `label` and an `items` array with stable, unique IDs. Use short labels. The first tab opens by default. `initialId` chooses a different starting tab. `onSelect` receives the ID when the selection changes. Panels stay mounted to preserve form state.
 
-Use Left and Right to change tabs, Home and End to jump to the first and last tab, and Tab to enter the selected panel. The indicator moves only when motion is allowed. Set `--ndd-tabs-track`, `--ndd-tabs-pill`, `--ndd-tabs-text` and `--ndd-tabs-active` on a parent to match your theme.
+Use Left and Right to change tabs, Home and End to jump to the first and last tab, and Tab to enter the selected panel. The indicator moves only when motion is allowed. Each tab normally keeps its own panel mounted. Use `sharedPanel` for a single chart with multiple time periods. Give the bars stable keys so the same elements animate as their values change. Set `--ndd-tabs-track`, `--ndd-tabs-pill`, `--ndd-tabs-text` and `--ndd-tabs-active` on a parent to match your theme.
 
 ## Contour Knot
 
@@ -232,3 +232,73 @@ export default function Copies() {
 ```
 
 Pass a whole number as `value` and store updates from `onChange`. The two buttons work with Enter and Space. The current quantity is announced through a live output. Choose a short label such as “copies” so button names read naturally. The default range is 0 through 99. Set `disabled` while the quantity is locked.
+
+## Type Tide
+
+```tsx
+import { TypeTide } from "@/components/ui/type-tide"
+
+export function Wordmark() {
+  return (
+    <TypeTide
+      text="Signal"
+      initialPosition={35}
+      low={200}
+      high={900}
+      style={{ fontSize: "clamp(42px, 10vw, 110px)", fontFamily: "Inter, system-ui" }}
+    />
+  )
+}
+```
+
+Use a short word and a variable font with a weight axis. A static font uses the weights it provides. The component inherits your typeface unless you supply a font or set `--ndd-font`. It works best with scripts whose letters can be styled independently.
+
+Move the pointer over the word, drag with a finger, or focus the range and use the arrow keys. Home and End move the peak to either edge. The initial position and `onPositionChange` use percentages from 0 through 100. Change `lift` to set the rise in em units. Set `reducedMotion` to remove lift, easing and hover tracking. The system preference has the same effect. Dragging and keyboard changes still adjust the weight.
+
+## Split Flap
+
+```tsx
+"use client"
+
+import { useState } from "react"
+import { SplitFlap } from "@/components/ui/split-flap"
+
+export function Gate() {
+  const [gate, setGate] = useState("A04")
+  return (
+    <div>
+      <SplitFlap text={gate} minCells={3} announce />
+      <button onClick={() => setGate(gate === "A04" ? "C15" : "A04")}>
+        Change gate
+      </button>
+    </div>
+  )
+}
+```
+
+Update `text` to fold only the characters that changed. Keep labels short. Set `minCells` to the longest expected label to keep the display width steady. The default fold lasts 520 milliseconds with a 40 millisecond stagger. Change `duration` and `stagger` to adjust the timing.
+
+The display exposes the complete label once to assistive technology. Enable `announce` for occasional changes. Leave it off for a clock or a frequent counter. The final text remains readable with no animation support. Set `reducedMotion` for instant changes or use the operating system preference.
+
+## Vinyl Dial
+
+```tsx
+"use client"
+
+import { useState } from "react"
+import { VinylDial } from "@/components/ui/vinyl-dial"
+
+export function Volume() {
+  const [level, setLevel] = useState(63)
+  return (
+    <div>
+      <VinylDial label="Volume" value={level} onChange={setLevel} accent="#ffbc64" />
+      <output>{level}%</output>
+    </div>
+  )
+}
+```
+
+Pass a percentage as `value` and update it in `onChange`. Clicking or dragging around the groove sets a whole number from 0 through 100. The dial turns through 280 degrees and stops at its endpoints. It does not play audio. Connect the value to the setting you want to control.
+
+Set a meaningful `label`. Use `valueText` when the percentage represents a different unit. The native range supports the arrow keys, Home and End. Focus follows the dial on pointer input. Set `disabled` to prevent changes. The record moves only in response to input and has no automatic spin or easing.

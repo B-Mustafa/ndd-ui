@@ -146,6 +146,42 @@
           "type": "registry:ui"
         }
       ]
+    },
+    {
+      "name": "type-tide",
+      "type": "registry:ui",
+      "title": "Type Tide",
+      "description": "A variable-weight headline you can scrub with a pointer, touch or the keyboard.",
+      "files": [
+        {
+          "path": "registry/ui/type-tide.jsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "split-flap",
+      "type": "registry:ui",
+      "title": "Split Flap",
+      "description": "A split-flap display for changing text, with a staggered fold and a static reduced-motion mode.",
+      "files": [
+        {
+          "path": "registry/ui/split-flap.jsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "vinyl-dial",
+      "type": "registry:ui",
+      "title": "Vinyl Dial",
+      "description": "A record-shaped percentage dial with circular dragging, touch tracking and native keyboard controls.",
+      "files": [
+        {
+          "path": "registry/ui/vinyl-dial.jsx",
+          "type": "registry:ui"
+        }
+      ]
     }
   ]
 }
