@@ -705,7 +705,7 @@ kbd {
   align-items: center;
   gap: 8px;
 }
-.inspector output {
+.inspector label span {
   font:
     13px ui-monospace,
     monospace;
@@ -1393,8 +1393,14 @@ footer button:hover,
   }
   [data-action="tune"] {
     display: flex;
+    width: 40px;
+    height: 40px;
+    right: 10px;
+    top: 8px;
   }
   .pause {
+    width: 40px;
+    height: 40px;
     bottom: 15px;
     left: 15px;
   }
@@ -1409,8 +1415,8 @@ footer button:hover,
     display: block;
   }
   .inspector .swatches button {
-    width: 22px;
-    height: 22px;
+    width: 24px;
+    height: 24px;
   }
   .inspector label {
     gap: 5px;

@@ -109,6 +109,7 @@ function Search() {
         />
         <button aria-label="Close search" onClick={() => dialog.current?.close()}>
           <kbd>Esc</kbd>
+          <Icon name="close" size={20} />
         </button>
       </div>
       <div id="matches" role="listbox" aria-label="Results">

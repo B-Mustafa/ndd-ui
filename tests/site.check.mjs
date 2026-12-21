@@ -130,6 +130,47 @@ test("the built client hydrates, opens navigation and updates playground code", 
   assert.ok(doc.querySelector("#panel-components a[href='/components/orbit']"))
   nav.click()
   await waitFor(() => nav.getAttribute("aria-expanded") === "false")
+  window.innerWidth = 390
+  window.dispatchEvent(new window.Event("resize"))
+  const mobile = doc.querySelector("#mobile")
+  const burger = doc.querySelector("button[aria-label='Open menu']")
+  burger.click()
+  await waitFor(() => mobile.open)
+  assert.equal(mobile.querySelectorAll("summary").length, 4)
+  mobile.querySelector("summary").click()
+  assert.ok(mobile.querySelector("details[open] a[href='/components/orbit']"))
+  mobile.querySelector(".find").click()
+  await waitFor(() => !mobile.open && doc.querySelector("#command[open]"))
+  const closeSearch = doc.querySelector("#command button[aria-label='Close search']")
+  assert.ok(closeSearch.querySelector("svg"))
+  assert.ok(closeSearch.querySelector("kbd"))
+  closeSearch.click()
+  await waitFor(() => !doc.querySelector("#command[open]"))
+  burger.click()
+  await waitFor(() => mobile.open)
+  mobile.querySelector("button[aria-label='Close menu']").click()
+  await waitFor(() => !mobile.open)
+  const customize = doc.querySelector("[data-action='tune']")
+  customize.getClientRects = () => [{ width: 40, height: 40 }]
+  customize.click()
+  await waitFor(() => doc.querySelector("#inspector.shown"))
+  for (const key of ["speed", "density"]) {
+    const slider = doc.getElementById("control-" + key)
+    assert.equal(slider.labels[0].control, slider)
+    assert.ok(slider.labels[0].textContent.toLowerCase().startsWith(key))
+  }
+  doc
+    .getElementById("control-speed")
+    .dispatchEvent(
+      new window.KeyboardEvent("keydown", { key: "Escape", bubbles: true, cancelable: true }),
+    )
+  await waitFor(() => customize.getAttribute("aria-expanded") === "false")
+  assert.equal(doc.activeElement, customize)
+  burger.click()
+  await waitFor(() => mobile.open)
+  window.innerWidth = 1280
+  window.dispatchEvent(new window.Event("resize"))
+  await waitFor(() => !mobile.open)
   const mint = doc.querySelector('button[aria-label="Mint"]')
   mint.click()
   await waitFor(() => mint.getAttribute("aria-pressed") === "true")

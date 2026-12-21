@@ -195,11 +195,30 @@ function SettingsPanel({
   reduced: boolean
 }) {
   const [tune, show] = useState(false)
+  const toggle = useRef<HTMLButtonElement>(null)
   const running = !value.paused && !reduced && value.speed > 0
   const play = () => change({ ...value, paused: running, speed: value.speed || defaults.speed })
+  function dismiss(event: React.KeyboardEvent) {
+    if (tune && event.key === "Escape" && toggle.current?.getClientRects().length) {
+      event.preventDefault()
+      show(false)
+      toggle.current.focus()
+    }
+  }
   return (
     <>
-      <div className={"inspector" + (tune ? " shown" : "")} id="inspector">
+      <button
+        ref={toggle}
+        data-action="tune"
+        aria-label={tune ? "Close customization" : "Customize"}
+        aria-expanded={tune}
+        aria-controls="inspector"
+        onClick={() => show(!tune)}
+        onKeyDown={dismiss}
+      >
+        <Icon name={tune ? "close" : "settings"} />
+      </button>
+      <div className={"inspector" + (tune ? " shown" : "")} id="inspector" onKeyDown={dismiss}>
         <div className="controls-top">
           <b>Customize</b>
           <button
@@ -229,10 +248,11 @@ function SettingsPanel({
           />
         </div>
         {(["speed", "density"] as const).map((key) => (
-          <label key={key}>
+          <label key={key} htmlFor={"control-" + key}>
             {key === "speed" ? "Speed" : "Density"}
-            <output>{value[key]}</output>
+            <span aria-hidden="true">{value[key]}</span>
             <input
+              id={"control-" + key}
               type="range"
               value={value[key]}
               min={key === "speed" ? 0 : 8}
@@ -258,15 +278,6 @@ function SettingsPanel({
           <Icon name={running ? "pause" : "play"} size={17} />
         </button>
       )}
-      <button
-        data-action="tune"
-        aria-label="Customize"
-        aria-expanded={tune}
-        aria-controls="inspector"
-        onClick={() => show(!tune)}
-      >
-        <Icon name={tune ? "close" : "settings"} />
-      </button>
     </>
   )
 }
