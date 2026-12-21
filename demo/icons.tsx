@@ -1,4 +1,13 @@
 const paths = {
+  prism: '<path d="M3 9v10M7.5 6v12M12 4v14m4.5-12v12M21 4v11" stroke-width="2.4"/>',
+  compare:
+    '<rect x="2" y="4" width="20" height="16" rx="3"/><path d="M12 1v22M8 10l-2 2 2 2m8-4 2 2-2 2"/>',
+  tabs: '<rect x="2" y="5" width="20" height="14" rx="4"/><rect x="5" y="8" width="6" height="8" rx="2" fill="currentColor" stroke="none"/><path d="M14 12h4"/>',
+  desktop: '<rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8m-4-4v4"/>',
+  tablet: '<rect x="4" y="2" width="16" height="20" rx="2"/><path d="M11 18.5h2"/>',
+  phone: '<rect x="6" y="2" width="12" height="20" rx="2"/><path d="M11 18.5h2"/>',
+  terminal: '<path d="m4 5 7 7-7 7m9 0h7"/>',
+
   arrow: '<path d="M4 12h16m-7-7 7 7-7 7"/>',
   search: '<circle cx="10.5" cy="10.5" r="7.3"/><path d="m16 16 5 5"/>',
   sun: '<circle cx="12" cy="12" r="4.5"/><path d="M12 1v3m0 16v3M1 12h3m16 0h3M4 4l2 2m12 12 2 2M4 20l2-2M18 6l2-2"/>',

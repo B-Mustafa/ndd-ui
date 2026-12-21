@@ -94,6 +94,7 @@ test("the built client hydrates, opens navigation and updates playground code", 
     document: doc,
     location: window.location,
     Node: window.Node,
+    Element: window.Element,
     MutationObserver: window.MutationObserver,
   }
   Object.assign(globalThis, globals)
@@ -116,7 +117,7 @@ test("the built client hydrates, opens navigation and updates playground code", 
   })
   const bundle = doc.querySelector('script[type="module"]').getAttribute("src")
   const nav = doc.querySelector("#component-nav button")
-  const code = doc.querySelector(".switch button:last-child")
+  const code = doc.querySelector(".switch button:nth-child(2)")
   await import("../dist" + bundle)
   const waitFor = async (predicate) => {
     for (let i = 0; i < 60; i++) {
@@ -171,11 +172,44 @@ test("the built client hydrates, opens navigation and updates playground code", 
   window.innerWidth = 1280
   window.dispatchEvent(new window.Event("resize"))
   await waitFor(() => !mobile.open)
+  const widthButtons = doc.querySelectorAll(".devices button")
+  for (const [i, size] of [
+    [2, "390px"],
+    [1, "768px"],
+    [0, ""],
+  ]) {
+    widthButtons[i].click()
+    await waitFor(() => doc.querySelector(".preview-surface")?.style.maxWidth === size)
+    assert.equal(widthButtons[i].getAttribute("aria-pressed"), "true")
+  }
   const mint = doc.querySelector('button[aria-label="Mint"]')
   mint.click()
   await waitFor(() => mint.getAttribute("aria-pressed") === "true")
+  doc.querySelector(".switch button:nth-child(3)").click()
+  await waitFor(
+    () =>
+      doc.querySelector(".command-line code")?.textContent ===
+      "npx github:B-Mustafa/ndd-ui add silk-field",
+  )
+  doc.querySelector(".method-tabs button:nth-child(2)").click()
+  await waitFor(
+    () =>
+      doc.querySelector(".command-line code")?.textContent ===
+      "npx shadcn@latest add " + catalog.homepage + "/r/silk-field.json",
+  )
+  doc.querySelector(".method-tabs button:last-child").click()
+  await waitFor(() => doc.querySelector(".manual"))
+  doc.querySelector(".manual").click()
+  await waitFor(() =>
+    doc.querySelector(".stage code")?.textContent.includes("export function SilkField"),
+  )
+  doc.querySelector(".switch button:first-child").click()
+  await waitFor(
+    () => doc.querySelector('button[aria-label="Mint"]')?.getAttribute("aria-pressed") === "true",
+  )
   code.click()
   await waitFor(() => doc.querySelector(".stage code")?.textContent.includes("#91e2bb"))
+  await waitFor(() => doc.querySelector(".stage .tok.keyword"))
   doc.querySelector(".playground .saveitem").click()
   await waitFor(() => window.localStorage.getItem("nddui-saved") === '["silk-field"]')
   doc.querySelector(".tools button[aria-label='Switch to light mode']").click()
@@ -199,6 +233,10 @@ test("the built client hydrates, opens navigation and updates playground code", 
   await waitFor(() =>
     doc.querySelector(".stage code")?.textContent.includes("export function SilkField"),
   )
+  assert.equal(
+    doc.querySelector(".stage code").textContent,
+    readFileSync("registry/ui/silk-field.tsx", "utf8"),
+  )
   doc.querySelector('button[aria-label="Expand preview"]').click()
   await waitFor(() => doc.querySelector(".playground.full"))
   window.dispatchEvent(new window.KeyboardEvent("keydown", { key: "Escape", bubbles: true }))
@@ -214,5 +252,21 @@ test("each free example has a live demo, source and a listing", () => {
       assert.ok(doc.querySelector(".stage .host button,.stage .host summary"))
       assert.match(doc.querySelector("article a").href, /demo\/examples\/.+\.tsx$/)
     }
+  }
+})
+
+test("each install guide renders both commands, a manual path and highlighted usage code", () => {
+  for (const item of catalog.items) {
+    const doc = pages.get("/components/" + item.name)
+    assert.ok(
+      doc
+        .querySelector("article")
+        .textContent.includes(
+          "npx shadcn@latest add " + catalog.homepage + "/r/" + item.name + ".json",
+        ),
+    )
+    assert.ok(doc.querySelector("article").textContent.includes(item.name + ".tsx"))
+    assert.ok(doc.querySelector("article .language-tsx .tok.keyword"))
+    assert.equal(doc.querySelectorAll(".devices button").length, 3)
   }
 })

@@ -86,6 +86,42 @@
           "type": "registry:ui"
         }
       ]
+    },
+    {
+      "name": "prism-fold",
+      "type": "registry:ui",
+      "title": "Prism Fold",
+      "description": "A moving band of light seen through fluted glass. Tune the color, speed and number of facets.",
+      "files": [
+        {
+          "path": "registry/ui/prism-fold.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "compare-slider",
+      "type": "registry:ui",
+      "title": "Compare Slider",
+      "description": "Reveal two versions of an image or layout with a draggable, keyboard-accessible divider.",
+      "files": [
+        {
+          "path": "registry/ui/compare-slider.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "motion-tabs",
+      "type": "registry:ui",
+      "title": "Motion Tabs",
+      "description": "Switch between related panels with a sliding selection indicator and arrow-key navigation.",
+      "files": [
+        {
+          "path": "registry/ui/motion-tabs.tsx",
+          "type": "registry:ui"
+        }
+      ]
     }
   ]
 }

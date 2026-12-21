@@ -25,7 +25,7 @@ export default function App() {
 ## Build with the library
 
 - [CLI and installation](cli.md) covers custom folders, dry runs, updating and removal.
-- [Components](components.md) covers the props, examples and keyboard interactions for all seven components.
+- [Components](components.md) covers the props, examples and keyboard interactions for every component.
 - [Customization](customize.md) explains how to tune and share effects.
 - [Keyboard shortcuts](shortcuts.md) covers menus and keyboard search.
 - [Registry](registry.md) explains shadcn installation, catalog data and local builds.

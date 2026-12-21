@@ -15,7 +15,7 @@ Each component includes the full MIT notice in its source. The CLI and shadcn re
 
 The software is provided as is. Read the full license for the warranty and liability terms. Dependencies and tools have their own licenses. Check the actual dependencies you redistribute.
 
-The website bundles Inter under the [SIL Open Font License](../public/fonts/Inter-LICENSE.txt). The standalone components do not require downloading the font.
+The website bundles Inter under the [SIL Open Font License](../public/fonts/Inter-LICENSE.txt). The website uses [Prism](../public/Prism-LICENSE.txt) to highlight code. Standalone components require neither package.
 
 ## Future commercial products
 

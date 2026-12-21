@@ -1,3 +1,6 @@
+import { PrismFold } from "../registry/ui/prism-fold"
+import { CompareSlider } from "../registry/ui/compare-slider"
+import { MotionTabs } from "../registry/ui/motion-tabs"
 import { DotTerrain } from "../registry/ui/dot-terrain"
 import { LightTrails } from "../registry/ui/light-trails"
 import { Orbit } from "../registry/ui/orbit"
@@ -18,6 +21,10 @@ const items = [
 ]
 
 test("all components render on the server, with no browser globals", () => {
+  assert.match(
+    renderToStaticMarkup(<CompareSlider before="A" after="B" label="Proof" />),
+    /type="range"/,
+  )
   assert.match(renderToStaticMarkup(<SilkField />), /aria-hidden="true"/)
   assert.match(renderToStaticMarkup(<GlowButton>Try</GlowButton>), /type="button"/)
   const menu = renderToStaticMarkup(<SectionMenu label="Docs" items={items} currentHref="#intro" />)
@@ -109,7 +116,7 @@ test("button forwards events, respects reduced motion and disables native clicks
   assert.equal(clicks, 1)
 })
 
-for (const Effect of [SilkField, DotTerrain, Orbit, LightTrails])
+for (const Effect of [SilkField, DotTerrain, Orbit, LightTrails, PrismFold])
   test(Effect.name + " pauses offscreen, handles reduced motion and releases resources", (t) => {
     const { w, root } = fixture(t)
     const media = Object.assign(new w.EventTarget(), { matches: true })
@@ -208,4 +215,46 @@ test("Flip Card exposes only the active face and works without motion", (t) => {
   assert.equal(face().textContent, "Back")
   act(() => trigger.click())
   assert.deepEqual(changes, [true, false])
+})
+
+test("Motion Tabs keeps a single tab stop, moves focus, and preserves panel state", (t) => {
+  const { node, w, root } = fixture(t)
+  const calls: string[] = []
+  const panes = [
+    { id: "a", label: "First", content: <input aria-label="draft" /> },
+    { id: "b", label: "Second", content: "second" },
+    { id: "c", label: "Third", content: "third" },
+  ]
+  act(() =>
+    root.render(<MotionTabs label="View" items={panes} onSelect={(value) => calls.push(value)} />),
+  )
+  const tabs = node.querySelectorAll<HTMLButtonElement>("[role=tab]")
+  const select = (key: string) =>
+    act(() => {
+      document.activeElement!.dispatchEvent(new w.KeyboardEvent("keydown", { key, bubbles: true }))
+    })
+  const check = (i: number) => {
+    assert.equal(tabs[i], document.activeElement)
+    assert.equal(tabs[i].getAttribute("aria-selected"), "true")
+    assert.equal(node.querySelectorAll('[role=tab][tabindex="0"]').length, 1)
+    const panel = node.querySelector("[role=tabpanel]:not([hidden])")!
+    assert.equal(panel.id, tabs[i].getAttribute("aria-controls"))
+    assert.equal(panel.getAttribute("aria-labelledby"), tabs[i].id)
+  }
+  tabs[0].focus()
+  check(0)
+  node.querySelector("input")!.value = "still here"
+  select("ArrowLeft")
+  check(2)
+  select("ArrowRight")
+  check(0)
+  select("End")
+  check(2)
+  select("Home")
+  check(0)
+  assert.equal(node.querySelector("input")!.value, "still here")
+  act(() => tabs[1].click())
+  assert.deepEqual(calls, ["c", "a", "c", "a", "b"])
+  act(() => root.render(<MotionTabs label="View" items={[]} />))
+  assert.equal(node.querySelector("[role=tablist]"), null)
 })

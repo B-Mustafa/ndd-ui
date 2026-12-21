@@ -62,7 +62,7 @@ test("the library, shortcuts and shared settings resolve to real pages", async (
     appType: "custom",
   })
   try {
-    const { settingsFromUrl } = await server.ssrLoadModule("/demo/playground.tsx")
+    const { settingsFromUrl, previewWidth } = await server.ssrLoadModule("/demo/playground.tsx")
     const { destinations } = await server.ssrLoadModule("/demo/catalog.ts")
     const { pages } = await server.ssrLoadModule("/demo/site.tsx")
     for (const x of destinations)
@@ -70,6 +70,10 @@ test("the library, shortcuts and shared settings resolve to real pages", async (
         pages.some((p) => p.path === x.path),
         x.path,
       )
+    assert.equal(previewWidth("?width=390"), 390)
+    assert.equal(previewWidth("?width=768"), 768)
+    assert.equal(previewWidth("?width=10000"), 0)
+    assert.equal(previewWidth("?width=390px"), 0)
     const val = settingsFromUrl("?color=91e2bb&speed=1.5&density=60&paused=1")
     assert.deepEqual(val, { color: "#91e2bb", speed: 1.5, density: 60, paused: true })
     assert.deepEqual(

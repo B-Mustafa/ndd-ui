@@ -1,11 +1,16 @@
 import { useEffect, useRef, useState } from "react"
+import { PrismFold } from "../registry/ui/prism-fold"
+import CompareDemo from "./samples/compare-slider"
+import TabsDemo from "./samples/motion-tabs"
+import { Installer } from "./installer"
+import { Code } from "./code"
 import { SilkField } from "../registry/ui/silk-field"
 import { DotTerrain } from "../registry/ui/dot-terrain"
 import { Orbit } from "../registry/ui/orbit"
 import { LightTrails } from "../registry/ui/light-trails"
-import { FlipCard } from "../registry/ui/flip-card"
-import { GlowButton } from "../registry/ui/glow-button"
-import { SectionMenu } from "../registry/ui/section-menu"
+import FlipCardDemo from "./samples/flip-card"
+import GlowButtonDemo from "./samples/glow-button"
+import SectionMenuDemo from "./samples/section-menu"
 import Pricing from "./examples/pricing"
 import Faq from "./examples/faq"
 import Team from "./examples/team"
@@ -16,12 +21,18 @@ import { Icon } from "./icons"
 import { Save, useSaved, notice } from "./preferences"
 
 const effects: Partial<Record<string, typeof SilkField>> = {
+  "prism-fold": PrismFold,
   "silk-field": SilkField,
   "dot-terrain": DotTerrain,
   orbit: Orbit,
   "light-trails": LightTrails,
 }
 const examples: Partial<Record<string, () => React.JSX.Element>> = {
+  "glow-button": GlowButtonDemo,
+  "flip-card": FlipCardDemo,
+  "section-menu": SectionMenuDemo,
+  "compare-slider": CompareDemo,
+  "motion-tabs": TabsDemo,
   pricing: Pricing,
   faq: Faq,
   team: Team,
@@ -32,14 +43,24 @@ const raw = import.meta.glob<string>(["../registry/ui/*.tsx", "./examples/*.tsx"
   query: "?raw",
   import: "default",
 })
+const samples = import.meta.glob<string>("./samples/*.tsx", {
+  query: "?raw",
+  import: "default",
+  eager: true,
+})
+const devices = [
+  { icon: "desktop", label: "Fit to preview", width: 0 },
+  { icon: "tablet", label: "Tablet", width: 768 },
+  { icon: "phone", label: "Phone", width: 390 },
+] as const
+export function previewWidth(query: string) {
+  const width = new URLSearchParams(query).get("width")
+  return devices.find((d) => String(d.width) === width)?.width ?? 0
+}
 const colors = ["#ff8618", "#eeeef2", "#b5d7ff", "#d4b6fa", "#91e2bb"]
 const defaults = { color: colors[0], speed: 0.8, density: 48, paused: false }
 type Settings = typeof defaults
 const fill = { height: "100%", aspectRatio: "auto" }
-const links = items
-  .filter((x) => x.group === "components")
-  .slice(0, 3)
-  .map((x) => ({ label: x.label, href: x.path }))
 const componentName = (name: string) =>
   name
     .split("-")
@@ -64,25 +85,21 @@ export function settingsFromUrl(query: string): Settings {
   }
 }
 
-function usage(item: Entry, settings: Settings) {
+export function usage(item: Entry, settings: Settings) {
+  const sample = samples["./samples/" + item.id + ".tsx"]
+  if (sample) return sample.replace("../../registry/ui/", "@/components/ui/")
   const name = componentName(item.id)
   const { color, speed, density, paused } = settings
-  const props: Record<string, string> = {
-    "glow-button": ">Try me</GlowButton>",
-    "flip-card": ' front="Studio Pass" back="Member 0128" />',
-    "section-menu": ' label="Browse" items={' + JSON.stringify(links, null, 2) + "} />",
-  }
   const body =
-    props[item.id] ??
     ' color="' +
-      color +
-      '" density={' +
-      density +
-      "} speed={" +
-      speed +
-      "}" +
-      (paused ? " paused" : "") +
-      " />"
+    color +
+    '" density={' +
+    density +
+    "} speed={" +
+    speed +
+    "}" +
+    (paused ? " paused" : "") +
+    " />"
   return (
     '"use client"\n\nimport { ' +
     name +
@@ -96,36 +113,8 @@ function usage(item: Entry, settings: Settings) {
 }
 
 function Example({ item }: { item: Entry }) {
-  const [count, update] = useState(0)
   const Demo = examples[item.id]
   if (Demo) return <Demo />
-  if (item.id === "glow-button")
-    return (
-      <GlowButton
-        onClick={() => update(count + 1)}
-        style={{ fontSize: 18, borderColor: "#ff8b42a8" }}
-      >
-        {count ? "Clicked " + count + "×" : "Hover here"}
-      </GlowButton>
-    )
-  if (item.id === "flip-card")
-    return (
-      <FlipCard
-        front={
-          <>
-            <b>Forma</b>
-            <strong style={{ fontSize: 26 }}>Studio Pass</strong>
-          </>
-        }
-        back={
-          <>
-            <b>Member 0128</b>
-            <span>Design studio access</span>
-          </>
-        }
-      />
-    )
-  if (item.id === "section-menu") return <SectionMenu label="Browse components" items={links} />
   throw new Error("Missing preview for " + item.id)
 }
 
@@ -165,7 +154,9 @@ function Gallery({ category }: { category: string }) {
           .reverse()
           .flatMap((id) => items.filter((x) => x.id === id))
       : category === "featured"
-        ? ["orbit", "flip-card", "dot-terrain"].map((id) => items.find((i) => i.id === id)!)
+        ? ["prism-fold", "compare-slider", "motion-tabs"].map(
+            (id) => items.find((i) => i.id === id)!,
+          )
         : items.filter((x) => x.group === category)
   return list.length ? (
     <div className="tiles">
@@ -291,7 +282,25 @@ function Workspace({
   settings: Settings
   change: (v: Settings) => void
 }) {
-  const [code, showCode] = useState(false)
+  const [page, setPage] = useState<"preview" | "code" | "install">("preview")
+  const code = page === "code"
+  const [width, resize] = useState<number>(0)
+  const [pixels, measure] = useState(0)
+  const frame = useRef<HTMLDivElement>(null)
+  const codeButton = useRef<HTMLButtonElement>(null)
+  const openCode = (source: boolean) => {
+    showSource(source)
+    setPage("code")
+    codeButton.current?.focus({ preventScroll: true })
+  }
+  useEffect(() => resize(previewWidth(location.search)), [])
+  useEffect(() => {
+    if (!frame.current || !window.ResizeObserver) return
+    const observer = new ResizeObserver(([entry]) => measure(Math.round(entry.contentRect.width)))
+    observer.observe(frame.current)
+    return () => observer.disconnect()
+  }, [page])
+
   const [source, showSource] = useState(item.group !== "components")
   const [text, setText] = useState("")
   const [error, fail] = useState(false)
@@ -357,14 +366,14 @@ function Workspace({
   }, [full])
   async function copy() {
     if (!displayed) {
-      showCode(true)
+      setPage("code")
       return
     }
     try {
       await navigator.clipboard.writeText(displayed)
       notice(source ? "Source copied" : "Usage copied · Install the component first")
     } catch {
-      showCode(true)
+      setPage("code")
       window.requestAnimationFrame(() => {
         const el = panel.current?.querySelector("pre code")
         if (el) {
@@ -380,12 +389,14 @@ function Workspace({
   }
   async function share() {
     const url = new URL(item.path, location.origin)
-    url.search = new URLSearchParams({
-      color: settings.color.slice(1),
-      speed: String(settings.speed),
-      density: String(settings.density),
-      paused: settings.paused ? "1" : "0",
-    }).toString()
+    if (Effect)
+      url.search = new URLSearchParams({
+        color: settings.color.slice(1),
+        speed: String(settings.speed),
+        density: String(settings.density),
+        paused: settings.paused ? "1" : "0",
+      }).toString()
+    if (width) url.searchParams.set("width", String(width))
     try {
       await navigator.clipboard.writeText(url.href)
       notice("Link copied with your settings")
@@ -397,7 +408,9 @@ function Workspace({
     <section
       id={item.id}
       ref={panel}
-      className={"playground" + (full ? " full" : "")}
+      className={
+        "playground" + (full ? " full" : "") + (width && page === "preview" ? " framed" : "")
+      }
       aria-label={item.label + " playground"}
       role={full ? "dialog" : undefined}
       aria-modal={full || undefined}
@@ -407,52 +420,73 @@ function Workspace({
           <Icon name={item.icon} size={26} />
           <h2>{item.label}</h2>
         </div>
+        {page === "preview" && (
+          <div className="devices" role="group" aria-label="Preview width">
+            {devices.map((d) => (
+              <button
+                key={d.icon}
+                aria-label={d.label}
+                title={d.label + (d.width ? " · up to " + d.width + "px" : "")}
+                aria-pressed={width === d.width}
+                onClick={() => resize(d.width)}
+              >
+                <Icon name={d.icon} size={16} />
+              </button>
+            ))}
+            <output aria-label="Preview width in pixels">{pixels ? pixels + "px" : ""}</output>
+          </div>
+        )}
         <div className="seg switch" role="group" aria-label="Display">
           <button
-            aria-pressed={!code}
+            aria-pressed={page === "preview"}
             onClick={() => {
-              showCode(false)
+              setPage("preview")
               if (isComponent) showSource(false)
             }}
           >
             Preview
           </button>
-          <button aria-pressed={code} onClick={() => showCode(true)}>
+          <button ref={codeButton} aria-pressed={code} onClick={() => setPage("code")}>
             Code
           </button>
+          {isComponent && (
+            <button aria-pressed={page === "install"} onClick={() => setPage("install")}>
+              Install
+            </button>
+          )}
         </div>
         <div className="baracts">
           <Save item={item} />
-          {Effect && (
-            <button
-              className="ico"
-              onClick={share}
-              title="Copy link with settings"
-              aria-label="Copy link with settings"
+          <button
+            className="ico"
+            onClick={share}
+            title="Copy link with settings"
+            aria-label="Copy link with settings"
+          >
+            <svg
+              width={17}
+              height={17}
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth={2}
+              strokeLinecap="round"
+              aria-hidden="true"
             >
-              <svg
-                width={17}
-                height={17}
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth={2}
-                strokeLinecap="round"
-                aria-hidden="true"
-              >
-                <path d="M10 13a5 5 0 0 0 7 0l4-4a5 5 0 1 0-7-7l-2 2M14 11a5 5 0 0 0-7 0l-4 4a5 5 0 1 0 7 7l2-2" />
-              </svg>
+              <path d="M10 13a5 5 0 0 0 7 0l4-4a5 5 0 1 0-7-7l-2 2M14 11a5 5 0 0 0-7 0l-4 4a5 5 0 1 0 7 7l2-2" />
+            </svg>
+          </button>
+          {page !== "install" && (
+            <button
+              data-action="copy"
+              onClick={copy}
+              title={source ? "Copy source" : "Copy usage"}
+              aria-label="Copy code"
+            >
+              <Icon name="copy" size={16} />
+              <span>Copy code</span>
             </button>
           )}
-          <button
-            data-action="copy"
-            onClick={copy}
-            title={source ? "Copy source" : "Copy usage"}
-            aria-label="Copy code"
-          >
-            <Icon name="copy" size={16} />
-            <span>Copy code</span>
-          </button>
           <button
             className="ico"
             ref={button}
@@ -465,18 +499,20 @@ function Workspace({
         </div>
       </div>
       <div className="stage">
-        {!code ? (
+        {page === "install" ? (
+          <Installer item={item} openCode={openCode} />
+        ) : !code ? (
           <div className="view">
-            {Effect ? (
-              <>
+            <div ref={frame} className="preview-surface" style={{ maxWidth: width || undefined }}>
+              {Effect ? (
                 <Effect className="activeCanvas" style={fill} {...settings} />
-                <SettingsPanel value={settings} change={change} reduced={reduced} />
-              </>
-            ) : (
-              <div className={"host " + item.group}>
-                <Example item={item} />
-              </div>
-            )}
+              ) : (
+                <div className={"host " + item.group}>
+                  <Example item={item} />
+                </div>
+              )}
+            </div>
+            {Effect && <SettingsPanel value={settings} change={change} reduced={reduced} />}
           </div>
         ) : (
           <div className="source-pane">
@@ -489,17 +525,18 @@ function Workspace({
                   <button aria-pressed={source} onClick={() => showSource(true)}>
                     Source
                   </button>
-                  <a href={item.path + "#install"}>Install ↗</a>
+                  <span className="source-name">{source ? item.id + ".tsx" : "Example.tsx"}</span>
                 </>
               ) : (
                 <span>{item.id}.tsx · MIT</span>
               )}
             </div>
-            <pre tabIndex={0} aria-label="React code">
-              <code>
-                {displayed || (error ? "Source unavailable. Reload to retry." : "Loading source…")}
-              </code>
-            </pre>
+            <Code
+              key={source ? "source" : "usage"}
+              text={
+                displayed || (error ? "Source unavailable. Reload to retry." : "Loading source…")
+              }
+            />
           </div>
         )}
       </div>
@@ -548,9 +585,9 @@ export function Playground({ only, collection }: { only?: string; collection?: s
           />
         </div>
         <div className="inside">
-          <a className="tag" href="/components/silk-field">
+          <a className="tag" href="/components/prism-fold">
             <em />
-            New <span>·</span> Silk Field <span>↗</span>
+            New <span>·</span> Prism Fold <span>↗</span>
           </a>
           <h1>
             React components

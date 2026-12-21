@@ -132,3 +132,73 @@ export function StudioPass() {
 ```
 
 The card uses a native button. Activate it with a click, tap, Enter or Space. Use non-interactive content for `front` and `back`. The hidden face is excluded from assistive technology. Use `onFlip` to read the new state. Reduced motion changes the face without a transition.
+
+## Prism Fold
+
+```tsx
+import { PrismFold } from "@/components/ui/prism-fold"
+
+export function HeroBackdrop() {
+  return (
+    <div style={{ background: "#08080b" }}>
+      <PrismFold color="#ff8618" density={36} speed={0.6} />
+    </div>
+  )
+}
+```
+
+Prism Fold draws a moving band of light through vertical facets on a transparent canvas. Use a dark surface to retain contrast. Place readable content outside this decorative layer.
+
+| Prop | Default | Behavior |
+| --- | --- | --- |
+| `color` | `"#ff8618"` | CSS color for the tinted light |
+| `density` | `48` | 8–96 facets, reduced automatically on portrait surfaces |
+| `speed` | `0.8` | Motion rate from 0 to 3 |
+| `paused` | `false` | Freeze the phase without resetting it |
+| `style`, `className` | Unset | Size the canvas and set theme variables |
+
+The animation stops offscreen, in hidden tabs and when reduced motion is enabled. Set `paused` from your own playback control for persistent animation.
+
+## Compare Slider
+
+```tsx
+import { CompareSlider } from "@/components/ui/compare-slider"
+
+export function ColorProof() {
+  return (
+    <CompareSlider
+      label="Compare the original blue and the proposed orange"
+      initialPosition={45}
+      before={<div style={{ height: "100%", background: "#3458aa" }} />}
+      after={<div style={{ height: "100%", background: "#ff8618" }} />}
+    />
+  )
+}
+```
+
+Use `before` and `after` for two static layers of equal size. For photos, set both images to fill the frame with `width: "100%"`, `height: "100%"` and `objectFit: "cover"`. Give each image useful alt text. The range control covers the frame, so keep links and buttons outside.
+
+Give the slider a descriptive `label`. The starting percentage of the first layer, `initialPosition`, defaults to 50. Drag, use the arrow keys or jump to an endpoint with Home and End. `onPositionChange` receives a percentage from 0 to 100. Pass `style` or `className` to size the frame.
+
+## Motion Tabs
+
+```tsx
+import { MotionTabs } from "@/components/ui/motion-tabs"
+
+export function Details() {
+  return (
+    <MotionTabs
+      label="Order details"
+      initialId="delivery"
+      items={[
+        { id: "delivery", label: "Delivery", content: "Ships in two business days." },
+        { id: "returns", label: "Returns", content: "Return within 30 days." },
+      ]}
+    />
+  )
+}
+```
+
+Pass a descriptive `label` and an `items` array with stable, unique IDs. Use short labels. The first tab opens by default. `initialId` chooses a different starting tab. `onSelect` receives the ID when the selection changes. Panels stay mounted to preserve form state.
+
+Use Left and Right to change tabs, Home and End to jump to the first and last tab, and Tab to enter the selected panel. The indicator moves only when motion is allowed. Set `--ndd-tabs-track`, `--ndd-tabs-pill`, `--ndd-tabs-text` and `--ndd-tabs-active` on a parent to match your theme.

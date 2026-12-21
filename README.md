@@ -25,8 +25,11 @@ NDD UI is an open-source collection of React components by [NDD Studio](https://
 | [Orbit](https://ndd-ui.vercel.app/components/orbit) | Draws a rotating sphere of rings. | [orbit.tsx](registry/ui/orbit.tsx) |
 | [Light Trails](https://ndd-ui.vercel.app/components/light-trails) | Animates a field of diagonal streaks. | [light-trails.tsx](registry/ui/light-trails.tsx) |
 | [Flip Card](https://ndd-ui.vercel.app/components/flip-card) | Reveals a second face on click, tap or keyboard activation. | [flip-card.tsx](registry/ui/flip-card.tsx) |
+| [Prism Fold](https://ndd-ui.vercel.app/components/prism-fold) | Animate tinted light through fluted glass. | [prism-fold.tsx](registry/ui/prism-fold.tsx) |
+| [Compare Slider](https://ndd-ui.vercel.app/components/compare-slider) | Reveal a before-and-after view by dragging or using the keyboard. | [compare-slider.tsx](registry/ui/compare-slider.tsx) |
+| [Motion Tabs](https://ndd-ui.vercel.app/components/motion-tabs) | Switch panels while keeping form state and following reduced-motion preferences. | [motion-tabs.tsx](registry/ui/motion-tabs.tsx) |
 
-The [blocks](https://ndd-ui.vercel.app/blocks) and [templates](https://ndd-ui.vercel.app/templates) are standalone TSX examples. Use Code to copy them directly. The CLI installs the seven components above.
+The [blocks](https://ndd-ui.vercel.app/blocks) and [templates](https://ndd-ui.vercel.app/templates) are standalone TSX examples. Use Code to copy them directly. The CLI installs the components above.
 
 ## Use a component
 
@@ -86,7 +89,7 @@ npm ci
 npm run dev
 ```
 
-Open the local address Vite prints. Select **Docs** for the built-in reference and policies. The demo uses all seven component source files directly. Run `npm run check` for component tests, registry consistency, TypeScript and the static site build and checks for broken links, page metadata and sitemap coverage. Run `npm run preview` after building for a local preview. See the [publishing guide](docs/publishing.md) for URLs and indexing.
+Open the local address Vite prints. Select **Docs** for the built-in reference and policies. The demo uses the component source files directly. Run `npm run check` for component tests, registry consistency, TypeScript and the static site build and checks for broken links, page metadata and sitemap coverage. Run `npm run preview` after building for a local preview. See the [publishing guide](docs/publishing.md) for URLs and indexing.
 
 ## Documentation and policies
 

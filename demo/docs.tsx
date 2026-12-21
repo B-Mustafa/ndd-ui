@@ -15,6 +15,8 @@ import cookies from "../docs/cookies.md?raw"
 import mit from "../LICENSE?raw"
 import security from "../SECURITY.md?raw"
 import contributing from "../CONTRIBUTING.md?raw"
+import { highlight } from "./syntax"
+import { methods } from "./installer"
 import { repo } from "./catalog"
 
 const license = "# MIT license\n\n" + mit.trim().replace(/^MIT License\s+/, "")
@@ -145,6 +147,13 @@ function Prose({ text }: { text: string }) {
       remarkPlugins={[remarkGfm]}
       urlTransform={resolveLink}
       components={{
+        code: ({ node: _node, children, className, ...props }) => (
+          <code {...props} className={className}>
+            {className?.startsWith("language-") && typeof children === "string"
+              ? highlight(children, className.slice(9))
+              : children}
+          </code>
+        ),
         table: ({ node: _node, ...props }) => (
           <div className="table-scroll">
             <table {...props} />
@@ -174,6 +183,7 @@ export function Catalog() {
 
 export function ComponentGuide({ name }: { name: string }) {
   const item = catalog.items.find((entry) => entry.name === name)!
+  const [cli, shadcn, manual] = methods(name)
   const usage = components.split("\n## " + item.title + "\n")[1]?.split("\n## ")[0]
   if (!usage?.trim()) throw new Error("Add an example for " + name + " to docs/components.md")
   return (
@@ -181,12 +191,26 @@ export function ComponentGuide({ name }: { name: string }) {
       <article>
         <h2 id="install">Install {item.title}</h2>
         <p>
-          Run this in a React TypeScript project with Node.js 22.12 or newer, npm and Git. The{" "}
-          <a href="/docs/cli">CLI</a> copies the editable file into your UI folder.
+          React and TypeScript are the only requirements for the source. No extra runtime packages,
+          CSS framework or provider. Choose one installation method.
+        </p>
+        <p>
+          {cli.note} <a href="/docs/cli">Read the CLI guide</a>.
         </p>
         <pre>
-          <code>{"npx github:B-Mustafa/ndd-ui add " + name}</code>
+          <code>{highlight(cli.command, "sh")}</code>
         </pre>
+        <details className="alternative">
+          <summary>Install with shadcn</summary>
+          <p>{shadcn.note}</p>
+          <pre>
+            <code>{highlight(shadcn.command, "sh")}</code>
+          </pre>
+        </details>
+        <details className="alternative">
+          <summary>Copy manually</summary>
+          <p>Choose Code → Source above. {manual.note}</p>
+        </details>
         <p>
           <a href={repo + "/blob/main/" + item.files[0].path}>View TypeScript source</a>
           {" · "}
