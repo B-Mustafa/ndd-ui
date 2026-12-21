@@ -67,7 +67,7 @@ export function MotionTabs({
       <div
         style={{
           overflowX: "auto",
-          borderRadius: 14,
+          borderRadius: "var(--ndd-radius,14px)",
           background: "var(--ndd-tabs-track, #19191c)",
           padding: 5,
         }}
@@ -91,7 +91,7 @@ export function MotionTabs({
               insetBlock: 0,
               insetInlineStart: 0,
               width: 100 / items.length + "%",
-              borderRadius: 10,
+              borderRadius: "max(0px, calc(var(--ndd-radius, 15px) - 5px))",
               background: "var(--ndd-tabs-pill, #f6f6f7)",
               transform: "translateX(calc(var(--ndd-shift, 1) * " + current * 100 + "%))",
               zIndex: -1,
@@ -128,8 +128,8 @@ export function MotionTabs({
               style={{
                 background: "transparent",
                 border: "none",
-                borderRadius: 10,
-                padding: "10px 8px",
+                borderRadius: "max(0px, calc(var(--ndd-radius, 15px) - 5px))",
+                padding: "var(--ndd-space,10px) 8px",
                 minHeight: 40,
                 font: "inherit",
                 fontSize: "0.9em",

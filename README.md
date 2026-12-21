@@ -4,6 +4,7 @@
 
 <p align="center">
   <a href="https://ndd-ui.vercel.app/">Live playground</a> ·
+  <a href="https://ndd-ui.vercel.app/themes">Theme Studio</a> ·
   <a href="#use-a-component">Install</a> ·
   <a href="./docs/README.md">Docs</a> ·
   <a href="./registry/ui">Source</a> ·
@@ -12,7 +13,7 @@
   <a href="./LICENSE">MIT</a>
 </p>
 
-NDD UI is an open-source collection of React components by [NDD Studio](https://nddstudio.in). Each component lives in one TypeScript file. Copy it into your project and edit it there. The components use React and browser APIs, with no animation package, CSS framework or provider to configure.
+NDD UI is an open-source collection of React components by [NDD Studio](https://nddstudio.in). Each component ships as one editable file in JavaScript (JSX) or TypeScript (TSX). Copy it into your project and edit it there. The components use React and browser APIs, with no animation package, CSS framework or provider to configure.
 
 ## Components
 
@@ -28,25 +29,35 @@ NDD UI is an open-source collection of React components by [NDD Studio](https://
 | [Prism Fold](https://ndd-ui.vercel.app/components/prism-fold) | Animate tinted light through fluted glass. | [prism-fold.tsx](registry/ui/prism-fold.tsx) |
 | [Compare Slider](https://ndd-ui.vercel.app/components/compare-slider) | Reveal a before-and-after view by dragging or using the keyboard. | [compare-slider.tsx](registry/ui/compare-slider.tsx) |
 | [Motion Tabs](https://ndd-ui.vercel.app/components/motion-tabs) | Switch panels while keeping form state and following reduced-motion preferences. | [motion-tabs.tsx](registry/ui/motion-tabs.tsx) |
+| [Contour Knot](https://ndd-ui.vercel.app/components/contour-knot) | Draw the homepage knot with animated rings on canvas. | [contour-knot.tsx](registry/ui/contour-knot.tsx) |
+| [Stepper](https://ndd-ui.vercel.app/components/stepper) | Adjust a quantity between two limits with keyboard-accessible controls. | [stepper.tsx](registry/ui/stepper.tsx) |
 
-The [blocks](https://ndd-ui.vercel.app/blocks) and [templates](https://ndd-ui.vercel.app/templates) are standalone TSX examples. Use Code to copy them directly. The CLI installs the components above.
+The [blocks](https://ndd-ui.vercel.app/blocks) and [templates](https://ndd-ui.vercel.app/templates) are standalone JSX and TSX examples. Use Code to copy them directly. The CLI installs the components above.
 
 ## Use a component
 
 ### Install with NDD UI
 
-From your React TypeScript project, use Node.js 22.12 or newer, npm and Git. The preview runs directly from this GitHub repository.
+From your React project, use Node.js 22.12 or newer, npm and Git. The preview runs directly from this GitHub repository.
 
 ```sh
 npx github:B-Mustafa/ndd-ui list
 npx github:B-Mustafa/ndd-ui add silk-field
 ```
 
+TSX is the default. For JavaScript, use the JSX flag.
+
+```sh
+npx github:B-Mustafa/ndd-ui add contour-knot --jsx
+```
+
+Open [Theme Studio](https://ndd-ui.vercel.app/themes) to test a color, font stack, spacing and corner radius together. Export the CSS and [apply it to your app](docs/customize.md).
+
 The CLI uses `src/components/ui` when a `src` directory exists and `components/ui` otherwise. Use `--dry-run` to preview writes. [Read the CLI guide](docs/cli.md).
 
 ### Other installation options
 
-**Copy the file.** Pick a source link above and place the file in your React TypeScript project. Keep the [MIT notice](LICENSE) with your copy.
+**Copy the file.** Open a component in the playground, choose **Code → Source**, then pick **TSX** or **JSX**. Save the file using the displayed extension. Keep the [MIT notice](LICENSE) with your copy.
 
 **Use the shadcn CLI.** In a [configured project](https://ui.shadcn.com/docs/installation), run one of these commands.
 

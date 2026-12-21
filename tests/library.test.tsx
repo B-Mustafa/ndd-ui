@@ -1,3 +1,5 @@
+import { Stepper } from "../registry/ui/stepper"
+import { ContourKnot } from "../registry/ui/contour-knot"
 import { PrismFold } from "../registry/ui/prism-fold"
 import { CompareSlider } from "../registry/ui/compare-slider"
 import { MotionTabs } from "../registry/ui/motion-tabs"
@@ -116,7 +118,7 @@ test("button forwards events, respects reduced motion and disables native clicks
   assert.equal(clicks, 1)
 })
 
-for (const Effect of [SilkField, DotTerrain, Orbit, LightTrails, PrismFold])
+for (const Effect of [SilkField, DotTerrain, Orbit, LightTrails, PrismFold, ContourKnot])
   test(Effect.name + " pauses offscreen, handles reduced motion and releases resources", (t) => {
     const { w, root } = fixture(t)
     const media = Object.assign(new w.EventTarget(), { matches: true })
@@ -257,4 +259,35 @@ test("Motion Tabs keeps a single tab stop, moves focus, and preserves panel stat
   assert.deepEqual(calls, ["c", "a", "c", "a", "b"])
   act(() => root.render(<MotionTabs label="View" items={[]} />))
   assert.equal(node.querySelector("[role=tablist]"), null)
+})
+
+test("Stepper labels its actions and respects controlled bounds and disabled state", (t) => {
+  const { root, node } = fixture(t)
+  const calls: number[] = []
+  const show = (value: number, disabled = false) =>
+    act(() =>
+      root.render(
+        <Stepper
+          value={value}
+          onChange={(next) => calls.push(next)}
+          label="copies"
+          min={1}
+          max={3}
+          disabled={disabled}
+        />,
+      ),
+    )
+  show(0)
+  const [less, more] = node.querySelectorAll("button")
+  assert.equal(less.getAttribute("aria-label"), "Decrease copies")
+  assert.equal(more.getAttribute("aria-label"), "Increase copies")
+  assert.equal(node.querySelector("output")?.textContent, "1")
+  assert.ok(less.disabled)
+  act(() => more.click())
+  show(3)
+  assert.ok(more.disabled)
+  act(() => less.click())
+  show(2, true)
+  assert.ok(less.disabled && more.disabled)
+  assert.deepEqual(calls, [2, 2])
 })

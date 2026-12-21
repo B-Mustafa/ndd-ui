@@ -1,0 +1,151 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry.json",
+  "name": "ndd-ui",
+  "homepage": "https://ndd-ui.vercel.app",
+  "items": [
+    {
+      "name": "silk-field",
+      "type": "registry:ui",
+      "title": "Silk Field",
+      "description": "A canvas ribbon with adjustable color, density, speed and reduced-motion support.",
+      "files": [
+        {
+          "path": "registry/ui/silk-field.jsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "glow-button",
+      "type": "registry:ui",
+      "title": "Glow Button",
+      "description": "A native button with a pointer-following highlight and a static reduced-motion state.",
+      "files": [
+        {
+          "path": "registry/ui/glow-button.jsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "section-menu",
+      "type": "registry:ui",
+      "title": "Section Menu",
+      "description": "A keyboard-friendly disclosure for navigation links with optional descriptions.",
+      "files": [
+        {
+          "path": "registry/ui/section-menu.jsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "dot-terrain",
+      "type": "registry:ui",
+      "title": "Dot Terrain",
+      "description": "Layered waves of animated dots for full-width backgrounds or the edges of a hero.",
+      "files": [
+        {
+          "path": "registry/ui/dot-terrain.jsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "orbit",
+      "type": "registry:ui",
+      "title": "Orbit",
+      "description": "An animated sphere of elliptical rings with adjustable density, speed and color.",
+      "files": [
+        {
+          "path": "registry/ui/orbit.jsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "light-trails",
+      "type": "registry:ui",
+      "title": "Light Trails",
+      "description": "A canvas of diagonal light streaks with adjustable color, speed and density.",
+      "files": [
+        {
+          "path": "registry/ui/light-trails.jsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "flip-card",
+      "type": "registry:ui",
+      "title": "Flip Card",
+      "description": "A two-sided card that flips on click, tap, Enter or Space and respects reduced motion.",
+      "files": [
+        {
+          "path": "registry/ui/flip-card.jsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "prism-fold",
+      "type": "registry:ui",
+      "title": "Prism Fold",
+      "description": "A moving band of light seen through fluted glass. Tune the color, speed and number of facets.",
+      "files": [
+        {
+          "path": "registry/ui/prism-fold.jsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "compare-slider",
+      "type": "registry:ui",
+      "title": "Compare Slider",
+      "description": "Reveal two versions of an image or layout with a draggable, keyboard-accessible divider.",
+      "files": [
+        {
+          "path": "registry/ui/compare-slider.jsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "motion-tabs",
+      "type": "registry:ui",
+      "title": "Motion Tabs",
+      "description": "Switch between related panels with a sliding selection indicator and arrow-key navigation.",
+      "files": [
+        {
+          "path": "registry/ui/motion-tabs.jsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "contour-knot",
+      "type": "registry:ui",
+      "title": "Contour Knot",
+      "description": "A rotating trefoil knot drawn from overlapping contour lines, with adjustable color, motion and density.",
+      "files": [
+        {
+          "path": "registry/ui/contour-knot.jsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "stepper",
+      "type": "registry:ui",
+      "title": "Stepper",
+      "description": "A compact quantity control with lower and upper limits, keyboard support and accessible value updates.",
+      "files": [
+        {
+          "path": "registry/ui/stepper.jsx",
+          "type": "registry:ui"
+        }
+      ]
+    }
+  ]
+}

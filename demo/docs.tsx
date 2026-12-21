@@ -28,7 +28,7 @@ export const guides = [
     "Quick start",
     "README.md",
     overview,
-    "Add your first NDD UI component to React or Next.js with TypeScript. Install with npx or copy the source and customize it locally.",
+    "Add your first NDD UI component to React or Next.js with JSX or TSX. Install with npx or copy the source and customize it locally.",
   ],
   [
     "/docs/cli",
@@ -42,7 +42,7 @@ export const guides = [
     "Components",
     "components.md",
     components,
-    "Browse open-source React components with live demos, TypeScript examples, install commands and accessibility notes for each interaction.",
+    "Browse open-source React components with live demos, JSX and TSX examples, install commands and accessibility notes for each interaction.",
   ],
   [
     "/docs/customize",
@@ -184,37 +184,45 @@ export function Catalog() {
 export function ComponentGuide({ name }: { name: string }) {
   const item = catalog.items.find((entry) => entry.name === name)!
   const [cli, shadcn, manual] = methods(name)
+  const [jsCli, jsShadcn, jsManual] = methods(name, "jsx")
   const usage = components.split("\n## " + item.title + "\n")[1]?.split("\n## ")[0]
   if (!usage?.trim()) throw new Error("Add an example for " + name + " to docs/components.md")
   return (
     <div className="reader example-guide">
       <article>
         <h2 id="install">Install {item.title}</h2>
-        <p>
-          React and TypeScript are the only requirements for the source. No extra runtime packages,
-          CSS framework or provider. Choose one installation method.
-        </p>
+        <p>Choose TSX or JSX in the playground. Each version works with React alone.</p>
         <p>
           {cli.note} <a href="/docs/cli">Read the CLI guide</a>.
         </p>
         <pre>
-          <code>{highlight(cli.command, "sh")}</code>
+          <code data-lang="tsx">{highlight(cli.command, "sh")}</code>
+          <code data-lang="jsx">{highlight(jsCli.command, "sh")}</code>
         </pre>
         <details className="alternative">
           <summary>Install with shadcn</summary>
           <p>{shadcn.note}</p>
           <pre>
-            <code>{highlight(shadcn.command, "sh")}</code>
+            <code data-lang="tsx">{highlight(shadcn.command, "sh")}</code>
+            <code data-lang="jsx">{highlight(jsShadcn.command, "sh")}</code>
           </pre>
         </details>
         <details className="alternative">
           <summary>Copy manually</summary>
-          <p>Choose Code → Source above. {manual.note}</p>
+          <p>
+            Choose Code → Source above. <span data-lang="tsx">{manual.note}</span>
+            <span data-lang="jsx">{jsManual.note}</span>
+          </p>
         </details>
         <p>
           <a href={repo + "/blob/main/" + item.files[0].path}>View TypeScript source</a>
           {" · "}
-          <a href={"/r/" + name + ".json"}>Registry JSON</a>
+          <a data-lang="tsx" href={"/r/" + name + ".json"}>
+            TSX registry
+          </a>
+          <a data-lang="jsx" href={"/r/jsx/" + name + ".json"}>
+            JSX registry
+          </a>
           {" · "}
           <a href="/docs/license">MIT license</a>
         </p>
@@ -247,7 +255,7 @@ export default function Docs({ path }: { path: string }) {
           <>
             <h1>React components</h1>
             <p>
-              Try each interaction, then install its TypeScript source. Every component works
+              Try each interaction, then install its JSX or TSX source. Every component works
               without a CSS framework or an animation library.
             </p>
             <Catalog />

@@ -1,20 +1,21 @@
 # Cookies and local storage
 
-**Draft for review · 20 December 2026**
+**Draft for review · 21 December 2026**
 
 This page covers the NDD UI playground and documentation built from this repository.
 
 ## Browser storage
 
-The app sets no cookies and has no advertising or analytics scripts. It uses local storage for three features in this browser.
+The app sets no cookies and has no advertising or analytics scripts. It uses local storage for four features in this browser.
 
 | Key | Purpose | How to clear |
 | --- | --- | --- |
 | `nddui-theme` | Light or dark appearance | Change the theme or clear site data |
+| `nddui-language` | JSX or TSX code preference | Switch languages or clear site data |
 | `nddui-saved` | IDs of bookmarked examples | Remove each bookmark or clear site data |
 | `nddui-recent` | Up to four recent preview or guide IDs for quick links | Choose Clear recent pages in search or clear site data |
 
-These values stay in the browser until changed or cleared. Search terms are filtered locally. Custom preview settings live in memory. A shared link includes the color, density, speed and pause state in its URL.
+These values stay in the browser until changed or cleared. Search terms are filtered locally. Custom preview settings live in memory. Shared component links can include color, density, speed, pause state, language and preview width. Theme Studio keeps design settings and the selected sample in the page URL.
 
 Your browser may keep cached files and browsing history, including the documentation URL. To remove them, use your browser’s history and site data controls. Clearing those records does not remove source files from a project.
 
@@ -24,6 +25,6 @@ Following a link to GitHub, npm or NDD Studio opens a separate service. Vercel h
 
 ## Installer files
 
-The CLI creates only the selected TSX files and required parent directories. It has no NDD tracking identifier, background process or preferences file. Your shell history, Git repository and package manager can retain commands, downloads and file history independently.
+The CLI creates only the selected TSX or JSX files and required parent directories. It has no NDD tracking identifier, background process or preferences file. Your shell history, Git repository and package manager can retain commands, downloads and file history independently.
 
 To remove a component, first remove its imports and usage, then delete its file after reviewing your edits. For privacy questions see the [privacy notice](privacy.md).

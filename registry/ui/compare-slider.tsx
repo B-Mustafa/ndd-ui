@@ -63,7 +63,7 @@ export function CompareSlider({
       style={{
         width: "100%",
         aspectRatio: "16 / 10",
-        borderRadius: 18,
+        borderRadius: "var(--ndd-radius,18px)",
         ...style,
         position: "relative",
         overflow: "hidden",
@@ -82,7 +82,7 @@ export function CompareSlider({
           left: value + "%",
           width: 2,
           transform: "translateX(-50%)",
-          background: "#fff",
+          background: "var(--ndd-accent,#fff)",
           boxShadow: "0 0 12px #0006",
         }}
       />
@@ -98,8 +98,8 @@ export function CompareSlider({
           height: 40,
           display: "grid",
           placeItems: "center",
-          color: "#141414",
-          background: "#fff",
+          color: "var(--ndd-on-accent,#141414)",
+          background: "var(--ndd-accent,#fff)",
           boxShadow: "0 3px 17px #0006",
         }}
       >

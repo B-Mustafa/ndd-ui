@@ -229,7 +229,7 @@ test("the built client hydrates, opens navigation and updates playground code", 
   )
   doc.querySelector("#command button[aria-label='Close search']").click()
   await waitFor(() => !doc.querySelector("#command[open]"))
-  doc.querySelector(".file-actions button:last-of-type").click()
+  doc.querySelector(".file-actions > button:last-of-type").click()
   await waitFor(() =>
     doc.querySelector(".stage code")?.textContent.includes("export function SilkField"),
   )
@@ -237,6 +237,25 @@ test("the built client hydrates, opens navigation and updates playground code", 
     doc.querySelector(".stage code").textContent,
     readFileSync("registry/ui/silk-field.tsx", "utf8"),
   )
+  const jsxSource = JSON.parse(read("r/jsx/silk-field.json")).files[0].content
+  doc.querySelector(".file-actions .language-picker button:last-child").click()
+  await waitFor(() => doc.querySelector(".stage code")?.textContent === jsxSource)
+  assert.equal(window.localStorage.getItem("nddui-language"), "jsx")
+  assert.equal(doc.querySelector(".source-name").textContent, "silk-field.jsx")
+  doc.querySelector(".switch button:nth-child(3)").click()
+  await waitFor(
+    () =>
+      doc.querySelector(".command-line code")?.textContent ===
+      "npx github:B-Mustafa/ndd-ui add silk-field --jsx",
+  )
+  doc.querySelector(".method-tabs button:nth-child(2)").click()
+  await waitFor(() =>
+    doc.querySelector(".command-line code")?.textContent.endsWith("/r/jsx/silk-field.json"),
+  )
+  doc.querySelector(".install-title .language-picker button:first-child").click()
+  await waitFor(() => doc.documentElement.dataset.language === "tsx")
+  code.click()
+  await waitFor(() => doc.querySelector(".file-actions"))
   doc.querySelector('button[aria-label="Expand preview"]').click()
   await waitFor(() => doc.querySelector(".playground.full"))
   window.dispatchEvent(new window.KeyboardEvent("keydown", { key: "Escape", bubbles: true }))
@@ -279,4 +298,15 @@ test("highlighted JSX cannot inherit the homepage badge or other UI classes", ()
   const code = pages.get("/components/prism-fold").querySelector(".language-tsx")
   assert.ok(code.querySelector(".tok-tag"))
   assert.equal(code.querySelector(".tag"), null)
+})
+
+test("Theme Studio has an example for every published component before hydration", () => {
+  const doc = pages.get("/themes")
+  assert.ok(doc.querySelector("#theme-studio #hex"))
+  assert.deepEqual(
+    Array.from(doc.querySelectorAll("#theme-studio optgroup option"), (o) => o.value).sort(),
+    catalog.items.map((i) => i.name).sort(),
+  )
+  assert.ok(doc.querySelector("a[href='/themes']"))
+  assert.ok(doc.querySelector("#theme-studio a[download]"))
 })

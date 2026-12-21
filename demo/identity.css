@@ -1,0 +1,228 @@
+/* Homepage and shared tools */
+.studio-link {
+  color: var(--secondary);
+  white-space: nowrap;
+  font-size: 0.92rem;
+  padding: 9px 10px;
+}
+.studio-link:hover,
+.studio-link[aria-current] {
+  color: var(--fg);
+}
+.studio-link[aria-current] {
+  text-decoration: underline;
+  text-underline-offset: 10px;
+  text-decoration-color: var(--brand);
+}
+@media (min-width: 901px) and (max-width: 1240px) {
+  #nav {
+    gap: 0;
+  }
+  .tools .find {
+    width: 38px;
+    justify-content: center;
+    padding: 0;
+  }
+  .find span,
+  .find kbd {
+    display: none;
+  }
+  .tools {
+    gap: 3px;
+  }
+  .top {
+    gap: 12px;
+  }
+  [data-nav],
+  .studio-link {
+    font-size: 0.87rem;
+    gap: 4px;
+    padding: 8px;
+  }
+}
+@media (min-width: 901px) and (max-width: 980px) {
+  .tools .github {
+    display: none;
+  }
+}
+.masthead {
+  display: grid;
+  grid-template-columns: 54% 46%;
+  align-items: center;
+  padding-block: clamp(45px, 4.5vw, 85px) clamp(46px, 4.2vw, 82px);
+}
+.masthead h1 {
+  font-size: clamp(2.5rem, 5.48vw, 89px);
+  font-weight: 700;
+  line-height: 1.005;
+  letter-spacing: -0.068em;
+  margin-left: -0.045em;
+}
+.masthead h1 span,
+.studio-heading h1 span {
+  color: var(--brand);
+}
+.masthead p {
+  max-width: 24em;
+  font-size: clamp(1rem, 1.34vw, 1.23rem);
+  color: var(--secondary);
+  margin: 24px 0 31px;
+  line-height: 1.54;
+  letter-spacing: -0.022em;
+}
+.mast-actions {
+  display: flex;
+  gap: 12px;
+}
+.mast-actions .btn {
+  border-radius: 9px;
+}
+.artwork {
+  position: relative;
+  margin: 0;
+  width: 100%;
+  height: clamp(290px, 30.2vw, 498px);
+}
+.artwork canvas {
+  position: absolute;
+  inset: 0;
+}
+.artwork figcaption {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  position: absolute;
+  right: 0;
+  bottom: -18px;
+}
+.artwork figcaption a {
+  font-size: 0.8rem;
+  color: var(--dim);
+  padding: 8px 0;
+}
+.artwork figcaption a:hover {
+  color: var(--fg);
+}
+.artwork figcaption .ico {
+  border: 1px solid var(--line2);
+  border-radius: 50%;
+  width: 31px;
+  height: 31px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .artwork button,
+  .themed-art button {
+    display: none;
+  }
+}
+@media (max-width: 960px) and (min-width: 761px) {
+  .masthead p {
+    font-size: 0.97rem;
+    max-width: 22em;
+  }
+  .mast-actions .btn {
+    padding-inline: 14px;
+    font-size: 0.865rem;
+  }
+  .masthead {
+    padding-block: 32px 50px;
+  }
+}
+@media (max-width: 760px) {
+  .masthead {
+    grid-template-columns: 1fr;
+    padding-block: 35px 50px;
+    gap: 23px;
+  }
+  .mast-copy {
+    text-align: center;
+  }
+  .masthead p {
+    margin: 18px auto 21px;
+    max-width: 22em;
+    font-size: 1rem;
+    text-wrap: balance;
+  }
+  .masthead h1 {
+    font-size: clamp(30px, 10.25vw, 60px);
+    line-height: 1.025;
+  }
+  .mast-actions {
+    justify-content: center;
+    gap: 8px;
+  }
+  .mast-actions .btn {
+    font-size: 0.87rem;
+    padding-inline: 14px;
+  }
+  .artwork {
+    height: min(64vw, 310px);
+  }
+  .artwork figcaption {
+    bottom: -28px;
+  }
+}
+@media (max-width: 365px) {
+  .mast-actions .btn {
+    padding-inline: 11px;
+    font-size: 0.82rem;
+    gap: 6px;
+  }
+  .mast-actions .btn.primary svg {
+    display: none;
+  }
+}
+html:not([data-language="jsx"]) [data-lang="jsx"],
+html[data-language="jsx"] [data-lang="tsx"] {
+  display: none;
+}
+.language-picker {
+  display: inline-flex;
+  padding: 2px;
+  border: 1px solid var(--line2);
+  border-radius: 8px;
+  gap: 2px;
+  background: var(--bg);
+  margin-left: auto;
+}
+.source-name + .language-picker {
+  margin-left: 6px;
+}
+.language-picker button,
+.file-actions .language-picker button {
+  font:
+    600 12px/1.4 ui-monospace,
+    monospace;
+  letter-spacing: 0;
+  color: var(--dim);
+  padding: 6px 11px;
+  border-radius: 5px;
+}
+.language-picker button[aria-pressed="true"] {
+  background: var(--hover);
+  color: var(--fg);
+}
+.install-title {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+@media (max-width: 580px) {
+  .file-actions {
+    flex-wrap: wrap;
+  }
+  .source-name + .language-picker {
+    margin-left: auto;
+  }
+  .language-picker button,
+  .file-actions .language-picker button {
+    padding: 6px 9px;
+  }
+  .file-actions > span {
+    overflow-wrap: anywhere;
+  }
+  .file-actions > button {
+    padding: 6px 7px;
+  }
+}

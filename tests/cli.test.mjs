@@ -84,3 +84,25 @@ test("rejects unsafe destinations and file links", (t) => {
     assert.ok(!existsSync(path("new")))
   }
 })
+
+test("JSX installs match the JavaScript registry, keep MIT and reject ambiguous imports", (t) => {
+  const { run, path } = setup(t)
+  const args = ["add", "--jsx", ...catalog.items.map((i) => i.name)]
+  const result = run(...args)
+  assert.equal(result.status, 0, result.stderr)
+  for (const item of catalog.items) {
+    const output = path("components/ui", item.name)
+    const content = readFileSync(output + ".jsx", "utf8")
+    const entry = JSON.parse(
+      readFileSync(new URL("../public/r/jsx/" + item.name + ".json", import.meta.url), "utf8"),
+    )
+    assert.equal(content, entry.files[0].content)
+    assert.ok(content.includes(license))
+    assert.match(content, /^"use client"/)
+    assert.ok(!existsSync(output + ".tsx"))
+  }
+  assert.match(run(...args).stdout, /Unchanged/)
+  assert.notEqual(run("add", "stepper", "--tsx").status, 0)
+  assert.notEqual(run("add", "stepper", "--tsx", "--jsx", "--dir", "other").status, 0)
+  assert.ok(!existsSync(path("other")))
+})

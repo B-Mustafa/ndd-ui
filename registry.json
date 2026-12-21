@@ -122,6 +122,30 @@
           "type": "registry:ui"
         }
       ]
+    },
+    {
+      "name": "contour-knot",
+      "type": "registry:ui",
+      "title": "Contour Knot",
+      "description": "A rotating trefoil knot drawn from overlapping contour lines, with adjustable color, motion and density.",
+      "files": [
+        {
+          "path": "registry/ui/contour-knot.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "stepper",
+      "type": "registry:ui",
+      "title": "Stepper",
+      "description": "A compact quantity control with lower and upper limits, keyboard support and accessible value updates.",
+      "files": [
+        {
+          "path": "registry/ui/stepper.tsx",
+          "type": "registry:ui"
+        }
+      ]
     }
   ]
 }

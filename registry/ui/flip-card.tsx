@@ -54,8 +54,8 @@ export function FlipCard({
     gridArea: "1 / 1",
     display: "grid",
     alignContent: "space-between",
-    padding: "1.4rem",
-    borderRadius: 18,
+    padding: "calc(2 * var(--ndd-space, .7rem))",
+    borderRadius: "var(--ndd-radius,18px)",
     backfaceVisibility: "hidden",
     transition: reduced ? "none" : "transform .55s cubic-bezier(.2,.6,.2,1)",
     overflowWrap: "anywhere",
@@ -100,9 +100,10 @@ export function FlipCard({
         aria-hidden={flipped}
         style={{
           ...face,
+          textShadow: "0 1px 5px #111",
           transform: flipped ? "rotateY(-180deg)" : "rotateY(0)",
           background:
-            "repeating-radial-gradient(at 10% 10%,#ffb90020,#fff1 2px,transparent 3px,transparent 6px),linear-gradient(120deg,#542411,#b63604 65%,#e87328)",
+            "repeating-radial-gradient(at 10% 10%,#ffb90020,#fff1 2px,transparent 3px,transparent 6px),linear-gradient(120deg,#301d1b,var(--ndd-accent,#b63604) 65%,var(--ndd-accent,#e87328))",
         }}
       >
         {front}

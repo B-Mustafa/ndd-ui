@@ -30,7 +30,7 @@ const answers = [
   ],
   [
     "How do I install it?",
-    "Copy the source into an FAQ.tsx file in your React project and import the default export.",
+    "Copy the source into a component file in your React project and import the default export.",
   ],
   ["Can I add more questions?", "Add one question and answer pair per entry to the answers array."],
 ]

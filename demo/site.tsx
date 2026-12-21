@@ -2,6 +2,7 @@ import { renderToStaticMarkup, renderToString } from "react-dom/server"
 import catalog from "../registry.json"
 import Docs, { ComponentGuide, guides } from "./docs"
 import { Navigation, Brand } from "./navigation"
+import { ThemeStudio } from "./studio"
 import { Playground } from "./playground"
 import { items, collections, repo } from "./catalog"
 
@@ -17,9 +18,15 @@ export interface Page {
 export const pages: Page[] = [
   {
     path: "/",
-    title: "NDD UI — Open-source React components for TypeScript",
+    title: "NDD UI — Open-source React components in JSX and TSX",
     description:
-      "Try animated backgrounds, interactive buttons and keyboard-friendly navigation. Copy the React TypeScript source or install with npx. Free under MIT.",
+      "Try animated backgrounds, interactive buttons and keyboard-friendly navigation. Copy the JSX or TSX source or install with npx. Free under MIT.",
+  },
+  {
+    path: "/themes",
+    title: "Theme Studio · React theme editor · NDD UI",
+    description:
+      "Choose an accent, typeface, radius and spacing. Try the theme on live React components and export the CSS variables.",
   },
   ...guides.map(([path, name, , , description, index]) => ({
     path,
@@ -28,14 +35,12 @@ export const pages: Page[] = [
     description,
     noindex: index === false,
   })),
-  ...collections
-    .slice(1)
-    .map((group) => ({
-      path: "/" + group.id,
-      collection: group.id,
-      title: "Free React " + group.label + " · NDD UI",
-      description: group.desc,
-    })),
+  ...collections.slice(1).map((group) => ({
+    path: "/" + group.id,
+    collection: group.id,
+    title: "Free React " + group.label + " · NDD UI",
+    description: group.desc,
+  })),
   {
     path: "/saved",
     collection: "saved",
@@ -52,7 +57,7 @@ export const pages: Page[] = [
         item.label + " · React " + (item.group === "blocks" ? "block" : "template") + " · NDD UI",
       description:
         item.desc +
-        ". Try this interactive React example and copy its standalone TypeScript source under the MIT license.",
+        ". Try this interactive React example and copy its standalone JSX or TSX source under the MIT license.",
     })),
   ...catalog.items.map((item) => ({
     path: "/components/" + item.name,
@@ -78,6 +83,17 @@ export const pages: Page[] = [
 ]
 
 function Main({ page }: { page: Page }) {
+  if (page.path === "/themes")
+    return (
+      <main id="content" className="wrap studio-page">
+        <div
+          id="theme-studio"
+          dangerouslySetInnerHTML={{
+            __html: renderToString(<ThemeStudio />, { identifierPrefix: "studio-" }),
+          }}
+        />
+      </main>
+    )
   if (page.path === "/404")
     return (
       <main id="content" className="hero inside">
@@ -131,9 +147,11 @@ function Main({ page }: { page: Page }) {
           <article>
             <h2>Use this {item.group === "blocks" ? "block" : "template"}</h2>
             <p>
-              Choose Code and copy the complete example into <code>{item.id}.tsx</code>. Import its
-              default export in your React project. The labels and data are examples you can edit.
-              This preview runs locally in the browser.
+              Choose Code and copy the complete example into{" "}
+              <code data-lang="tsx">{item.id}.tsx</code>
+              <code data-lang="jsx">{item.id}.jsx</code>. Import its default export in your React
+              project. The labels and data are examples you can edit. This preview runs locally in
+              the browser.
             </p>
             <p>
               <a href={repo + "/blob/main/demo/examples/" + item.id + ".tsx"}>TypeScript source</a>{" "}
@@ -164,6 +182,7 @@ function Site({ page }: { page: Page }) {
           <a href="/components">Components</a>
           <a href="/blocks">Blocks</a>
           <a href="/templates">Templates</a>
+          <a href="/themes">Theme Studio</a>
           <a href="/docs">Docs</a>
           <button data-search>Search</button>
           <a href="/docs/contributing">Contribute</a>
@@ -196,7 +215,7 @@ function Metadata({ page, preview }: { page: Page; preview: boolean }) {
             url,
             description,
             codeRepository: repo,
-            programmingLanguage: "TypeScript",
+            programmingLanguage: ["JavaScript", "TypeScript"],
             license: origin + "/docs/license",
             author: { "@type": "Organization", name: "NDD Studio", url: "https://nddstudio.in" },
           },

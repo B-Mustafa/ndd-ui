@@ -7,13 +7,13 @@ export const collections = [
     id: "components",
     label: "Components",
     icon: "grid",
-    desc: "Interactive React components with editable TypeScript source. Install individually or copy the code.",
+    desc: "Try each component, then take the source in JSX or TSX.",
   },
   {
     id: "blocks",
     label: "Blocks",
     icon: "blocks",
-    desc: "Free React sections for pricing, team selection and common questions. Copy each example into a single TSX file.",
+    desc: "Free React sections for pricing, team selection and common questions. Copy each example into a single JSX or TSX file.",
   },
   {
     id: "templates",
@@ -85,6 +85,12 @@ export const items = [
     "glass light facets prism animation background",
   ),
   component(
+    "contour-knot",
+    "knot",
+    "Sculpted rings of light",
+    "trefoil coil 3D motion animation canvas",
+  ),
+  component(
     "compare-slider",
     "compare",
     "A draggable before and after",
@@ -98,6 +104,7 @@ export const items = [
   ),
   component("glow-button", "glow", "A pointer-lit button", "spotlight hover interaction"),
   component("flip-card", "card", "Two views in one card", "interaction pass ticket"),
+  component("stepper", "step", "Quantity control", "stepper plus minus quantity number input"),
   component("section-menu", "menu", "Keyboard-friendly navigation", "dropdown links disclosure"),
   entry(
     "blocks",
@@ -131,6 +138,17 @@ const sections: Entry[] = groups
   .filter((g) => g.id !== "docs")
   .map((g) => ({ ...g, path: "/" + g.id, group: "Library" }))
 export const destinations: Entry[] = [
+  {
+    ...entry(
+      "Library",
+      "theme-studio",
+      "Theme Studio",
+      "studio",
+      "Design a theme and export CSS",
+      "palette radius spacing typography colors tokens",
+    ),
+    path: "/themes",
+  },
   ...items,
   ...docs,
   ...sections,

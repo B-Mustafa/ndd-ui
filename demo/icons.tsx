@@ -1,4 +1,9 @@
 const paths = {
+  knot: '<path d="M12 5C20-3 25 12 17 13S9 23 5 20-1 9 6 10 15 1 19 6 16 22 10 17 5 2 12 5Z"/>',
+  step: '<rect x="2" y="5" width="20" height="14" rx="4"/><path d="M5 12h4m5 0h5m-2.5-2.5v5"/>',
+  studio: '<path d="M3 4h18v16H3zM3 14h18M9 4v10M15 4v10"/>',
+  download: '<path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/>',
+  link: '<path d="m10 14 4-4M8 11l-2 2a4 4 0 0 0 6 6l2-2m2-4 2-2a4 4 0 0 0-6-6l-2 2"/>',
   prism: '<path d="M3 9v10M7.5 6v12M12 4v14m4.5-12v12M21 4v11" stroke-width="2.4"/>',
   compare:
     '<rect x="2" y="4" width="20" height="16" rx="3"/><path d="M12 1v22M8 10l-2 2 2 2m8-4 2 2-2 2"/>',

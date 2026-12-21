@@ -31,7 +31,7 @@ export type GlowButtonProps = ComponentPropsWithoutRef<"button"> & {
 
 export const GlowButton = forwardRef<HTMLButtonElement, GlowButtonProps>(function GlowButton(
   {
-    glowColor = "#ff8518",
+    glowColor = "var(--ndd-accent, #ff8518)",
     type = "button",
     disabled,
     style,
@@ -49,12 +49,12 @@ export const GlowButton = forwardRef<HTMLButtonElement, GlowButtonProps>(functio
       disabled={disabled}
       style={{
         border: "1px solid #ffffff35",
-        borderRadius: "999px",
+        borderRadius: "var(--ndd-radius, 999px)",
         minHeight: 44,
-        padding: "0.75em 1.4em",
-        color: "#fff",
+        padding: "var(--ndd-space, 0.75em) 1.4em",
+        color: "var(--ndd-on-accent, #fff)",
         font: "inherit",
-        backgroundColor: "#18181b",
+        backgroundColor: "var(--ndd-accent, #18181b)",
         backgroundImage: `radial-gradient(100px 68px at var(--ndd-x, 50%) var(--ndd-y, 130%), color-mix(in srgb, ${glowColor} 48%, transparent), transparent)`,
         cursor: disabled ? "not-allowed" : "pointer",
         opacity: disabled ? 0.55 : 1,

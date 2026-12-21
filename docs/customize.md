@@ -1,6 +1,6 @@
 # Customize a preview
 
-Open [Silk Field](https://ndd-ui.vercel.app/components/silk-field), [Dot Terrain](https://ndd-ui.vercel.app/components/dot-terrain), [Orbit](https://ndd-ui.vercel.app/components/orbit), [Prism Fold](https://ndd-ui.vercel.app/components/prism-fold) or [Light Trails](https://ndd-ui.vercel.app/components/light-trails). On narrow screens, the sliders button opens the controls.
+Open [Contour Knot](https://ndd-ui.vercel.app/components/contour-knot), [Silk Field](https://ndd-ui.vercel.app/components/silk-field), [Dot Terrain](https://ndd-ui.vercel.app/components/dot-terrain), [Orbit](https://ndd-ui.vercel.app/components/orbit), [Prism Fold](https://ndd-ui.vercel.app/components/prism-fold) or [Light Trails](https://ndd-ui.vercel.app/components/light-trails). On narrow screens, the sliders button opens the controls.
 
 ## Tune the motion
 
@@ -14,4 +14,26 @@ The chain icon copies the selected width. For animated backgrounds it also copie
 
 ## Use your result
 
-Choose Code, then Usage to copy a JSX example with the current settings. Choose Install and use the NDD UI CLI, the shadcn registry or manual installation. Adjust the import path for your app. Source shows the complete standalone component including the license. Blocks and templates have a single self-contained source file you can copy directly.
+Choose Code and select JSX or TSX. Choose Usage to copy an example with the current settings. Choose Install and use the NDD UI CLI, the shadcn registry or manual installation. Adjust the import path for your app. Source shows the complete standalone component including the license. Blocks and templates have a single self-contained source file you can copy directly.
+
+## Theme Studio
+
+Open [Theme Studio](https://ndd-ui.vercel.app/themes). Use the print shop to try a size, quantity and selection summary together. The example accepts no orders. Choose any component from the preview menu to see it on its own.
+
+Set an accent color, surface, font stack, radius and spacing. The studio picks black or white text for the accent. Use **Copy link** to share the appearance settings and selected example. The link excludes the quantity and print selection.
+
+Use **Copy CSS** or **Download CSS** to add the variables and wrapper rule to your global stylesheet. Fonts use local fallbacks unless you load the typeface yourself. Apply the wrapper to a section of your page. For canvas effects pass the accent explicitly.
+
+```jsx
+import { ContourKnot } from "@/components/ui/contour-knot"
+
+export function Artwork() {
+  return (
+    <section className="ndd-theme">
+      <ContourKnot color="var(--ndd-accent)" paused />
+    </section>
+  )
+}
+```
+
+Each component uses the variables that apply to it. For example, Stepper uses the spacing and radius, while Motion Tabs uses the track, text, pill and active colors.

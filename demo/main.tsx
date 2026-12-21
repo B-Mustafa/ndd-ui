@@ -20,6 +20,11 @@ if (!legacyDocs()) {
   window.addEventListener("hashchange", legacyDocs)
   const nav = document.getElementById("component-nav")!
   hydrateRoot(nav, <Navigation path={nav.dataset.path!} />, { identifierPrefix: "nav-" })
+  const studio = document.getElementById("theme-studio")
+  if (studio)
+    import("./studio").then(({ ThemeStudio }) =>
+      hydrateRoot(studio, <ThemeStudio />, { identifierPrefix: "studio-" }),
+    )
   const demo = document.getElementById("playground")
   if (demo)
     hydrateRoot(
@@ -39,7 +44,11 @@ if (!legacyDocs()) {
     button.innerText = "Copy"
     button.addEventListener("click", async () => {
       try {
-        await navigator.clipboard.writeText(block.querySelector("code")!.textContent!.trimEnd())
+        const sample =
+          block.querySelector(
+            'code[data-lang="' + (document.documentElement.dataset.language || "tsx") + '"]',
+          ) ?? block.querySelector("code")
+        await navigator.clipboard.writeText(sample!.textContent!.trimEnd())
         button.innerText = "Copied"
       } catch {
         button.innerText = "Select code to copy"

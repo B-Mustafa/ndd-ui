@@ -352,6 +352,13 @@ export function Navigation({ path }: { path: string }) {
                 </div>
               </div>
             ))}
+            <a
+              className="studio-link"
+              href="/themes"
+              aria-current={path === "/themes" ? "page" : undefined}
+            >
+              Theme Studio
+            </a>
           </nav>
           <div className="tools">
             <button
@@ -447,6 +454,14 @@ export function Navigation({ path }: { path: string }) {
               </div>
             </details>
           ))}
+          <a
+            className="savedRow"
+            href="/themes"
+            aria-current={path === "/themes" ? "page" : undefined}
+          >
+            <Icon name="studio" />
+            Theme Studio
+          </a>
           <a href="/saved" className="savedRow">
             <Icon name="bookmark" />
             Saved items<span>{saved.length}</span>

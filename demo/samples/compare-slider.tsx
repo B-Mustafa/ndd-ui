@@ -3,7 +3,7 @@
 import { useId } from "react"
 import { CompareSlider } from "../../registry/ui/compare-slider"
 
-function Dusk({ original = false }: { original?: boolean }) {
+function Dusk({ original = false } = {}) {
   const id = useId()
   const colors = original
     ? ["#293238", "#697680", "#ecdfc3", "#c0b8ab", "#737b81", "#485866", "#263742", "#16252a"]

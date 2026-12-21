@@ -1,4 +1,7 @@
 import { useEffect, useRef, useState } from "react"
+import { useLanguage, LanguagePicker } from "./language"
+import { ContourKnot } from "../registry/ui/contour-knot"
+import StepperDemo from "./samples/stepper"
 import { PrismFold } from "../registry/ui/prism-fold"
 import CompareDemo from "./samples/compare-slider"
 import TabsDemo from "./samples/motion-tabs"
@@ -20,7 +23,8 @@ import { items, collections, type Entry } from "./catalog"
 import { Icon } from "./icons"
 import { Save, useSaved, notice } from "./preferences"
 
-const effects: Partial<Record<string, typeof SilkField>> = {
+export const effects: Partial<Record<string, typeof SilkField>> = {
+  "contour-knot": ContourKnot,
   "prism-fold": PrismFold,
   "silk-field": SilkField,
   "dot-terrain": DotTerrain,
@@ -28,6 +32,7 @@ const effects: Partial<Record<string, typeof SilkField>> = {
   "light-trails": LightTrails,
 }
 const examples: Partial<Record<string, () => React.JSX.Element>> = {
+  stepper: StepperDemo,
   "glow-button": GlowButtonDemo,
   "flip-card": FlipCardDemo,
   "section-menu": SectionMenuDemo,
@@ -41,6 +46,10 @@ const examples: Partial<Record<string, () => React.JSX.Element>> = {
 }
 const raw = import.meta.glob<string>(["../registry/ui/*.tsx", "./examples/*.tsx"], {
   query: "?raw",
+  import: "default",
+})
+const rawJsx = import.meta.glob<string>(["../registry/ui/*.tsx", "./examples/*.tsx"], {
+  query: "?ndd-jsx",
   import: "default",
 })
 const samples = import.meta.glob<string>("./samples/*.tsx", {
@@ -112,7 +121,7 @@ export function usage(item: Entry, settings: Settings) {
   )
 }
 
-function Example({ item }: { item: Entry }) {
+export function Example({ item }: { item: Entry }) {
   const Demo = examples[item.id]
   if (Demo) return <Demo />
   throw new Error("Missing preview for " + item.id)
@@ -302,7 +311,10 @@ function Workspace({
   }, [page])
 
   const [source, showSource] = useState(item.group !== "components")
-  const [text, setText] = useState("")
+  const language = useLanguage()
+  const lang = language.value
+  const [files, setFiles] = useState<Partial<Record<"jsx" | "tsx", string>>>({})
+  const text = files[lang] ?? ""
   const [error, fail] = useState(false)
   const [full, expand] = useState(false)
   const [reduced, reduce] = useState(false)
@@ -323,15 +335,19 @@ function Workspace({
     if (!source || text) return
     const path = (isComponent ? "../registry/ui/" : "./examples/") + item.id + ".tsx"
     let cancelled = false
-    raw[path]()
+    fail(false)
+    const loadSource = lang === "jsx" ? rawJsx : raw
+    loadSource[path]()
       .then((value) => {
-        if (!cancelled) setText(value)
+        if (!cancelled) setFiles((current) => ({ ...current, [lang]: value }))
       })
-      .catch(() => fail(true))
+      .catch(() => {
+        if (!cancelled) fail(true)
+      })
     return () => {
       cancelled = true
     }
-  }, [source, text, item, isComponent])
+  }, [source, text, item, isComponent, lang])
   useEffect(() => {
     if (!full) return
     const element = panel.current!
@@ -396,6 +412,7 @@ function Workspace({
         density: String(settings.density),
         paused: settings.paused ? "1" : "0",
       }).toString()
+    if (lang === "jsx") url.searchParams.set("lang", "jsx")
     if (width) url.searchParams.set("width", String(width))
     try {
       await navigator.clipboard.writeText(url.href)
@@ -480,7 +497,8 @@ function Workspace({
             <button
               data-action="copy"
               onClick={copy}
-              title={source ? "Copy source" : "Copy usage"}
+              disabled={!displayed}
+              title={(source ? "Copy source" : "Copy usage") + " · " + lang.toUpperCase()}
               aria-label="Copy code"
             >
               <Icon name="copy" size={16} />
@@ -500,7 +518,7 @@ function Workspace({
       </div>
       <div className="stage">
         {page === "install" ? (
-          <Installer item={item} openCode={openCode} />
+          <Installer item={item} openCode={openCode} language={language} />
         ) : !code ? (
           <div className="view">
             <div ref={frame} className="preview-surface" style={{ maxWidth: width || undefined }}>
@@ -525,14 +543,17 @@ function Workspace({
                   <button aria-pressed={source} onClick={() => showSource(true)}>
                     Source
                   </button>
-                  <span className="source-name">{source ? item.id + ".tsx" : "Example.tsx"}</span>
+                  <span className="source-name">{(source ? item.id : "Example") + "." + lang}</span>
                 </>
               ) : (
-                <span>{item.id}.tsx · MIT</span>
+                <span>
+                  {item.id}.{lang} · MIT
+                </span>
               )}
+              <LanguagePicker {...language} />
             </div>
             <Code
-              key={source ? "source" : "usage"}
+              key={(source ? "source" : "usage") + lang}
               text={
                 displayed || (error ? "Source unavailable. Reload to retry." : "Loading source…")
               }
@@ -573,42 +594,7 @@ export function Playground({ only, collection }: { only?: string; collection?: s
   if (only) return workspace
   return (
     <>
-      <section className="hero">
-        <div id="landscape">
-          <DotTerrain
-            variant="edges"
-            light={light}
-            speed={0.62}
-            paused={settings.paused || settings.speed === 0}
-            color={settings.color}
-            style={fill}
-          />
-        </div>
-        <div className="inside">
-          <a className="tag" href="/components/prism-fold">
-            <em />
-            New <span>·</span> Prism Fold <span>↗</span>
-          </a>
-          <h1>
-            React components
-            <br /> with a pulse<span>.</span>
-          </h1>
-          <p>
-            Animated components, blocks, and templates for React.
-            <br /> Customize in your browser and copy the code.
-          </p>
-          <div className="cta">
-            <a className="btn primary" href="/components">
-              Browse components
-              <Icon name="arrow" />
-            </a>
-            <a className="btn" href="/docs">
-              <Icon name="book" size={19} />
-              Read docs
-            </a>
-          </div>
-        </div>
-      </section>
+      <Masthead light={light} />
       <div className="screen">{workspace}</div>
       <section className="more wrap">
         <div className="rowTitle">
@@ -620,5 +606,54 @@ export function Playground({ only, collection }: { only?: string; collection?: s
         <Gallery category="featured" />
       </section>
     </>
+  )
+}
+
+function Masthead({ light }: { light: boolean }) {
+  const [paused, pause] = useState(false)
+  return (
+    <section className="masthead wrap">
+      <div className="mast-copy">
+        <h1>
+          React components
+          <br />
+          with a pulse<span>.</span>
+        </h1>
+        <p>
+          Open-source components, blocks and templates. Tune the motion, then copy the JSX or TSX.
+        </p>
+        <div className="mast-actions">
+          <a className="btn primary" href="/components">
+            Browse components <Icon name="arrow" size={17} />
+          </a>
+          <a className="btn" href="/docs">
+            <Icon name="book" size={18} />
+            Read docs
+          </a>
+        </div>
+      </div>
+      <figure className="artwork">
+        <ContourKnot
+          style={fill}
+          color={light ? "#dc4a04" : "#ff7916"}
+          ink={light ? "#fdfdfd" : "#080808"}
+          paused={paused}
+          speed={0.62}
+        />
+        <figcaption>
+          <a href="/components/contour-knot">
+            Contour Knot <span aria-hidden="true">↗</span>
+          </a>
+          <button
+            className="ico"
+            aria-pressed={paused}
+            aria-label={paused ? "Play Contour Knot" : "Pause Contour Knot"}
+            onClick={() => pause(!paused)}
+          >
+            <Icon name={paused ? "play" : "pause"} size={16} />
+          </button>
+        </figcaption>
+      </figure>
+    </section>
   )
 }

@@ -40,7 +40,7 @@ The canvas is transparent. Use a dark background for the brightest highlights. K
 
 import { GlowButton } from "@/components/ui/glow-button"
 
-export function SaveAction({ onSave, busy }: { onSave: () => void; busy: boolean }) {
+export function SaveAction({ onSave = () => {}, busy = false } = {}) {
   return (
     <GlowButton glowColor="#a78bfa" onClick={onSave} disabled={busy}>
       {busy ? "Saving…" : "Save changes"}
@@ -202,3 +202,33 @@ export function Details() {
 Pass a descriptive `label` and an `items` array with stable, unique IDs. Use short labels. The first tab opens by default. `initialId` chooses a different starting tab. `onSelect` receives the ID when the selection changes. Panels stay mounted to preserve form state.
 
 Use Left and Right to change tabs, Home and End to jump to the first and last tab, and Tab to enter the selected panel. The indicator moves only when motion is allowed. Set `--ndd-tabs-track`, `--ndd-tabs-pill`, `--ndd-tabs-text` and `--ndd-tabs-active` on a parent to match your theme.
+
+## Contour Knot
+
+```tsx
+import { ContourKnot } from "@/components/ui/contour-knot"
+
+export default function Mark() {
+  return <ContourKnot color="#ff7916" ink="#080808" speed={0.62} density={48} />
+}
+```
+
+The homepage artwork is a trefoil knot. Each ring is drawn in depth order on a transparent canvas. Choose `ink` to match the area behind the knot and `color` for the outlines. Use `density` from 8 to 96. The renderer limits the ring count on small screens.
+
+Set `speed` from 0 to 3. Use `paused` for a playback control. The component honors reduced motion and stops when offscreen. This artwork is decorative. Add descriptive text separately if the image carries meaning.
+
+## Stepper
+
+```tsx
+"use client"
+
+import { useState } from "react"
+import { Stepper } from "@/components/ui/stepper"
+
+export default function Copies() {
+  const [value, setValue] = useState(2)
+  return <Stepper value={value} onChange={setValue} min={1} max={10} label="copies" />
+}
+```
+
+Pass a whole number as `value` and store updates from `onChange`. The two buttons work with Enter and Space. The current quantity is announced through a live output. Choose a short label such as “copies” so button names read naturally. The default range is 0 through 99. Set `disabled` while the quantity is locked.

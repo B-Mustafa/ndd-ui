@@ -1,6 +1,6 @@
 # Privacy notice
 
-**Draft for review · 20 December 2026**
+**Draft for review · 21 December 2026**
 
 This notice describes the code in NDD Studio’s open-source NDD UI repository, its bundled playground and command-line installer. It also covers interactions with maintainers. A third-party website using a component controls its own data practices. Separately hosted prototypes and future commercial services are outside this notice.
 
@@ -9,8 +9,9 @@ This notice describes the code in NDD Studio’s open-source NDD UI repository, 
 | Activity | Information involved | Purpose and storage |
 | --- | --- | --- |
 | Try a component | Motion preferences, canvas size, pointer position, selected settings and menu state | The browser uses these values to render the example. The demo keeps them in memory. Shared preview links include the chosen settings in the requested URL. |
+| Design a theme | Accent, surface, font, radius, spacing and example | The editor puts these values in the URL. A copied link or page request can include them. The sample shop takes no orders. |
 | Read documentation | Requested page path | Your browser can keep the URL in its history. |
-| Browse and save examples | Theme, bookmarked IDs and up to four recent example or guide IDs | Local storage in this browser makes these choices available on later visits. The app does not upload the stored list. |
+| Browse and save examples | Theme, JSX or TSX preference, bookmarked IDs and up to four recent example or guide IDs | Local storage in this browser makes these choices available on later visits. The app does not upload the stored list. |
 | Run the installer | Component names, selected directory, whether a source directory exists and the contents of conflicting target files | The CLI checks local paths, compares existing files and writes the components you request. It sends no project contents to NDD Studio. |
 | Download source or tools | Requests to GitHub, npm or another registry that your tools use | Providers handle downloads, caching and service security according to their policies. |
 | Open an issue or pull request | Public profile, submitted text, commits, attachments and any details you include | Maintainers use these to review changes, diagnose problems and preserve project history. |

@@ -1,6 +1,6 @@
 # NDD UI CLI
 
-Use the installer inside a React project that supports TypeScript and TSX. It copies editable component source, including the MIT notice. No configuration file, account or shadcn installation is required.
+Use the installer inside a React project that supports JSX or TSX. It copies editable component source, including the MIT notice. No configuration file, account or shadcn installation is required.
 
 ## First install
 
@@ -14,12 +14,23 @@ npx github:B-Mustafa/ndd-ui add silk-field
 
 Review the package source before accepting any npm installation prompt. To pin the code, append `#` and a reviewed full commit SHA to the GitHub package spec. The unqualified npm package name is not the distribution channel for this preview.
 
+## Choose a language
+
+The default is TSX. For a JavaScript project, request JSX.
+
+```sh
+npx github:B-Mustafa/ndd-ui add contour-knot stepper --jsx
+```
+
+This writes `contour-knot.jsx` and `stepper.jsx`. Both formats use named imports without a file extension. Installing a second format for the same component in the same directory would make those imports ambiguous, so choose a different directory to compare versions.
+
 ## Commands
 
 | Command or flag | Effect |
 | --- | --- |
 | `list` | List the bundled components and their descriptions. |
-| `add <name> [more names]` | Copy one or more TSX files. Repeating a name is harmless. |
+| `add <name> [more names]` | Copy one or more components. Repeating a name is harmless. |
+| `--jsx` or `--tsx` | Select JavaScript or TypeScript source for the whole batch. Use one flag at a time. |
 | `--dry-run` | Show planned component writes without creating them. npm may still cache the installer. |
 | `--dir <directory>` | Use a project-relative output folder. |
 | `--version` or `-v` | Print the CLI version. |

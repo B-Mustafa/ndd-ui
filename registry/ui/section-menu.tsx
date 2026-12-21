@@ -133,7 +133,7 @@ export function SectionMenu({
           gap: 8,
           cursor: "pointer",
           border: 0,
-          borderRadius: 8,
+          borderRadius: "var(--ndd-radius,8px)",
           padding: "0 12px",
           minHeight: 44,
         }}
@@ -165,7 +165,7 @@ export function SectionMenu({
           padding: 6,
           color: "var(--ndd-menu-fg, #fafafa)",
           background: "var(--ndd-menu-bg, #131315)",
-          borderRadius: 14,
+          borderRadius: "var(--ndd-radius,14px)",
           border: "1px solid #8884",
           boxShadow: "0 16px 48px #0003",
         }}
@@ -180,8 +180,8 @@ export function SectionMenu({
               display: "block",
               color: "inherit",
               textDecoration: "none",
-              borderRadius: 9,
-              padding: "12px 14px",
+              borderRadius: "var(--ndd-radius,9px)",
+              padding: "var(--ndd-space,12px) 14px",
               lineHeight: 1.45,
               background: currentHref === href ? "#8883" : undefined,
             }}

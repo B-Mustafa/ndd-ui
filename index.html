@@ -6,6 +6,7 @@
     <meta name="theme-color" content="#090909" />
     <script>
       try {
+        if (localStorage.getItem("nddui-language") === "jsx") document.documentElement.dataset.language="jsx"
         if (localStorage.getItem("nddui-theme") === "light")
           document.documentElement.dataset.theme = "light"
       } catch {}
@@ -16,6 +17,8 @@
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="stylesheet" href="/demo/style.css" />
+    <link rel="stylesheet" href="/demo/identity.css" />
+    <link rel="stylesheet" href="/demo/studio.css" />
     <title>NDD UI</title>
   </head>
   <body>

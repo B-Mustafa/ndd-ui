@@ -25,6 +25,7 @@
     "@types/react": "19.3.4",
     "@types/react-dom": "19.3.0",
     "jsdom": "26.1.0",
+    "prettier": "3.6.2",
     "prismjs": "1.30.0",
     "react": "19.3.1",
     "react-dom": "19.3.1",
@@ -37,7 +38,7 @@
   "bin": {
     "ndd-ui": "bin/ndd-ui.mjs"
   },
-  "description": "Install NDD UI components as editable React and TypeScript source.",
+  "description": "Install NDD UI components as editable React source in JSX or TSX.",
   "files": [
     "bin/ndd-ui.mjs",
     "public/r",

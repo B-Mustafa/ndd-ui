@@ -10,12 +10,13 @@ const catalog = new Map(items.map((item) => [item.name, item]))
 const usage = `NDD UI v${version} · React components by NDD Studio
 
   ndd-ui list
-  ndd-ui add <component> [more components] [--dir <directory>] [--dry-run]
+  ndd-ui add <component> [more components] [--jsx | --tsx] [--dir <directory>] [--dry-run]
 
 Run in your React project. Files go to src/components/ui if src exists,
 or components/ui otherwise. Existing customizations are never replaced.
 
   ndd-ui add silk-field
+  ndd-ui add contour-knot --jsx
   ndd-ui add section-menu glow-button --dir src/ui --dry-run`
 
 const info = (path) => lstatSync(path, { throwIfNoEntry: false })
@@ -25,10 +26,14 @@ function parse(args) {
   const src = info("src")
   let dir = src?.isDirectory() || src?.isSymbolicLink() ? "src/components/ui" : "components/ui"
   let preview = false
+  let language
   for (let i = 0; i < args.length; i++) {
     const arg = args[i]
     if (arg === "--dry-run") preview = true
-    else if (arg === "--dir") {
+    else if (arg === "--jsx" || arg === "--tsx") {
+      if (language && language !== arg.slice(2)) throw new Error("Choose either --jsx or --tsx.")
+      language = arg.slice(2)
+    } else if (arg === "--dir") {
       dir = args[++i]
       if (!dir || dir.startsWith("-")) throw new Error("Provide a directory after --dir.")
     } else if (arg.startsWith("-")) throw new Error("Unknown option " + arg)
@@ -51,11 +56,11 @@ function parse(args) {
       "Use a project-relative directory without parent traversal or reserved folders.",
     )
   }
-  return { names, chunks, preview }
+  return { names, chunks, preview, language: language ?? "tsx" }
 }
 
 function add(args) {
-  const { names, chunks, preview } = parse(args)
+  const { names, chunks, preview, language } = parse(args)
   let dir = "."
   for (const part of chunks) {
     dir = join(dir, part)
@@ -67,18 +72,23 @@ function add(args) {
   // Check every destination first so a known conflict never causes a partial install.
   const plan = Array.from(names, (name) => {
     if (!/^[a-z0-9-]+$/.test(name)) throw new Error("Invalid component name.")
-    const item = readJSON(`../public/r/${name}.json`)
+    const item = readJSON(`../public/r/${language === "jsx" ? "jsx/" : ""}${name}.json`)
     const file = item.files[0]
     if (
       item.name !== name ||
       item.files.length !== 1 ||
       file.type !== "registry:ui" ||
-      file.path !== `registry/ui/${name}.tsx` ||
+      file.path !== `registry/ui/${name}.${language}` ||
       !file.content?.trim()
     ) {
       throw new Error("Invalid registry entry for " + name)
     }
-    const path = join(dir, name + ".tsx")
+    const path = join(dir, name + "." + language)
+    const alternate = join(dir, name + (language === "jsx" ? ".tsx" : ".jsx"))
+    if (info(alternate))
+      throw new Error(
+        "Conflict at " + alternate + ". Choose another --dir or review the existing version.",
+      )
     const existing = info(path)
     if (
       existing &&
