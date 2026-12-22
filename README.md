@@ -23,6 +23,11 @@ NDD UI is an open-source collection of React components by [NDD Studio](https://
 | [Vinyl Dial](https://ndd-ui.vercel.app/components/vinyl-dial) | Adjust a value using a record player dial. | [vinyl-dial.tsx](registry/ui/vinyl-dial.tsx) |
 | [Split Flap](https://ndd-ui.vercel.app/components/split-flap) | Animate text on a split-flap departure board. | [split-flap.tsx](registry/ui/split-flap.tsx) |
 | [Silk Field](https://ndd-ui.vercel.app/components/silk-field) | Draws a flowing ribbon on canvas. Adjust its density, color and speed. | [silk-field.tsx](registry/ui/silk-field.tsx) |
+| [Relay Button](https://ndd-ui.vercel.app/components/relay-button) | A forward action with a rolling step number and a staggered train of arrows. | [relay-button.tsx](registry/ui/relay-button.tsx) |
+| [Ribbon Button](https://ndd-ui.vercel.app/components/ribbon-button) | A bookmark toggle that unfurls a stitched ribbon when an item is saved. | [ribbon-button.tsx](registry/ui/ribbon-button.tsx) |
+| [Carbon Copy](https://ndd-ui.vercel.app/components/carbon-copy) | A clipboard button with layered sheets, a drawn checkmark and failure feedback. | [carbon-copy.tsx](registry/ui/carbon-copy.tsx) |
+| [Pixel Heart](https://ndd-ui.vercel.app/components/pixel-heart) | A pixel-art like button with a stepped heart fill and rolling reaction count. | [pixel-heart.tsx](registry/ui/pixel-heart.tsx) |
+| [Tape Button](https://ndd-ui.vercel.app/components/tape-button) | A playback toggle with twin cassette reels, a level meter and a mechanical key press. | [tape-button.tsx](registry/ui/tape-button.tsx) |
 | [Glow Button](https://ndd-ui.vercel.app/components/glow-button) | Follows the pointer with a soft highlight while preserving native button behavior. | [glow-button.tsx](registry/ui/glow-button.tsx) |
 | [Section Menu](https://ndd-ui.vercel.app/components/section-menu) | Opens a list of links with optional descriptions, arrow keys and Escape. | [section-menu.tsx](registry/ui/section-menu.tsx) |
 | [Dot Terrain](https://ndd-ui.vercel.app/components/dot-terrain) | Animates waves of dots behind a hero or across a canvas. | [dot-terrain.tsx](registry/ui/dot-terrain.tsx) |

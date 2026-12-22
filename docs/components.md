@@ -33,6 +33,143 @@ export function HeaderArtwork() {
 
 The canvas is transparent. Use a dark background for the brightest highlights. Keep meaningful content in ordinary HTML outside the decorative canvas. The animation pauses when the canvas leaves the viewport or the document is hidden. System reduced motion takes priority over the playback controls.
 
+## Relay Button
+
+```tsx
+"use client"
+
+import { useState } from "react"
+import { RelayButton } from "@/components/ui/relay-button"
+
+export function NextSlide() {
+  const [slide, setSlide] = useState(1)
+  return (
+    <RelayButton
+      step={slide}
+      aria-label={`Next slide, currently ${slide} of 5`}
+      onClick={() => setSlide(n => n % 5 + 1)}
+    >
+      Next slide
+    </RelayButton>
+  )
+}
+```
+
+Pass `step` to display the current slide or omit it for a simple action. Supply the visible label as children. The button responds to press, pointer hover and keyboard focus. In right-to-left layouts the arrows face left. The artwork is decorative, so include the step in your accessible label when it matters.
+
+Use `type="submit"` for a form. All six buttons default to `type="button"`, accept a native ref and respect reduced motion.
+
+## Ribbon Button
+
+```tsx
+"use client"
+
+import { useState } from "react"
+import { RibbonButton } from "@/components/ui/ribbon-button"
+
+export function ReadingList() {
+  const [saved, setSaved] = useState(false)
+  return (
+    <RibbonButton saved={saved} ribbonColor="#cd3524" onClick={() => setSaved(v => !v)}>
+      Bookmark
+    </RibbonButton>
+  )
+}
+```
+
+`saved` controls the ribbon and the native button’s `aria-pressed` state. Connect it to your reading list or favorites store. Use a stable label for the toggle. Leave a little space below the button for the fabric tip when the ribbon extends. The example holds its state until unmount.
+
+## Carbon Copy
+
+```tsx
+"use client"
+
+import { CarbonCopy } from "@/components/ui/carbon-copy"
+
+export function CopyInvite() {
+  return (
+    <CarbonCopy
+      text="https://ndd-ui.vercel.app/components"
+      label="Copy link"
+      copiedLabel="Link copied"
+      errorLabel="Copy failed"
+    />
+  )
+}
+```
+
+The `text` prop is written only on activation. Serve over HTTPS or localhost. Clipboard permission can be denied. The checkmark appears after the write succeeds, and a failed attempt shows the error label for two seconds. Use `onResult(copied)` to display a selectable fallback on failure. Supply localized labels as needed. The button reserves room for the longest one.
+
+## Pixel Heart
+
+```tsx
+"use client"
+
+import { useState } from "react"
+import { PixelHeart } from "@/components/ui/pixel-heart"
+
+export function LikePhoto() {
+  const [liked, setLiked] = useState(false)
+  return (
+    <PixelHeart
+      label="Like photo"
+      liked={liked}
+      count={1299 + Number(liked)}
+      onClick={() => setLiked(v => !v)}
+    />
+  )
+}
+```
+
+Supply the total `count` including your own reaction. The counter rolls each digit that changes. `liked` controls both the fill and `aria-pressed`. Your app owns the state and any persistence. Pass `disabled` while a request is in flight to prevent duplicate submissions.
+
+## Tape Button
+
+```tsx
+"use client"
+
+import { useRef, useState } from "react"
+import { TapeButton } from "@/components/ui/tape-button"
+
+export function AudioPreview({ src = "/preview.mp3" } = {}) {
+  const audio = useRef<HTMLAudioElement>(null)
+  const [playing, setPlaying] = useState(false)
+  const [error, setError] = useState(false)
+
+  async function toggle() {
+    const track = audio.current
+    if (!track) return
+    setError(false)
+    if (!track.paused) return track.pause()
+    try {
+      await track.play()
+    } catch {
+      setError(true)
+    }
+  }
+
+  return (
+    <>
+      <audio
+        ref={audio}
+        src={src}
+        preload="none"
+        onPlaying={() => setPlaying(true)}
+        onPause={() => setPlaying(false)}
+        onEnded={() => setPlaying(false)}
+        onError={() => { setPlaying(false); setError(true) }}
+      />
+      <TapeButton playing={playing} onClick={toggle} aria-label="Play preview">
+        {playing ? "Pause" : "Play"}
+      </TapeButton>
+      {error && <span role="status">Preview unavailable</span>}
+    </>
+  )
+}
+```
+
+Replace `/preview.mp3` with your audio file. Drive `playing` from your media events so the reels stop when playback ends. The button contains no audio asset. The playground generates a short loop locally with Web Audio, and closes it on stop or unmount. The meter is decorative and does not measure volume.
+
 ## Glow Button
 
 ```tsx

@@ -71,6 +71,11 @@ export const pages: Page[] = [
         "vinyl-dial": "rotary slider",
         "split-flap": "split-flap text animation",
         "silk-field": "animated background",
+        "relay-button": "animated next button",
+        "ribbon-button": "animated bookmark toggle",
+        "carbon-copy": "copy to clipboard button",
+        "pixel-heart": "animated like button",
+        "tape-button": "cassette play button",
         "glow-button": "button with a pointer highlight",
         "section-menu": "navigation menu",
       }[item.name] ?? "component") +

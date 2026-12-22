@@ -182,6 +182,66 @@
           "type": "registry:ui"
         }
       ]
+    },
+    {
+      "name": "relay-button",
+      "type": "registry:ui",
+      "title": "Relay Button",
+      "description": "A forward action with a rolling step number and a staggered train of arrows.",
+      "files": [
+        {
+          "path": "registry/ui/relay-button.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "ribbon-button",
+      "type": "registry:ui",
+      "title": "Ribbon Button",
+      "description": "A bookmark toggle that unfurls a stitched ribbon when an item is saved.",
+      "files": [
+        {
+          "path": "registry/ui/ribbon-button.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "carbon-copy",
+      "type": "registry:ui",
+      "title": "Carbon Copy",
+      "description": "A clipboard button with layered sheets, a drawn checkmark and failure feedback.",
+      "files": [
+        {
+          "path": "registry/ui/carbon-copy.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "pixel-heart",
+      "type": "registry:ui",
+      "title": "Pixel Heart",
+      "description": "A pixel-art like button with a stepped heart fill and rolling reaction count.",
+      "files": [
+        {
+          "path": "registry/ui/pixel-heart.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "tape-button",
+      "type": "registry:ui",
+      "title": "Tape Button",
+      "description": "A playback toggle with twin cassette reels, a level meter and a mechanical key press.",
+      "files": [
+        {
+          "path": "registry/ui/tape-button.tsx",
+          "type": "registry:ui"
+        }
+      ]
     }
   ]
 }

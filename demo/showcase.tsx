@@ -12,6 +12,11 @@ import { DotTerrain } from "../registry/ui/dot-terrain"
 import { Orbit } from "../registry/ui/orbit"
 import { LightTrails } from "../registry/ui/light-trails"
 import FlipCardDemo from "./samples/flip-card"
+import RelayButtonDemo from "./samples/relay-button"
+import RibbonButtonDemo from "./samples/ribbon-button"
+import CarbonCopyDemo from "./samples/carbon-copy"
+import PixelHeartDemo from "./samples/pixel-heart"
+import TapeButtonDemo from "./samples/tape-button"
 import GlowButtonDemo from "./samples/glow-button"
 import SectionMenuDemo from "./samples/section-menu"
 import Pricing from "./examples/pricing"
@@ -33,6 +38,11 @@ const examples: Partial<Record<string, () => React.JSX.Element>> = {
   "split-flap": SplitFlapDemo,
   "vinyl-dial": VinylDialDemo,
   stepper: StepperDemo,
+  "relay-button": RelayButtonDemo,
+  "ribbon-button": RibbonButtonDemo,
+  "carbon-copy": CarbonCopyDemo,
+  "pixel-heart": PixelHeartDemo,
+  "tape-button": TapeButtonDemo,
   "glow-button": GlowButtonDemo,
   "flip-card": FlipCardDemo,
   "section-menu": SectionMenuDemo,

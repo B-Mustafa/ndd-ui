@@ -16,7 +16,7 @@ const featured = [
   "split-flap",
   "compare-slider",
   "contour-knot",
-  "motion-tabs",
+  "tape-button",
 ]
 const picks = [
   "silk-field",
@@ -38,6 +38,7 @@ const fill = { width: "100%", height: "100%", aspectRatio: "auto" }
 const components = items.filter((i) => i.group === "components")
 const collections = {
   Featured: featured.map(byId),
+  Buttons: componentSections.Buttons,
   Interface: componentSections.Interface,
   "Type & motion": [...componentSections["Type & motion"]].sort(
     (a, b) => featured.indexOf(a.id) - featured.indexOf(b.id),
@@ -198,8 +199,8 @@ function Studies({ category }: { category: keyof typeof collections }) {
 export function ComponentIndex() {
   return (
     <div className="component-index">
-      {(["Type & motion", "Interface", "Backgrounds"] as const).map((group) => (
-        <section key={group}>
+      {(Object.keys(componentSections) as Array<keyof typeof componentSections>).map((group) => (
+        <section key={group} id={group === "Buttons" ? "buttons" : undefined}>
           <h2 className="home-title">{group}</h2>
           <Studies category={group} />
         </section>

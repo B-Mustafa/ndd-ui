@@ -121,6 +121,36 @@ export const items = [
     "Animated tab panels",
     "segmented control tabs dashboard navigation",
   ),
+  component(
+    "relay-button",
+    "advance",
+    "Advance a carousel or step",
+    "animated buttons next steps cta progress carousel",
+  ),
+  component(
+    "ribbon-button",
+    "bookmark",
+    "Pull a bookmark into place",
+    "animated buttons save favorite toggle reading list",
+  ),
+  component(
+    "carbon-copy",
+    "copy",
+    "Copy with clipboard feedback",
+    "animated buttons copy text success error clipboard",
+  ),
+  component(
+    "pixel-heart",
+    "heart",
+    "Like with a rolling counter",
+    "animated buttons social counter toggle like heart pixel art",
+  ),
+  component(
+    "tape-button",
+    "tape",
+    "Control audio playback",
+    "animated buttons audio music playback cassette play stop toggle",
+  ),
   component("glow-button", "glow", "A pointer-lit button", "spotlight hover interaction"),
   component("flip-card", "card", "Two views in one card", "interaction pass ticket"),
   component("stepper", "step", "Quantity control", "stepper plus minus quantity number input"),
@@ -146,10 +176,22 @@ export const items = [
   entry("templates", "launch", "Product launch", "orbit", "A software landing page", "saas app"),
 ]
 const components = items.filter((item) => item.group === "components")
+const buttonIds = new Set([
+  "relay-button",
+  "ribbon-button",
+  "carbon-copy",
+  "pixel-heart",
+  "tape-button",
+  "glow-button",
+])
 export const componentSections = {
+  Buttons: components.filter((item) => buttonIds.has(item.id)),
   "Type & motion": components.filter((item) => typeAndMotion.has(item.id)),
   Interface: components.filter(
-    (item) => !typeAndMotion.has(item.id) && !/background|trefoil/.test(item.tags || ""),
+    (item) =>
+      !buttonIds.has(item.id) &&
+      !typeAndMotion.has(item.id) &&
+      !/background|trefoil/.test(item.tags || ""),
   ),
   Backgrounds: components.filter((item) => /background|trefoil/.test(item.tags || "")),
 }

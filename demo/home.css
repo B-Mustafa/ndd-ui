@@ -1012,7 +1012,7 @@ footer.home-footer {
 /* Type and motion */
 .library-menu {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   padding: 20px 17px;
   gap: 14px;
 }
@@ -1250,5 +1250,191 @@ footer.home-footer {
 @media (prefers-reduced-motion: reduce) {
   .vinyl-spot:hover > span {
     transform: none;
+  }
+}
+
+/* The button gallery shares the same material studies as the full-size demos. */
+.sample-grid[data-set="Buttons"] .sample-body,
+.stage
+  .host:is(
+    .demo-relay-button,
+    .demo-carbon-copy,
+    .demo-ribbon-button,
+    .demo-tape-button,
+    .demo-pixel-heart,
+    .demo-glow-button
+  ) {
+  isolation: isolate;
+  font-size: clamp(16px, 1.33vw, 21px);
+  line-height: 1.3;
+}
+.sample-grid[data-set="Buttons"] .sample-body {
+  --art-height: clamp(225px, 18.8vw, 320px);
+  container-type: inline-size;
+}
+.sample-grid[data-set="Buttons"] button:focus-visible,
+.stage .host button:is(.ndd-relay, .ndd-carbon, .ndd-ribbon, .ndd-tape, .ndd-heart):focus-visible {
+  outline-color: #2970fa;
+  outline-offset: 6px;
+  box-shadow: 0 0 0 6px #fff;
+}
+.sample-relay-button,
+.stage .host.demo-relay-button {
+  background: radial-gradient(ellipse at 45% 52%, #213320 0, #111d14 56%, #07110e);
+}
+:is(.sample-relay-button, .stage .host.demo-relay-button)::before,
+:is(.sample-relay-button, .stage .host.demo-relay-button)::after {
+  content: "";
+  pointer-events: none;
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: repeating-radial-gradient(
+    ellipse 84% 113% at 108% 129%,
+    transparent 0 9px,
+    #d4ff552b 9.5px,
+    transparent 10.5px
+  );
+  mask-image: linear-gradient(to top left, #000, transparent 49%);
+}
+:is(.sample-relay-button, .stage .host.demo-relay-button)::after {
+  transform: rotate(180deg);
+}
+.sample-ribbon-button,
+.stage .host.demo-ribbon-button {
+  background:
+    repeating-linear-gradient(89deg, #24140b08 0 1px, transparent 1px 3px),
+    repeating-linear-gradient(1deg, #fffbec33 0 1px, transparent 1px 3px),
+    linear-gradient(130deg, #ece3c9, #e4d6b9 70%, #c7b89f);
+}
+:is(.sample-ribbon-button, .stage .host.demo-ribbon-button)::before {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 9%;
+  pointer-events: none;
+  z-index: -1;
+  background: linear-gradient(
+    90deg,
+    #62451e42,
+    transparent 45%,
+    #714e2144 71%,
+    #ffffff60 79%,
+    transparent 94%
+  );
+}
+.sample-carbon-copy,
+.stage .host.demo-carbon-copy {
+  background: linear-gradient(143deg, #c5b8ff, #dfd8ff 43%, #b1a0ff);
+}
+:is(.sample-carbon-copy, .stage .host.demo-carbon-copy)::before,
+:is(.sample-carbon-copy, .stage .host.demo-carbon-copy)::after {
+  content: "";
+  position: absolute;
+  pointer-events: none;
+  inset: 13% 4%;
+  z-index: -1;
+  border-radius: 9px;
+  background: linear-gradient(120deg, #fafaff8f, #e2dbff33);
+  box-shadow:
+    0 9px 21px #45279914,
+    inset 0 1px #fff8;
+  transform: rotate(-13deg);
+  mask-image: linear-gradient(120deg, #000 6%, transparent 85%);
+}
+:is(.sample-carbon-copy, .stage .host.demo-carbon-copy)::after {
+  transform: rotate(10deg);
+  background: linear-gradient(305deg, #957af861, #f1eeff88);
+}
+.sample-pixel-heart,
+.stage .host.demo-pixel-heart {
+  background:
+    radial-gradient(ellipse at center, #ffb3b9 10%, transparent 95%),
+    radial-gradient(#790c342e 1px, transparent 1.5px) 0 0/7px 7px,
+    #f094a6;
+}
+.sample-pixel-heart .ndd-heart,
+.stage .host.demo-pixel-heart .ndd-heart {
+  font-size: 1.09em;
+}
+.sample-tape-button,
+.stage .host.demo-tape-button {
+  background:
+    repeating-linear-gradient(0deg, #ffffff0d 0px 1px, #23273209 1px 2px, transparent 2px 4px),
+    linear-gradient(129deg, #a9aba9, #deded9 40%, #bdbfbd 72%, #a0a2a0);
+}
+:is(.sample-tape-button, .stage .host.demo-tape-button)::before {
+  content: "";
+  position: absolute;
+  inset: 13% 0 auto;
+  height: 12px;
+  z-index: -1;
+  background:
+    linear-gradient(90deg, transparent calc(50% - 1px), #fa5f29 0 calc(50% + 1px), transparent 0),
+    repeating-linear-gradient(90deg, #272f3588 0 1px, transparent 1px 60px) center/60px 100%
+      repeat-x,
+    repeating-linear-gradient(90deg, #272f3577 0 1px, transparent 1px 6px) center bottom/60px 5px
+      repeat-x;
+  mask-image: linear-gradient(90deg, transparent, #000 39%, #000 61%, transparent);
+}
+:is(.sample-tape-button, .stage .host.demo-tape-button)::after {
+  content: "";
+  position: absolute;
+  inset: auto calc(50% - 38px) 13%;
+  height: 12px;
+  z-index: -1;
+  background: repeating-linear-gradient(90deg, #23242596 0 2px, transparent 2px 6px);
+  transform: skewX(-24deg);
+}
+:is(.sample-tape-button, .stage .host.demo-tape-button) [role="status"] {
+  font-size: 0.8em;
+  color: #292923;
+}
+.stage .host.demo-glow-button {
+  background: radial-gradient(ellipse closest-side, #462314, #1b100b 48%, #0e0c0b);
+}
+@media (min-width: 901px) {
+  .dropdown.wide {
+    width: min(875px, calc(100vw - 240px));
+  }
+}
+@media (min-width: 901px) and (max-width: 1070px) {
+  .dropdown.wide {
+    left: -48px;
+    width: calc(100vw - 165px);
+  }
+  .library-menu .menuitem {
+    font-size: 0.82rem;
+    gap: 6px;
+    padding: 10px 5px;
+  }
+}
+@media (max-width: 700px) {
+  .home-filter {
+    gap: 16px;
+  }
+  .home-filter button {
+    flex-shrink: 0;
+    white-space: nowrap;
+  }
+  .sample-grid[data-set="Buttons"] .sample:nth-child(n) .sample-body {
+    --art-height: clamp(205px, 61vw, 260px);
+  }
+}
+
+/* Keep intrinsic demo labels legible when a column gets narrow. */
+@container (width < 300px) {
+  .sample-body .ndd-relay,
+  .sample-body .ndd-tape {
+    font-size: 16px;
+  }
+}
+@container (width < 248px) {
+  .sample-body .ndd-relay {
+    gap: 0.6em;
+    font-size: 15px;
+  }
+  .sample-body .ndd-tape {
+    font-size: 15px;
   }
 }

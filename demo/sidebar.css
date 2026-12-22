@@ -276,3 +276,19 @@
 [data-theme="light"] .directory .directory-heading[aria-current] {
   color: #a33f06;
 }
+
+@container library (width > 900px) {
+  .component-index .sample-grid[data-set="Buttons"] .sample:nth-child(n) .sample-body {
+    --art-height: clamp(205px, 22cqw, 295px);
+  }
+}
+@container library (560px < width <= 900px) {
+  .component-index .sample-grid[data-set="Buttons"] .sample:nth-child(n) .sample-body {
+    --art-height: clamp(204px, 29cqw, 245px);
+  }
+}
+@container library (width <= 560px) {
+  .component-index .sample-grid[data-set="Buttons"] .sample:nth-child(n) .sample-body {
+    --art-height: clamp(190px, 63cqw, 244px);
+  }
+}

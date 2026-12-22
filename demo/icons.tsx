@@ -40,6 +40,9 @@ const paths = {
   orbit:
     '<ellipse cx="12" cy="12" rx="11" ry="5" transform="rotate(-35,12,12)"/><ellipse cx="12" cy="12" rx="11" ry="5" transform="rotate(35,12,12)"/>',
   trail: '<path d="M3 14 14 3M5 20 20 5M14 19l6-6"/>',
+  advance: '<path d="m3 6 6 6-6 6m6-12 6 6-6 6m6-12 6 6-6 6"/>',
+  heart: '<path d="M3 5h2V3h5v2h4V3h5v2h2v7h-2v2h-2v2h-2v2h-2v2h-2v-2H9v-2H7v-2H5v-2H3Z"/>',
+  tape: '<rect x="2" y="4" width="20" height="16" rx="3"/><circle cx="7" cy="11" r="2"/><circle cx="17" cy="11" r="2"/><path d="M7 16h10M9 11h6"/>',
   glow: '<rect x="1.8" y="6.5" width="20.4" height="11" rx="5.5"/><path d="M10 12h4"/>',
   card: '<rect x="2" y="5" width="20" height="14" rx="3"/><path d="M2 10h20M6 15h3"/>',
   faq: '<path d="M3 5h18M3 12h9M3 19h18m-5-8 2 2 3-3"/>',
