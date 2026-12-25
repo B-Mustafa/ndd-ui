@@ -1257,6 +1257,7 @@ footer.home-footer {
 .sample-grid[data-set="Buttons"] .sample-body,
 .stage
   .host:is(
+    .demo-delete-button,
     .demo-relay-button,
     .demo-carbon-copy,
     .demo-ribbon-button,
@@ -1273,10 +1274,36 @@ footer.home-footer {
   container-type: inline-size;
 }
 .sample-grid[data-set="Buttons"] button:focus-visible,
-.stage .host button:is(.ndd-relay, .ndd-carbon, .ndd-ribbon, .ndd-tape, .ndd-heart):focus-visible {
+.stage
+  .host
+  button:is(
+    .ndd-delete,
+    .ndd-relay,
+    .ndd-carbon,
+    .ndd-ribbon,
+    .ndd-tape,
+    .ndd-heart
+  ):focus-visible {
   outline-color: #2970fa;
   outline-offset: 6px;
   box-shadow: 0 0 0 6px #fff;
+}
+.micro-delete {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  background: #c42630;
+}
+.sample-delete-button,
+.stage .host.demo-delete-button,
+.mini .host.demo-delete-button {
+  background:
+    radial-gradient(ellipse at 50% 45%, #fffbf5 8%, transparent 60%),
+    repeating-linear-gradient(-45deg, #b7332320 0 1px, transparent 1px 8px), #f8e2d9;
+}
+.sample-delete-button .ndd-delete {
+  font-size: clamp(16px, 1.4vw, 21px);
 }
 .sample-relay-button,
 .stage .host.demo-relay-button {

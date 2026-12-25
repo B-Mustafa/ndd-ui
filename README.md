@@ -22,6 +22,10 @@ NDD UI is an open-source collection of React components by [NDD Studio](https://
 | [Type Tide](https://ndd-ui.vercel.app/components/type-tide) | Change letter weights in a wave across editable text. | [type-tide.tsx](registry/ui/type-tide.tsx) |
 | [Vinyl Dial](https://ndd-ui.vercel.app/components/vinyl-dial) | Adjust a value using a record player dial. | [vinyl-dial.tsx](registry/ui/vinyl-dial.tsx) |
 | [Split Flap](https://ndd-ui.vercel.app/components/split-flap) | Animate text on a split-flap departure board. | [split-flap.tsx](registry/ui/split-flap.tsx) |
+| [Delete Button](https://ndd-ui.vercel.app/components/delete-button) | A paper shredder button that shows progress, confirms deletion and offers a retry on failure. | [delete-button.tsx](registry/ui/delete-button.tsx) |
+| [Hyperbeam](https://ndd-ui.vercel.app/components/hyperbeam) | A tunnel of accelerating light streaks around a glowing aperture. | [hyperbeam.tsx](registry/ui/hyperbeam.tsx) |
+| [Melt Gradient](https://ndd-ui.vercel.app/components/melt-gradient) | A flowing gradient with a warm crest and cool, sweeping folds. | [melt-gradient.tsx](registry/ui/melt-gradient.tsx) |
+| [Eclipse](https://ndd-ui.vercel.app/components/eclipse) | A moving solar corona reflected in rippling water under a field of stars. | [eclipse.tsx](registry/ui/eclipse.tsx) |
 | [Silk Field](https://ndd-ui.vercel.app/components/silk-field) | Draws a flowing ribbon on canvas. Adjust its density, color and speed. | [silk-field.tsx](registry/ui/silk-field.tsx) |
 | [Relay Button](https://ndd-ui.vercel.app/components/relay-button) | A forward action with a rolling step number and a staggered train of arrows. | [relay-button.tsx](registry/ui/relay-button.tsx) |
 | [Ribbon Button](https://ndd-ui.vercel.app/components/ribbon-button) | A bookmark toggle that unfurls a stitched ribbon when an item is saved. | [ribbon-button.tsx](registry/ui/ribbon-button.tsx) |
@@ -37,7 +41,7 @@ NDD UI is an open-source collection of React components by [NDD Studio](https://
 | [Prism Fold](https://ndd-ui.vercel.app/components/prism-fold) | Animate tinted light through fluted glass. | [prism-fold.tsx](registry/ui/prism-fold.tsx) |
 | [Compare Slider](https://ndd-ui.vercel.app/components/compare-slider) | Reveal a before-and-after view by dragging or using the keyboard. | [compare-slider.tsx](registry/ui/compare-slider.tsx) |
 | [Motion Tabs](https://ndd-ui.vercel.app/components/motion-tabs) | Switch panels while keeping form state and following reduced-motion preferences. | [motion-tabs.tsx](registry/ui/motion-tabs.tsx) |
-| [Contour Knot](https://ndd-ui.vercel.app/components/contour-knot) | Draw the homepage knot with animated rings on canvas. | [contour-knot.tsx](registry/ui/contour-knot.tsx) |
+| [Contour Knot](https://ndd-ui.vercel.app/components/contour-knot) | Draw a trefoil knot with animated rings on canvas. | [contour-knot.tsx](registry/ui/contour-knot.tsx) |
 | [Stepper](https://ndd-ui.vercel.app/components/stepper) | Adjust a quantity between two limits with keyboard-accessible controls. | [stepper.tsx](registry/ui/stepper.tsx) |
 
 The free [blocks](https://ndd-ui.vercel.app/blocks) and [templates](https://ndd-ui.vercel.app/templates) are standalone JSX and TSX examples. Use Code to copy them directly. The CLI installs the components above. Pro templates appear as image previews only. Their source is kept outside this repository.
@@ -56,7 +60,7 @@ npx github:B-Mustafa/ndd-ui add silk-field
 TSX is the default. For JavaScript, use the JSX flag.
 
 ```sh
-npx github:B-Mustafa/ndd-ui add contour-knot --jsx
+npx github:B-Mustafa/ndd-ui add hyperbeam --jsx
 ```
 
 Open [Theme Studio](https://ndd-ui.vercel.app/themes) to test a color, font stack, spacing and corner radius together. Export the CSS and [apply it to your app](docs/customize.md).

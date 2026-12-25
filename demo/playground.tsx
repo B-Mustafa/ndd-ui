@@ -61,7 +61,7 @@ const componentName = (name: string) =>
     .map((s) => s[0].toUpperCase() + s.slice(1))
     .join("")
 
-export function settingsFromUrl(query: string): Settings {
+export function settingsFromUrl(query: string, fallbackColor = defaults.color): Settings {
   const params = new URLSearchParams(query)
   const color = params.get("color") || ""
   const value = (key: "density" | "speed", min: number, max: number, scale: number) => {
@@ -72,7 +72,7 @@ export function settingsFromUrl(query: string): Settings {
       : defaults[key]
   }
   return {
-    color: /^[0-9a-f]{6}$/i.test(color) ? "#" + color : defaults.color,
+    color: /^[0-9a-f]{6}$/i.test(color) ? "#" + color : fallbackColor,
     density: value("density", 8, 96, 1),
     speed: value("speed", 0, 3, 10),
     paused: params.get("paused") === "1",
@@ -125,7 +125,7 @@ function Tile({ item }: { item: Entry }) {
     >
       <div className="mini" inert aria-hidden="true">
         {Effect ? (
-          <Effect style={fill} density={32} paused={!hover} />
+          <Effect color={effectColors[item.id]} style={fill} density={32} paused={!hover} />
         ) : (
           <div className={"host " + item.group + " demo-" + item.id}>
             <Example item={item} />
@@ -172,7 +172,9 @@ function SettingsPanel({
   value,
   change,
   reduced,
+  defaultColor,
 }: {
+  defaultColor: string
   value: Settings
   change: (v: Settings) => void
   reduced: boolean
@@ -207,7 +209,7 @@ function SettingsPanel({
           <button
             aria-label="Reset settings"
             title="Reset settings"
-            onClick={() => change(defaults)}
+            onClick={() => change({ ...defaults, color: defaultColor })}
           >
             <Icon name="reset" size={16} />
           </button>
@@ -552,7 +554,14 @@ function Workspace({
                 </div>
               )}
             </div>
-            {Effect && <SettingsPanel value={settings} change={change} reduced={reduced} />}
+            {Effect && (
+              <SettingsPanel
+                defaultColor={effectColors[item.id] ?? defaults.color}
+                value={settings}
+                change={change}
+                reduced={reduced}
+              />
+            )}
           </div>
         ) : (
           <div className="source-pane">
@@ -591,7 +600,8 @@ export function Playground({ only, collection }: { only?: string; collection?: s
   const [custom, setCustom] = useState<Record<string, Settings>>({})
   const [showcase, select] = useState("silk-field")
   useEffect(() => {
-    setCustom({ [only || "silk-field"]: settingsFromUrl(window.location.search) })
+    const id = only || "silk-field"
+    setCustom({ [id]: settingsFromUrl(window.location.search, effectColors[id]) })
   }, [only])
   if (collection === "templates")
     return (

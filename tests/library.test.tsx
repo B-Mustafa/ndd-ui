@@ -14,6 +14,9 @@ import { act } from "react"
 import { createRoot } from "react-dom/client"
 import { renderToStaticMarkup } from "react-dom/server"
 import { SectionMenu } from "../registry/ui/section-menu"
+import { Hyperbeam } from "../registry/ui/hyperbeam"
+import { MeltGradient } from "../registry/ui/melt-gradient"
+import { Eclipse } from "../registry/ui/eclipse"
 import { SilkField } from "../registry/ui/silk-field"
 import { GlowButton } from "../registry/ui/glow-button"
 
@@ -118,7 +121,17 @@ test("button forwards events, respects reduced motion and disables native clicks
   assert.equal(clicks, 1)
 })
 
-for (const Effect of [SilkField, DotTerrain, Orbit, LightTrails, PrismFold, ContourKnot])
+for (const Effect of [
+  Hyperbeam,
+  MeltGradient,
+  Eclipse,
+  SilkField,
+  DotTerrain,
+  Orbit,
+  LightTrails,
+  PrismFold,
+  ContourKnot,
+])
   test(Effect.name + " pauses offscreen, handles reduced motion and releases resources", (t) => {
     const { w, root } = fixture(t)
     const media = Object.assign(new w.EventTarget(), { matches: true })
@@ -141,6 +154,9 @@ for (const Effect of [SilkField, DotTerrain, Orbit, LightTrails, PrismFold, Cont
       },
       fillRect() {
         strokes++
+      },
+      createRadialGradient() {
+        return { addColorStop() {} }
       },
       createLinearGradient() {
         return { addColorStop() {} }

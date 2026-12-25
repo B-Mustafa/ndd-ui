@@ -7,6 +7,7 @@ import { RelayButton } from "../registry/ui/relay-button"
 import { RibbonButton } from "../registry/ui/ribbon-button"
 import { CarbonCopy } from "../registry/ui/carbon-copy"
 import { PixelHeart } from "../registry/ui/pixel-heart"
+import { DeleteButton } from "../registry/ui/delete-button"
 import { TapeButton } from "../registry/ui/tape-button"
 import TapeExample from "../demo/samples/tape-button"
 
@@ -34,11 +35,12 @@ test("buttons render without browser globals, protect forms and opt in to motion
       <CarbonCopy text="demo" />
       <PixelHeart liked={false} count={-3} />
       <TapeButton playing={false} />
+      <DeleteButton onDelete={async () => {}} />
     </form>,
   )
   const dom = new JSDOM(html)
   const doc = dom.window.document
-  assert.equal(doc.querySelectorAll("button[type=button]").length, 5)
+  assert.equal(doc.querySelectorAll("button[type=button]").length, 6)
   assert.equal(doc.querySelectorAll("button[aria-pressed=true]").length, 1)
   assert.equal(
     doc.querySelectorAll("svg:not([aria-hidden=true], [aria-hidden=true] svg)").length,
@@ -192,4 +194,37 @@ test("tape preview starts only on activation and releases audio on stop and unmo
   await act(async () => button.click())
   act(() => root.render(null))
   assert.deepEqual([opened, started, closed], [2, 2, 2])
+})
+
+test("Delete Button awaits a single action, retries rejection and locks after success", async (t) => {
+  const { root, document } = await mount(t)
+  let calls = 0,
+    errors = 0,
+    finish = () => {}
+  const request = async () => {
+    calls++
+    if (calls === 1) throw new Error("offline")
+    await new Promise<void>((resolve) => {
+      finish = resolve
+    })
+  }
+  act(() => root.render(<DeleteButton onDelete={request} onError={() => errors++} />))
+  const button = document.querySelector("button")!
+  const label = () => button.querySelector('[aria-hidden="false"]')!.textContent
+  assert.equal(label(), "Delete file")
+  await act(async () => button.click())
+  assert.equal(errors, 1)
+  assert.equal(label(), "Try again")
+  act(() => {
+    button.click()
+    button.click()
+  })
+  assert.equal(button.getAttribute("aria-busy"), "true")
+  assert.equal(label(), "Deleting…")
+  assert.equal(calls, 2)
+  await act(async () => finish())
+  assert.equal(button.getAttribute("aria-busy"), "false")
+  assert.equal(label(), "Deleted")
+  act(() => button.click())
+  assert.equal(calls, 2)
 })

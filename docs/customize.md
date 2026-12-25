@@ -1,10 +1,10 @@
 # Customize a preview
 
-Open [Contour Knot](https://ndd-ui.vercel.app/components/contour-knot), [Silk Field](https://ndd-ui.vercel.app/components/silk-field), [Dot Terrain](https://ndd-ui.vercel.app/components/dot-terrain), [Orbit](https://ndd-ui.vercel.app/components/orbit), [Prism Fold](https://ndd-ui.vercel.app/components/prism-fold) or [Light Trails](https://ndd-ui.vercel.app/components/light-trails). On narrow screens, the sliders button opens the controls.
+Open [Hyperbeam](https://ndd-ui.vercel.app/components/hyperbeam), [Melt Gradient](https://ndd-ui.vercel.app/components/melt-gradient), [Eclipse](https://ndd-ui.vercel.app/components/eclipse), [Contour Knot](https://ndd-ui.vercel.app/components/contour-knot), [Silk Field](https://ndd-ui.vercel.app/components/silk-field), [Dot Terrain](https://ndd-ui.vercel.app/components/dot-terrain), [Orbit](https://ndd-ui.vercel.app/components/orbit), [Prism Fold](https://ndd-ui.vercel.app/components/prism-fold) or [Light Trails](https://ndd-ui.vercel.app/components/light-trails). On narrow screens, the sliders button opens the controls.
 
 ## Tune the motion
 
-Pick a swatch or use the custom color input. Speed changes the rate of motion. Density changes the number of strands, dots or rings. The pause button freezes the animation. Reset restores the original values. Your system’s reduced motion preference takes priority.
+Pick a swatch or use the custom color input. Speed changes the rate of motion. Density changes the amount of detail, such as rays, ripples or gradient folds. The pause button freezes the animation. Reset restores the original values. Your system’s reduced motion preference takes priority.
 
 ## Share your settings
 
@@ -25,12 +25,12 @@ Set an accent color, surface, font stack, radius and spacing. The studio picks b
 Use **Copy CSS** or **Download CSS** to add the variables and wrapper rule to your global stylesheet. Fonts use local fallbacks unless you load the typeface yourself. Apply the wrapper to a section of your page. For canvas effects pass the accent explicitly.
 
 ```jsx
-import { ContourKnot } from "@/components/ui/contour-knot"
+import { Hyperbeam } from "@/components/ui/hyperbeam"
 
 export function Artwork() {
   return (
     <section className="ndd-theme">
-      <ContourKnot color="var(--ndd-accent)" paused />
+      <Hyperbeam color="var(--ndd-accent)" paused />
     </section>
   )
 }

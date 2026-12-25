@@ -7,11 +7,15 @@ import StepperDemo from "./samples/stepper"
 import { PrismFold } from "../registry/ui/prism-fold"
 import CompareDemo from "./samples/compare-slider"
 import TabsDemo from "./samples/motion-tabs"
+import { Hyperbeam } from "../registry/ui/hyperbeam"
+import { MeltGradient } from "../registry/ui/melt-gradient"
+import { Eclipse } from "../registry/ui/eclipse"
 import { SilkField } from "../registry/ui/silk-field"
 import { DotTerrain } from "../registry/ui/dot-terrain"
 import { Orbit } from "../registry/ui/orbit"
 import { LightTrails } from "../registry/ui/light-trails"
 import FlipCardDemo from "./samples/flip-card"
+import DeleteButtonDemo from "./samples/delete-button"
 import RelayButtonDemo from "./samples/relay-button"
 import RibbonButtonDemo from "./samples/ribbon-button"
 import CarbonCopyDemo from "./samples/carbon-copy"
@@ -28,6 +32,9 @@ import Launch from "./examples/launch"
 export const effects: Partial<Record<string, typeof SilkField>> = {
   "contour-knot": ContourKnot,
   "prism-fold": PrismFold,
+  hyperbeam: Hyperbeam,
+  "melt-gradient": MeltGradient,
+  eclipse: Eclipse,
   "silk-field": SilkField,
   "dot-terrain": DotTerrain,
   orbit: Orbit,
@@ -38,6 +45,7 @@ const examples: Partial<Record<string, () => React.JSX.Element>> = {
   "split-flap": SplitFlapDemo,
   "vinyl-dial": VinylDialDemo,
   stepper: StepperDemo,
+  "delete-button": DeleteButtonDemo,
   "relay-button": RelayButtonDemo,
   "ribbon-button": RibbonButtonDemo,
   "carbon-copy": CarbonCopyDemo,

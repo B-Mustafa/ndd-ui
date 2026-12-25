@@ -436,6 +436,77 @@ export function Volume() {
 }
 ```
 
-Pass a percentage as `value` and update it in `onChange`. Clicking or dragging around the groove sets a whole number from 0 through 100. The dial turns through 280 degrees and stops at its endpoints. It does not play audio. Connect the value to the setting you want to control.
+Tap the 280° scale to set the level on release. Drag clockwise or counterclockwise from any groove to adjust the current value. A tap in the gap at the bottom leaves the value unchanged. Use the arrow keys for small changes, or Home and End for the limits.
 
-Set a meaningful `label`. Use `valueText` when the percentage represents a different unit. The native range supports the arrow keys, Home and End. Focus follows the dial on pointer input. Set `disabled` to prevent changes. The record moves only in response to input and has no automatic spin or easing.
+Pass a percentage as `value` and update it in `onChange`. Set a meaningful `label`, supply `valueText` to describe other units, and use `disabled` to block changes. Set `playing` from your player’s actual playback state. The label spins at 33⅓ rpm while the indicator stays at the chosen value. Reduced motion keeps the label still.
+
+The standalone dial controls a value. The **Code → Usage** example adds a tonearm, play button and a local Web Audio loop that starts on request. Pausing retains the playback position. The example closes its audio context when you leave the preview.
+
+## Delete Button
+
+```tsx
+"use client"
+
+import { DeleteButton } from "@/components/ui/delete-button"
+
+export function RemoveDraft({ id }: { id: string }) {
+  return (
+    <DeleteButton
+      key={id}
+      labels={{ idle: "Delete draft", success: "Draft deleted" }}
+      onDelete={async () => {
+        const result = await fetch("/api/drafts/" + encodeURIComponent(id), { method: "DELETE" })
+        if (!result.ok) throw new Error("Could not delete draft")
+      }}
+    />
+  )
+}
+```
+
+The preview uses a delay and resets automatically. It never removes a file. In your app, connect `onDelete` to an authorized operation. For irreversible actions, present the button inside a confirmation dialog that identifies the item.
+
+The paper feeds through the shredder while the promise is pending. Resolution draws the check and locks the action. Rejection shows **Try again** and calls the optional `onError` handler. A second click cannot start another request while pending or after success. Use a new React `key` for each target. Set `resetAfter` in milliseconds only for repeatable demos.
+
+Override any of the `idle`, `pending`, `success` and `error` labels. The button keeps its width across states and announces updates. Theme it with `--ndd-danger`, `--ndd-success`, `--ndd-space` and `--ndd-radius`. Reduced motion keeps each status visible without the animation.
+
+## Hyperbeam
+
+```tsx
+import { Hyperbeam } from "@/components/ui/hyperbeam"
+
+export function Tunnel() {
+  return <Hyperbeam color="#627aff" density={48} speed={0.8} />
+}
+```
+
+Light streaks accelerate away from a shifting aperture. Move the pointer across the canvas to steer the vanishing point. Lower `density` for fewer beams and set `speed` near 0.3 for a slower drift. The canvas fills its own dark background. Use `className` or `style` to change the default 16:9 aspect ratio.
+
+Use `paused` to freeze a frame. Speed runs from 0 to 3 and density from 8 to 96. The canvas stops when offscreen, when the tab is hidden or when the viewer prefers reduced motion. Provide a pause control for continuous motion.
+
+## Melt Gradient
+
+```tsx
+import { MeltGradient } from "@/components/ui/melt-gradient"
+
+export function Gradient() {
+  return <MeltGradient color="#ff5077" density={48} speed={0.8} />
+}
+```
+
+The accent moves between deep violet and a warm highlight. Adjust `density` from 8 to 96 to change the folds. Use a CSS color or theme variable for `color`. Keep important text on a separate surface with enough contrast throughout the animation.
+
+Set `speed` from 0 to 3. Connect `paused` to a pause control. The canvas freezes offscreen, in a hidden tab and under reduced motion. Override its 16:9 shape with `className` or `style`.
+
+## Eclipse
+
+```tsx
+import { Eclipse } from "@/components/ui/eclipse"
+
+export function Horizon() {
+  return <Eclipse color="#ff7838" density={48} speed={0.8} />
+}
+```
+
+The flare travels around the solar rim while points of reflected light shimmer below the horizon. Set `color` to tint the glow and water together. Change `density` from 8 to 96 to adjust the stars and reflections.
+
+Speed runs from 0 to 3. Pass `paused` for a static poster or wire it to a pause button. The canvas also stops when offscreen, in a hidden tab or under reduced motion. Use `className` or `style` to override the 16:9 aspect ratio.

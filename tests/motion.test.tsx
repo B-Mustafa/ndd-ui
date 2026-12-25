@@ -8,6 +8,7 @@ import Chart from "../demo/samples/motion-tabs"
 import { FlipCard } from "../registry/ui/flip-card"
 import { TypeTide } from "../registry/ui/type-tide"
 import { SplitFlap } from "../registry/ui/split-flap"
+import VinylExample from "../demo/samples/vinyl-dial"
 import { VinylDial } from "../registry/ui/vinyl-dial"
 
 test("motion samples render semantic text and bounded values without a browser", () => {
@@ -92,16 +93,18 @@ test("Vinyl Dial clamps dragging across the seam and ignores disabled input", as
   pointer(dial, "pointerdown", 100, 100)
   assert.deepEqual(moved, [])
   pointer(dial, "pointerdown", 100, 0)
+  assert.deepEqual(moved, [])
   pointer(dial, "pointermove", 200, 100)
   pointer(dial, "pointermove", 110, 199)
   pointer(dial, "pointermove", 90, 199)
   pointer(dial, "pointerup", 90, 199)
-  assert.deepEqual(moved, [50, 82, 100, 100])
+  assert.deepEqual(moved, [74, 100])
   pointer(dial, "pointermove", 100, 0)
   render(true)
   assert.ok(host.querySelector("input")!.disabled)
   pointer(dial, "pointerdown", 100, 0)
-  assert.equal(moved.length, 4)
+  pointer(dial, "pointerup", 100, 0)
+  assert.deepEqual(moved, [74, 100])
 })
 test("Split Flap animates only changed cells, cancels on reduced motion and announces one label", async (t) => {
   const { host, root, media, w } = await setup(t)
@@ -191,4 +194,84 @@ test("the pass reverses on one rotator and responds to changing motion preferenc
     media.dispatchEvent(new w.Event("change"))
   })
   assert.equal(rotator.style.transition, "none")
+})
+
+test("a tap commits on release, cancellation and the lower gap leave volume alone", async (t) => {
+  const { host, root, pointer, w } = await setup(t)
+  const moved: number[] = []
+  act(() => root.render(<VinylDial value={30} label="Level" onChange={(n) => moved.push(n)} />))
+  const dial = host.firstElementChild as HTMLElement
+  dial.setPointerCapture = () => {}
+  dial.getBoundingClientRect = () => new w.DOMRect(0, 0, 200, 200)
+  pointer(dial, "pointerdown", 100, 0)
+  pointer(dial, "pointermove", 102, 0)
+  assert.deepEqual(moved, [])
+  pointer(dial, "pointerup", 100, 0)
+  pointer(dial, "pointerdown", 200, 100)
+  pointer(dial, "pointercancel", 200, 100)
+  pointer(dial, "pointerup", 200, 100)
+  pointer(dial, "pointerdown", 100, 200)
+  pointer(dial, "pointerup", 100, 200)
+  assert.deepEqual(moved, [50])
+  assert.equal(w.document.activeElement, host.querySelector("input"))
+})
+
+test("Vinyl preview starts on request, ramps the gain, pauses and releases its audio context", async (t) => {
+  const { host, root, w } = await setup(t)
+  let opened = 0,
+    closed = 0
+  const levels: number[] = []
+  class AudioStub {
+    constructor() {
+      opened++
+    }
+    state = "running"
+    sampleRate = 8000
+    createBuffer() {
+      return { getChannelData: () => new Float32Array(this.sampleRate * 6) }
+    }
+    createBufferSource() {
+      return { connect() {}, start() {} }
+    }
+    createGain() {
+      return {
+        connect() {},
+        gain: {
+          setTargetAtTime(v: number) {
+            levels.push(v)
+          },
+        },
+      }
+    }
+    async resume() {
+      this.state = "running"
+    }
+    async suspend() {
+      this.state = "suspended"
+    }
+    async close() {
+      closed++
+    }
+  }
+  Object.assign(globalThis, { AudioContext: AudioStub })
+  t.after(() => {
+    Reflect.deleteProperty(globalThis, "AudioContext")
+  })
+  act(() => root.render(<VinylExample />))
+  assert.equal(opened, 0)
+  const button = host.querySelector("button")!
+  const range = host.querySelector("input")!
+  await act(async () => button.click())
+  assert.equal(button.getAttribute("aria-label"), "Pause record")
+  assert.equal(range.parentElement!.dataset.playing, "true")
+  act(() => {
+    Object.getOwnPropertyDescriptor(w.HTMLInputElement.prototype, "value")!.set!.call(range, "25")
+    range.dispatchEvent(new w.Event("input", { bubbles: true }))
+  })
+  assert.deepEqual(levels, [0.63 ** 2, 0.25 ** 2])
+  await act(async () => button.click())
+  assert.equal(range.parentElement!.dataset.playing, "false")
+  await act(async () => button.click())
+  act(() => root.render(null))
+  assert.deepEqual([opened, closed], [1, 1])
 })

@@ -4,7 +4,7 @@ import type { Design } from "./theme"
 import { MotionTabs } from "../registry/ui/motion-tabs"
 import { GlowButton } from "../registry/ui/glow-button"
 import { Stepper } from "../registry/ui/stepper"
-import { ContourKnot } from "../registry/ui/contour-knot"
+import { Eclipse } from "../registry/ui/eclipse"
 
 const sizes = [
   { id: "A5", cost: 18, size: "148 × 210 mm" },
@@ -29,22 +29,16 @@ export function PrintShop({ design }: { design: Design }) {
             </strong>
             <span>№ 01</span>
           </div>
-          <ContourKnot
-            ink="#111111"
-            color={design.accent}
-            density={39}
-            speed={0}
-            style={{ aspectRatio: "1.25" }}
-          />
+          <Eclipse color={design.accent} density={39} speed={0} style={{ aspectRatio: "1.25" }} />
           <div>
             <span>NDD Studio</span>
-            <span>Contour</span>
+            <span>Eclipse</span>
           </div>
         </div>
       </div>
       <div className="shop-copy">
         <small>{review ? "Selection summary" : "Fine art print"}</small>
-        <h2>Contour No. 01</h2>
+        <h2>Eclipse No. 01</h2>
         {review ? (
           <div className="summary" aria-live="polite">
             <p>

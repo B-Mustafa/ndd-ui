@@ -11,22 +11,25 @@ import { variables, themeQuery, type Design } from "./theme"
 
 const byId = (id: string) => items.find((item) => item.id === id)!
 const featured = [
-  "type-tide",
+  "hyperbeam",
   "vinyl-dial",
-  "split-flap",
-  "compare-slider",
-  "contour-knot",
-  "tape-button",
+  "delete-button",
+  "melt-gradient",
+  "eclipse",
+  "type-tide",
 ]
 const picks = [
   "silk-field",
   "type-tide",
-  "contour-knot",
+  "hyperbeam",
   "vinyl-dial",
-  "split-flap",
-  "compare-slider",
+  "melt-gradient",
+  "delete-button",
 ]
 export const effectColors: Record<string, string> = {
+  hyperbeam: "#627aff",
+  "melt-gradient": "#ff5077",
+  eclipse: "#ff7838",
   "silk-field": "#ff8618",
   "contour-knot": "#c2a4ff",
   "dot-terrain": "#6af8c6",
@@ -40,38 +43,23 @@ const collections = {
   Featured: featured.map(byId),
   Buttons: componentSections.Buttons,
   Interface: componentSections.Interface,
-  "Type & motion": [...componentSections["Type & motion"]].sort(
-    (a, b) => featured.indexOf(a.id) - featured.indexOf(b.id),
-  ),
+  "Type & motion": componentSections["Type & motion"],
   Backgrounds: componentSections.Backgrounds,
 }
 
 function Miniature({ id }: { id: string }) {
   const Effect = effects[id]
   if (Effect) return <Effect paused color={effectColors[id]} style={fill} density={26} />
-  if (id === "compare-slider")
-    return (
-      <svg viewBox="0 0 56 36" width="100%" height="100%" preserveAspectRatio="xMidYMid slice">
-        <rect width={28} height={36} fill="#526371" />
-        <rect x={28} width={28} height={36} fill="#ed764e" />
-        <circle cx={29} cy={15} r={8} fill="#fff4c3" />
-        <path d="M0 13L16 16L29 21L41 15L56 13V36H0" fill="#0d071c" opacity=".52" />
-        <path d="M0 20L26 30L40 25L56 18V36H0" fill="#160f20" opacity=".8" />
-        <path d="M28 0V36" stroke="white" />
-        <circle cx={28} cy={18} r={2.5} fill="white" />
-      </svg>
-    )
   if (id === "type-tide")
     return (
       <span className="micro-type">
         <b>A</b>a
       </span>
     )
-  if (id === "split-flap")
+  if (id === "delete-button")
     return (
-      <span className="micro-flap">
-        <b>1</b>
-        <b>2</b>
+      <span className="micro-delete">
+        <Icon name="shred" size={18} />
       </span>
     )
   return <span className="micro-disc" />

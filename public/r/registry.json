@@ -175,7 +175,7 @@
       "name": "vinyl-dial",
       "type": "registry:ui",
       "title": "Vinyl Dial",
-      "description": "A record-shaped percentage dial with circular dragging, touch tracking and native keyboard controls.",
+      "description": "An accessible record player dial. Tap to set volume, drag to fine-tune it or use the arrow keys.",
       "files": [
         {
           "path": "registry/ui/vinyl-dial.tsx",
@@ -239,6 +239,54 @@
       "files": [
         {
           "path": "registry/ui/tape-button.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "delete-button",
+      "type": "registry:ui",
+      "title": "Delete Button",
+      "description": "A paper shredder button that shows progress, confirms deletion and offers a retry on failure.",
+      "files": [
+        {
+          "path": "registry/ui/delete-button.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "hyperbeam",
+      "type": "registry:ui",
+      "title": "Hyperbeam",
+      "description": "A tunnel of accelerating light streaks around a glowing aperture.",
+      "files": [
+        {
+          "path": "registry/ui/hyperbeam.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "melt-gradient",
+      "type": "registry:ui",
+      "title": "Melt Gradient",
+      "description": "A flowing gradient with a warm crest and cool, sweeping folds.",
+      "files": [
+        {
+          "path": "registry/ui/melt-gradient.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "eclipse",
+      "type": "registry:ui",
+      "title": "Eclipse",
+      "description": "A moving solar corona reflected in rippling water under a field of stars.",
+      "files": [
+        {
+          "path": "registry/ui/eclipse.tsx",
           "type": "registry:ui"
         }
       ]

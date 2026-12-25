@@ -67,16 +67,34 @@ export const items = [
     "animated text typography variable weight wave lettering",
   ),
   component(
+    "vinyl-dial",
+    "vinyl",
+    "A circular range control",
+    "rotary slider record volume pointer music knob interaction",
+  ),
+  component(
     "split-flap",
     "flap",
     "Mechanical text display",
     "animated text typography airport departure board flip clock",
   ),
   component(
-    "vinyl-dial",
-    "vinyl",
-    "A circular range control",
-    "rotary slider record volume pointer music knob interaction",
+    "hyperbeam",
+    "beam",
+    "A tunnel of light",
+    "background motion warp hyperbeams speed radial particles light rays animated tunnel",
+  ),
+  component(
+    "melt-gradient",
+    "melt",
+    "Waves of shifting color",
+    "background gradient mesh fluid color liquid aurora animation wave",
+  ),
+  component(
+    "eclipse",
+    "eclipse",
+    "Light over water",
+    "background sunset sun moon eclipse water scene stars animated sky reflection",
   ),
   component(
     "silk-field",
@@ -120,6 +138,12 @@ export const items = [
     "tabs",
     "Animated tab panels",
     "segmented control tabs dashboard navigation",
+  ),
+  component(
+    "delete-button",
+    "shred",
+    "Show progress and results",
+    "animated buttons destructive trash remove delete shred async processing loading pending error retry success",
   ),
   component(
     "relay-button",
@@ -177,6 +201,7 @@ export const items = [
 ]
 const components = items.filter((item) => item.group === "components")
 const buttonIds = new Set([
+  "delete-button",
   "relay-button",
   "ribbon-button",
   "carbon-copy",

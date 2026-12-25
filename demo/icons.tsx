@@ -1,4 +1,9 @@
 const paths = {
+  shred:
+    '<path d="M6 12V3h9l3 3v6M9 8h4M6 16v4m4-4v6m4-6v4m4-4v6"/><rect x="2" y="12" width="20" height="4" rx="1"/>',
+  beam: '<circle cx="12" cy="12" r="3.5"/><path d="M12 2v4m7-1-3 3m6 4h-4m1 7-3-3m-4 6v-4m-7 1 3-3M2 12h4M5 5l3 3"/>',
+  melt: '<path d="M2 7c8 0 12-8 20-1M2 13c8 0 12-8 20-1M2 19c8 0 12-8 20-1"/>',
+  eclipse: '<circle cx="12" cy="9" r="6.5"/><path d="M2 16h20M6 19h12M9 22h6"/>',
   tide: '<path d="M3 8V4h18v4M12 4v16M8 20h8M3 12v5M21 10v9"/>',
   flap: '<rect x="2" y="4" width="20" height="16" rx="2"/><path d="M12 4v16M2 12h20M6 8h2m8 8h2"/>',
   vinyl:

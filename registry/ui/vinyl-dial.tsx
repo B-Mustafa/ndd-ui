@@ -29,6 +29,8 @@ export interface VinylDialProps {
   label: string
   value: number
   onChange: (value: number) => void
+  /** Animate the platter independently of the volume indicator. */
+  playing?: boolean
   valueText?: string
   accent?: string
   disabled?: boolean
@@ -50,6 +52,7 @@ export function VinylDial({
   label,
   value,
   onChange,
+  playing = false,
   valueText,
   disabled = false,
   accent = "var(--ndd-accent,#ff8642)",
@@ -59,11 +62,43 @@ export function VinylDial({
   const current = Number.isFinite(value) ? limit(value) : 0
   const [focused, focus] = useState(false)
   const field = useRef<HTMLInputElement>(null)
-  const gesture = useRef<{ id: number; last: number; percent: number } | null>(null)
+  const gesture = useRef<{
+    id: number
+    x: number
+    y: number
+    last: number | null
+    percent: number
+    dragging: boolean
+  } | null>(null)
   const disc: CSSProperties = { position: "absolute", borderRadius: "50%", pointerEvents: "none" }
   const turn = current * 2.8 - 140
+  function move(event: PointerEvent<HTMLSpanElement>, release = false) {
+    const drag = gesture.current
+    if (!drag || drag.id !== event.pointerId) return
+    if (release || disabled) gesture.current = null
+    if (disabled) return
+    const next = angle(event)
+    if (!drag.dragging && Math.hypot(event.clientX - drag.x, event.clientY - drag.y) < 5) {
+      // A press is only a tap once released. The lower gap has no value.
+      if (release && next !== null && Math.abs(next) <= 140) {
+        const target = limit((next + 140) / 2.8)
+        if (target !== current) onChange(target)
+      }
+      return
+    }
+    drag.dragging = true
+    const last = drag.last
+    drag.last = next
+    // Re-anchor after crossing the spindle. Take the short way across the seam.
+    if (last === null || next === null) return
+    const delta = ((next - last + 540) % 360) - 180
+    const before = limit(drag.percent)
+    drag.percent = Math.min(100, Math.max(0, drag.percent + delta / 2.8))
+    if (before !== limit(drag.percent)) onChange(limit(drag.percent))
+  }
   return (
     <span
+      data-playing={playing}
       className={className}
       style={{
         display: "inline-block",
@@ -85,31 +120,31 @@ export function VinylDial({
         if (start === null) return
         field.current?.focus({ preventScroll: true })
         event.currentTarget.setPointerCapture(event.pointerId)
-        const target = limit((start + 140) / 2.8)
-        gesture.current = { id: event.pointerId, last: start, percent: target }
-        if (target !== current) onChange(target)
+        gesture.current = {
+          id: event.pointerId,
+          x: event.clientX,
+          y: event.clientY,
+          last: start,
+          percent: current,
+          dragging: false,
+        }
       }}
-      onPointerMove={(event) => {
-        const drag = gesture.current
-        if (disabled || !drag || event.pointerId !== drag.id) return
-        const next = angle(event)
-        if (next === null) return
-        // Keep dragging continuous when the pointer crosses the lower seam.
-        const delta = ((next - drag.last + 540) % 360) - 180
-        drag.last = next
-        drag.percent = Math.min(100, Math.max(0, drag.percent + delta / 2.8))
-        if (limit(drag.percent) !== current) onChange(limit(drag.percent))
-      }}
+      onPointerMove={(e) => move(e)}
       onLostPointerCapture={(e) => {
         if (gesture.current?.id === e.pointerId) gesture.current = null
       }}
-      onPointerUp={(e) => {
-        if (gesture.current?.id === e.pointerId) gesture.current = null
-      }}
+      onPointerUp={(e) => move(e, true)}
       onPointerCancel={(e) => {
         if (gesture.current?.id === e.pointerId) gesture.current = null
       }}
     >
+      <style>{`
+        @media (prefers-reduced-motion: no-preference) {
+          @keyframes ndd-platter { to { transform: rotate(1turn) } }
+          .ndd-platter { animation: ndd-platter 1.8s linear infinite paused }
+          [data-playing=true] > span > .ndd-platter { animation-play-state: running }
+        }
+      `}</style>
       <span
         aria-hidden="true"
         style={{
@@ -128,6 +163,17 @@ export function VinylDial({
             "repeating-radial-gradient(closest-side,#0000 0 1.7%,#ffffff22 1.82% 2%,#1118 2.16% 2.5%),radial-gradient(closest-side,#0000 53%,#0009 54%,#0000 55% 73%,#000b 74%,#0000 75% 93%,#0009 94%,#0000 95%),repeating-conic-gradient(from 16deg,#080808,#29282a 21deg,#090909 52deg,#191919 73deg,#484749 100deg,#141414 124deg,#090909 159deg,#080808 180deg)",
         }}
       />
+      <svg aria-hidden="true" viewBox="0 0 200 200" style={{ ...disc, inset: 0, width: "100%" }}>
+        {Array.from({ length: 41 }, (_, i) => (
+          <path
+            key={i}
+            transform={`rotate(${i * 7 - 140} 100 100)`}
+            d={i % 5 ? "M100 3v2" : "M100 3v5"}
+            stroke={i * 2.5 <= current ? accent : "#ffffff55"}
+            strokeWidth={i % 5 ? 0.8 : 1.35}
+          />
+        ))}
+      </svg>
       <span
         aria-hidden="true"
         style={{ ...disc, inset: "2%", transform: "rotate(" + turn + "deg)" }}
@@ -135,15 +181,16 @@ export function VinylDial({
         <span
           style={{
             position: "absolute",
-            width: "2%",
-            height: "9%",
-            left: "49%",
-            top: "1.5%",
+            width: "2.2%",
+            height: "8%",
+            left: "48.9%",
+            top: "5%",
             background: accent,
             borderRadius: 10,
           }}
         />
         <span
+          className="ndd-platter"
           style={{
             ...disc,
             inset: "31%",
