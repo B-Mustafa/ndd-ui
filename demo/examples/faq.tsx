@@ -27,33 +27,76 @@ import { useId, useState } from "react"
 
 const answers = [
   [
-    "Can I change the styling?",
-    "Yes. Edit the colors, spacing and typography directly in the component.",
+    "Which film can I send in?",
+    "We develop 35 mm and 120 rolls in colour negative or black and white. Leave the film inside its canister or sealed paper backing.",
   ],
   [
-    "How do I install it?",
-    "Copy the source into a component file in your React project and import the default export.",
+    "How should I pack my rolls?",
+    "Keep each roll in a plastic pot. Add your order number, wrap the pots in paper and use a padded envelope.",
   ],
   [
-    "Can I use a block in client work?",
-    "Yes. Keep the MIT copyright and permission notice in the source you distribute.",
+    "When will my scans arrive?",
+    "Allow three working days for colour and five for black and white. We email a download link when the scans are ready.",
   ],
-  ["Can I add more questions?", "Add one question and answer pair per entry to the answers array."],
+  [
+    "Can I keep the negatives?",
+    "Choose pickup or return postage on your order. We cut and sleeve each roll unless you request an uncut strip.",
+  ],
 ]
+function Film({ index }: { index: number }) {
+  return (
+    <svg className="lab-roll" viewBox="0 0 260 112" aria-hidden="true">
+      <path d="M44 16H255V99H44Z" fill="#2f211c" />
+      {Array.from({ length: 14 }, (_, i) => (
+        <g key={i} fill="#f8d99c">
+          <rect x={84 + i * 12} y="20" width="7" height="5" />
+          <rect x={84 + i * 12} y="90" width="7" height="5" />
+        </g>
+      ))}
+      {answers.map((_, i) => (
+        <g key={i} transform={"translate(" + (90 + i * 41) + " 29)"}>
+          <rect width="37" height="56" fill={i === index ? "#ff5b20" : "#9e5436"} />
+          <text
+            x="18"
+            y="34"
+            fontSize="16"
+            fontFamily="monospace"
+            textAnchor="middle"
+            fill={i === index ? "#191613" : "#ffe2be"}
+          >
+            0{i + 1}
+          </text>
+        </g>
+      ))}
+      <path fill="#221f1d" d="M32 0H53V8H80V108H6V8H32Z" />
+      <path fill="#ffbe23" d="M9 14H77V101H9Z" />
+      <path fill="#ff5b20" d="M9 80H77V101H9Z" />
+      <path fill="#ffffff38" d="M18 14H30V101H18Z" />
+      <text x="14" y="49" fontSize="27" fontWeight="900" fill="#231b14" letterSpacing="-2">
+        400
+      </text>
+      <text x="14" y="65" fontSize="11" fontWeight="750" fill="#231b14">
+        135 / 36
+      </text>
+    </svg>
+  )
+}
+
 export default function FAQ() {
   const base = useId()
   const [active, open] = useState(0)
   return (
     <section aria-label="Frequently asked questions" className="ndd-questions">
       <style>{`
-        .ndd-questions{width:100%;container-type:inline-size;color:#172f29;background:#f1f4e6;font:500 15px/1.45 Inter,Arial,sans-serif;letter-spacing:-.02em}
+        .ndd-questions{width:100%;container-type:inline-size;color:#291e19;background:#f9ecd5;font:500 15px/1.45 Inter,Arial,sans-serif;letter-spacing:-.02em}
         .ndd-questions *{box-sizing:border-box}
         .ndd-faq-layout{display:grid;grid-template-columns:36% 1fr;gap:7%;padding:7cqw 6cqw}
-        .ndd-questions h2{margin:.25em 0 .6em;font:530 clamp(42px,6.7cqw,98px)/.93 Georgia,serif;letter-spacing:-.063em;color:inherit}
-        .ndd-questions button:focus-visible{outline:2px solid #1f7c40;outline-offset:3px}
-        .ndd-questions button:hover{color:#26614e!important}
-        @container(max-width:600px){.ndd-faq-layout{display:block;padding:8cqw 6cqw}.ndd-faq-layout svg{display:block;margin-bottom:1.2em}}
+        .ndd-questions h2{margin:.25em 0 .6em;font:690 clamp(34px,5.5cqw,98px)/.93 Inter,Arial,sans-serif;letter-spacing:-.079em;color:inherit}
+        .lab-roll{width:83%;max-width:340px}.ndd-questions button:focus-visible{outline:2px solid #a03814;outline-offset:3px}
+        .ndd-questions button:hover{color:#853315!important}
+        @container(max-width:600px){.ndd-faq-layout{display:block;padding:8cqw 6cqw}.ndd-faq-layout .lab-roll{display:block;width:52%;margin-bottom:2em}}
         @media (prefers-reduced-motion: no-preference) {
+          .lab-roll rect {transition:fill .22s ease-out}
           .ndd-answer {transition: grid-template-rows 360ms cubic-bezier(.32,0,.18,1)}
           .ndd-answer p {transition: opacity 220ms, transform 340ms cubic-bezier(.32,0,.18,1)}
           .ndd-answer[aria-hidden=false] p {transition-delay: 55ms}
@@ -63,23 +106,10 @@ export default function FAQ() {
       <div className="ndd-faq-layout">
         <div>
           <span style={{ fontSize: 12, textTransform: "uppercase", letterSpacing: ".13em" }}>
-            Support
+            Frame 36 / Film lab
           </span>
-          <h2>Quick answers.</h2>
-          <svg aria-hidden="true" width="85" height="44" viewBox="0 0 85 44">
-            {[0, 1, 2, 3, 4].map((i) => (
-              <ellipse
-                key={i}
-                cx={20 + i * 11}
-                cy="22"
-                rx="17"
-                ry="20"
-                fill="none"
-                stroke="currentColor"
-                transform={`rotate(25 ${20 + i * 11} 22)`}
-              />
-            ))}
-          </svg>
+          <h2>Film drop-off</h2>
+          <Film index={active} />
         </div>
         <div style={{ borderBottom: "1px solid #19271942" }}>
           {answers.map(([question, answer], i) => {
@@ -145,7 +175,7 @@ export default function FAQ() {
                   <div style={{ minHeight: 0, overflow: "hidden" }}>
                     <p
                       style={{
-                        color: "#456254",
+                        color: "#664633",
                         margin: 0,
                         paddingBottom: 18,
                         lineHeight: 1.55,

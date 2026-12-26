@@ -76,6 +76,9 @@ test("the library, shortcuts and shared settings resolve to real pages", async (
     assert.equal(previewWidth("?width=390px"), 0)
     const val = settingsFromUrl("?color=91e2bb&speed=1.5&density=60&paused=1")
     assert.deepEqual(val, { color: "#91e2bb", speed: 1.5, density: 60, paused: true })
+    const hero = "?banner=1&density=76"
+    assert.equal(settingsFromUrl(hero, undefined, "rotor-field").banner, true)
+    assert.equal(settingsFromUrl(hero, undefined, "silk-field").banner, undefined)
     assert.deepEqual(
       settingsFromUrl("?color=%22%3E&speed=Infinity&density=-1"),
       settingsFromUrl(""),

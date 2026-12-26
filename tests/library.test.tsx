@@ -1,3 +1,4 @@
+import { RotorField } from "../registry/ui/rotor-field"
 import { Stepper } from "../registry/ui/stepper"
 import { ContourKnot } from "../registry/ui/contour-knot"
 import { PrismFold } from "../registry/ui/prism-fold"
@@ -131,6 +132,7 @@ for (const Effect of [
   PolarVeil,
   Keyscape,
   RippleGlass,
+  RotorField,
   SilkField,
   DotTerrain,
   Orbit,

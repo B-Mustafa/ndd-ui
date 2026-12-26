@@ -177,7 +177,7 @@ p {
 .help,
 .drawerbar,
 .savedRow,
-footer {
+footer:where(.wrap) {
   display: flex;
   align-items: center;
 }
@@ -941,8 +941,8 @@ dialog::backdrop {
   margin-bottom: 23px;
 }
 .rowTitle a,
-footer a:not(.brand),
-footer button {
+footer:where(.wrap) a:not(.brand),
+footer:where(.wrap) button {
   font-size: 0.9rem;
   color: var(--secondary);
 }
@@ -1005,12 +1005,12 @@ footer button {
   bottom: 7px;
   right: 0;
 }
-footer {
+footer:where(.wrap) {
   border-top: 1px solid var(--line);
   gap: 26px;
   padding: 28px 0 40px;
 }
-footer .brand {
+footer:where(.wrap) .brand {
   font-size: 1.05rem;
   gap: 6px;
 }
@@ -1020,8 +1020,8 @@ footer .brand {
   color: var(--dim);
 }
 .rowTitle a:hover,
-footer a:hover,
-footer button:hover,
+footer:where(.wrap) a:hover,
+footer:where(.wrap) button:hover,
 .crumb a:hover {
   color: var(--fg);
 }
@@ -1377,12 +1377,12 @@ footer button:hover,
   .filters a svg {
     display: none;
   }
-  footer {
+  footer:where(.wrap) {
     gap: 16px;
     flex-wrap: wrap;
     justify-content: space-between;
   }
-  footer .brand {
+  footer:where(.wrap) .brand {
     margin-right: auto;
   }
   .credit {
@@ -1491,10 +1491,10 @@ footer button:hover,
   #notice {
     width: max-content;
   }
-  footer .brand {
+  footer:where(.wrap) .brand {
     font-size: 1rem;
   }
-  footer .brand img {
+  footer:where(.wrap) .brand img {
     width: 22px;
   }
 }
@@ -1545,7 +1545,7 @@ footer button:hover,
   position: relative;
 }
 .brand img,
-footer .brand img {
+footer:where(.wrap) .brand img {
   width: 96px;
   height: auto;
 }
@@ -1556,7 +1556,7 @@ html[data-theme="light"] .brand .dark-logo {
 html[data-theme="light"] .brand .light-logo {
   display: block;
 }
-footer .brand img {
+footer:where(.wrap) .brand img {
   width: 80px;
 }
 footer.wrap {
@@ -1845,7 +1845,7 @@ button:disabled {
 }
 @media (max-width: 700px) {
   .brand img,
-  footer .brand img {
+  footer:where(.wrap) .brand img {
     width: 82px;
   }
   .barname h2 {

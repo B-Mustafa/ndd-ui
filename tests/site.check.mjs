@@ -317,13 +317,13 @@ test("the built client hydrates, opens navigation and updates playground code", 
   doc.querySelector(".sample-split-flap button").click()
   await waitFor(() => doc.querySelector(".sample-split-flap").textContent.includes("LISBON"))
   filter("Backgrounds")
-  await waitFor(() => doc.querySelectorAll(".sample-grid canvas").length === 12)
+  await waitFor(() => doc.querySelectorAll(".sample-grid canvas").length === 13)
   filter("Interface")
   await waitFor(() => doc.querySelector(".sample-stepper"))
   assert.equal(doc.querySelectorAll(".sample-grid canvas").length, 0)
   filter("Buttons")
   await waitFor(() => doc.querySelector(".sample-relay-button button"))
-  assert.equal(doc.querySelectorAll('.sample-grid[data-set="Buttons"] article').length, 10)
+  assert.equal(doc.querySelectorAll('.sample-grid[data-set="Buttons"] article').length, 11)
   doc.querySelector(".sample-relay-button button").click()
   await waitFor(() => doc.querySelector(".sample-relay-button button").textContent.includes("02"))
   doc.querySelector(".sample-ribbon-button button").click()
@@ -400,7 +400,7 @@ test("each free example has a live demo, source and a listing", () => {
     const links = pages
       .get("/" + group)
       .querySelectorAll(group === "blocks" ? ".block-title" : ".template-files a")
-    assert.equal(links.length, group === "blocks" ? 7 : 2)
+    assert.equal(links.length, group === "blocks" ? 11 : 2)
     for (const a of links) {
       const doc = pages.get(new URL(a.href).pathname)
       assert.ok(
@@ -572,5 +572,22 @@ test("guides, component listings and detail pages use the same visible directory
       assert.equal(active[0].getAttribute("href"), path)
       assert.equal(active[0].closest("details:not([open])"), null)
     }
+  }
+})
+
+test("the homepage credits its reactive background and both footer blocks have inline previews", () => {
+  const home = pages.get("/")
+  assert.ok(home.querySelector(".intro canvas.lead-rotor"))
+  assert.ok(
+    home.querySelector('.rotor-credit a[href="/components/rotor-field?banner=1&density=76"]'),
+  )
+  assert.ok(home.querySelector('[aria-label="Pause Rotor Field"]'))
+  const blocks = pages.get("/blocks")
+  assert.equal(
+    blocks.querySelectorAll(".block-card .live-window footer:is(.os-footer,.rl-base)").length,
+    2,
+  )
+  for (const id of ["studio-footer", "alpine-footer", "session-planner", "print-index"]) {
+    assert.ok(blocks.querySelector('.block-card a[href="/blocks/' + id + '"]'))
   }
 })

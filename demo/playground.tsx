@@ -1,3 +1,4 @@
+import { RotorField } from "../registry/ui/rotor-field"
 import { ComponentIndex, effectColors, Filmstrip, HomeSections } from "./home"
 import { effects, Example, readSample, type SampleState } from "./showcase"
 import { Canvas } from "./canvas"
@@ -21,7 +22,8 @@ export function previewWidth(query: string) {
 }
 const colors = ["#ff8618", "#eeeef2", "#b5d7ff", "#d4b6fa", "#91e2bb"]
 const defaults = { color: colors[0], speed: 0.8, density: 48, paused: false }
-type Settings = typeof defaults
+type Settings = typeof defaults & { banner?: boolean }
+const heroDensity = 76
 const fill = { height: "100%", aspectRatio: "auto" }
 const componentName = (name: string) =>
   name
@@ -29,7 +31,11 @@ const componentName = (name: string) =>
     .map((s) => s[0].toUpperCase() + s.slice(1))
     .join("")
 
-export function settingsFromUrl(query: string, fallbackColor = defaults.color): Settings {
+export function settingsFromUrl(
+  query: string,
+  fallbackColor = defaults.color,
+  id?: string,
+): Settings {
   const params = new URLSearchParams(query)
   const color = params.get("color") || ""
   const value = (key: "density" | "speed", min: number, max: number, scale: number) => {
@@ -44,6 +50,7 @@ export function settingsFromUrl(query: string, fallbackColor = defaults.color): 
     density: value("density", 8, 96, 1),
     speed: value("speed", 0, 3, 10),
     paused: params.get("paused") === "1",
+    ...(id === "rotor-field" && { banner: params.get("banner") === "1" }),
   }
 }
 
@@ -69,6 +76,7 @@ export function usage(item: Entry, settings: Settings, live?: SampleState) {
     speed +
     "}" +
     (paused ? " paused" : "") +
+    (settings.banner ? ' banner track="parent"' : "") +
     " />"
   return (
     '"use client"\n\nimport { ' +
@@ -111,13 +119,29 @@ function Tile({ item }: { item: Entry }) {
 
 const categories = {
   All: items.filter((item) => item.group === "blocks"),
-  Marketing: items.filter((item) => ["poster-hero", "pricing", "faq"].includes(item.id)),
+  Marketing: items.filter((item) =>
+    ["print-index", "poster-hero", "pricing", "faq"].includes(item.id),
+  ),
   Commerce: items.filter((item) => ["key-studio", "project-estimate"].includes(item.id)),
-  Application: items.filter((item) => ["feature-tour", "team"].includes(item.id)),
+  Application: items.filter((item) =>
+    ["feature-tour", "team", "session-planner"].includes(item.id),
+  ),
+  Footers: items.filter((item) => item.group === "blocks" && item.id.endsWith("-footer")),
 }
 function PageBlocks() {
   const [category, filter] = useState<keyof typeof categories>("All")
   const language = useLanguage()
+  useEffect(() => {
+    function sync() {
+      const key = (Object.keys(categories) as Array<keyof typeof categories>).find(
+        (k) => k.toLowerCase() === location.hash.slice(1),
+      )
+      filter(key ?? "All")
+    }
+    sync()
+    window.addEventListener("hashchange", sync)
+    return () => window.removeEventListener("hashchange", sync)
+  }, [])
   return (
     <div className="page-blocks">
       <div className="block-controls">
@@ -127,7 +151,12 @@ function PageBlocks() {
               type="button"
               key={key}
               aria-pressed={category === key}
-              onClick={() => filter(key)}
+              onClick={() => {
+                filter(key)
+                const url = new URL(location.href)
+                url.hash = key === "All" ? "" : key.toLowerCase()
+                window.history.replaceState(null, "", url)
+              }}
             >
               {key}
               <span>{categories[key].length}</span>
@@ -216,7 +245,13 @@ function SettingsPanel({
           <button
             aria-label="Reset settings"
             title="Reset settings"
-            onClick={() => change({ ...defaults, color: defaultColor })}
+            onClick={() =>
+              change({
+                ...defaults,
+                color: defaultColor,
+                ...(value.banner !== undefined && { banner: false }),
+              })
+            }
           >
             <Icon name="reset" size={16} />
           </button>
@@ -254,6 +289,17 @@ function SettingsPanel({
             />
           </label>
         ))}
+        {value.banner !== undefined && (
+          <div className="anim">
+            Hero layout
+            <button
+              role="switch"
+              aria-label="Hero layout"
+              aria-checked={value.banner}
+              onClick={() => change({ ...value, banner: !value.banner })}
+            />
+          </div>
+        )}
         <div className="anim">
           {reduced ? "Reduced motion is on" : "Animate"}
           <button
@@ -420,6 +466,7 @@ function Workspace({
         speed: String(settings.speed),
         density: String(settings.density),
         paused: settings.paused ? "1" : "0",
+        ...(settings.banner && { banner: "1" }),
       }).toString()
     if (live)
       for (const [key, value] of Object.entries(live)) {
@@ -571,7 +618,12 @@ function Workspace({
               style={{ maxWidth: width || undefined }}
             >
               {Effect ? (
-                <Effect className="activeCanvas" style={fill} {...settings} />
+                <Effect
+                  className="activeCanvas"
+                  style={fill}
+                  {...settings}
+                  {...(settings.banner && { track: "parent" })}
+                />
               ) : (
                 <div className={"host " + item.group + " demo-" + item.id}>
                   <Example
@@ -631,7 +683,7 @@ export function Playground({ only, collection }: { only?: string; collection?: s
   const [showcase, select] = useState("silk-field")
   useEffect(() => {
     const id = only || "silk-field"
-    setCustom({ [id]: settingsFromUrl(window.location.search, effectColors[id]) })
+    setCustom({ [id]: settingsFromUrl(window.location.search, effectColors[id], id) })
   }, [only])
   if (collection === "blocks") return <PageBlocks />
   if (collection === "templates") return <Canvas />
@@ -643,7 +695,7 @@ export function Playground({ only, collection }: { only?: string; collection?: s
       key={item.id}
       select={only ? undefined : select}
       item={item}
-      settings={custom[item.id] ?? { ...defaults, color: effectColors[item.id] ?? defaults.color }}
+      settings={custom[item.id] ?? settingsFromUrl("", effectColors[item.id], item.id)}
       change={(next) => setCustom((old) => ({ ...old, [item.id]: next }))}
     />
   )
@@ -670,23 +722,47 @@ export function Playground({ only, collection }: { only?: string; collection?: s
 }
 
 function Masthead() {
+  const [paused, pause] = useState(false)
+  const count = (group: string) => items.filter((item) => item.group === group).length
   return (
     <section className="intro">
       <div className="wrap">
-        <div>
+        <RotorField
+          className="lead-rotor"
+          banner
+          density={heroDensity}
+          track="parent"
+          paused={paused}
+        />
+        <div className="intro-copy">
           <h1>
-            React components<b>.</b>
+            React
+            <br />
+            components<b>.</b>
           </h1>
-          <p>Copy a single JSX or TSX file, or install it from the registry.</p>
+          <p>
+            Open-source UI by NDD Studio. Copy the JSX or TSX, or install a component with the CLI.
+          </p>
+          <div className="mast-actions">
+            <a className="btn primary" href="/components">
+              Browse all {count("components")} <Icon name="arrow" size={16} />
+            </a>
+            <a className="btn" href="/blocks">
+              <Icon name="blocks" size={16} /> {count("blocks")} page blocks
+            </a>
+          </div>
         </div>
-        <div className="mast-actions">
-          <a className="btn primary" href="/components">
-            Browse all {items.filter((item) => item.group === "components").length}{" "}
-            <Icon name="arrow" size={16} />
+        <div className="rotor-credit">
+          <a href={"/components/rotor-field?banner=1&density=" + heroDensity}>
+            Rotor Field <Icon name="arrow" size={14} />
           </a>
-          <a className="btn" href="/docs">
-            <Icon name="book" size={16} /> Quick start
-          </a>
+          <button
+            type="button"
+            onClick={() => pause(!paused)}
+            aria-label={paused ? "Play Rotor Field" : "Pause Rotor Field"}
+          >
+            <Icon name={paused ? "play" : "pause"} size={15} />
+          </button>
         </div>
       </div>
     </section>

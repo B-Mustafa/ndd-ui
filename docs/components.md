@@ -593,3 +593,85 @@ export function Lens() {
 ```
 
 Move the pointer to steer the lens. Density changes the spacing between rings. The effect uses a small internal canvas to limit per-frame work. Control the rate with `speed` and use `paused` for a still image. The canvas also stops when hidden, offscreen or under reduced motion.
+
+## Rotor Field
+
+```tsx
+"use client"
+
+import { useState } from "react"
+import { RotorField } from "@/components/ui/rotor-field"
+
+export function ProductHeader() {
+  const [paused, pause] = useState(false)
+  return (
+    <section>
+      <RotorField color="#ff6614" density={64} track="parent" paused={paused} />
+      <button type="button" onClick={() => pause(!paused)}>
+        {paused ? "Play" : "Pause"}
+      </button>
+    </section>
+  )
+}
+```
+
+Move over the canvas to tilt the blades or tap it for a short burst of speed. Set `track` to `"parent"` to respond across a whole section or `"none"` for passive rotation. Use `banner` to shift the rotor to the right on wide canvases and add a rotating dial. Keep text in HTML. The illustration freezes under reduced motion and stops drawing offscreen or when its tab is hidden.
+
+## Latch Button
+
+```tsx
+"use client"
+
+import { useState } from "react"
+import { LatchButton } from "@/components/ui/latch-button"
+
+export function Mixer() {
+  const [on, toggle] = useState(false)
+  return (
+    <LatchButton engaged={on} onClick={() => toggle(!on)}>Overdrive</LatchButton>
+  )
+}
+```
+
+Keep the label stable. The native button exposes the current state through `aria-pressed`. Space and Enter both work. Set `--ndd-accent` to change the lamp.
+
+## Detent Slider
+
+```tsx
+"use client"
+
+import { useState } from "react"
+import { DetentSlider } from "@/components/ui/detent-slider"
+
+export function LensControl() {
+  const [length, setLength] = useState(55)
+  return (
+    <DetentSlider label="Focal length" unit="mm" min={20} max={105}
+      value={length} onChange={setLength} />
+  )
+}
+```
+
+Drag the ruler or use the arrow keys for one step at a time. Home and End jump to the limits. A native range input exposes the value and unit. The scale draws at most 45 marks even for fine steps.
+
+## Fan Deck
+
+```tsx
+"use client"
+
+import { useState } from "react"
+import { FanDeck } from "@/components/ui/fan-deck"
+
+const papers = ["Ivory", "Coral", "Lavender"].map(name => ({
+  id: name,
+  label: name,
+  content: <span style={{ background: name, color: "#161616", padding: 12 }}>{name}</span>
+}))
+
+export function Swatches() {
+  const [index, select] = useState(0)
+  return <FanDeck items={papers} index={index} onIndexChange={select} label="Papers" />
+}
+```
+
+Tap the front card to advance, swipe sideways or use the arrow keys while the stack has focus. Use stable IDs and descriptive labels. Keep the artwork free of nested links and controls. Put actions for the active card alongside the deck.

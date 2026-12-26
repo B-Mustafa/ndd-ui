@@ -67,6 +67,10 @@ export const pages: Page[] = [
       item.title +
       " · React " +
       ({
+        "rotor-field": "interactive canvas background",
+        "detent-slider": "animated range input",
+        "latch-button": "rocker toggle",
+        "fan-deck": "swipeable carousel",
         "type-tide": "variable font animation",
         "vinyl-dial": "rotary slider",
         "split-flap": "split-flap text animation",
@@ -333,6 +337,15 @@ function Metadata({ page, preview }: { page: Page; preview: boolean }) {
 }
 
 const blockGuide: Record<string, string> = {
+  "print-index":
+    "Edit issues to change the stock, ink and copy. Replace Print with a cover of your own. The flip button works with a pointer or a keyboard.",
+  "studio-footer":
+    "Set your own email addresses, IANA time zones and opening hours. The example displays local time and uses placeholder email addresses.",
+  "alpine-footer":
+    "The valleys are original illustrations. Change the palettes in valleys and edit the footer credits. Save landscape downloads the current illustration locally.",
+  "session-planner":
+    "Set the event date and UTC session times in the file. Export generates a local .ics file for the selected sessions. The example does not register guests.",
+
   "poster-hero":
     "Edit events to replace the dates, workshop details and ink colors. The artwork is drawn inside the file.",
   "key-studio":
@@ -341,10 +354,10 @@ const blockGuide: Record<string, string> = {
     "Replace the sample arrays with seven daily values per metric. Select a day twice to return to the weekly total.",
   "project-estimate":
     "Set your own sample rates in options and services. The brief downloads locally as a text file.",
-  team: "Edit the people array and use the selected names to populate your own invitation flow. This preview sends no invitations.",
+  team: "Edit people and the available roles. Copy list exports a plain-text roster. This example sends no invitations and changes no permissions.",
   pricing:
     "Edit plans to set your own rates. The selection updates the summary locally and does not collect payment.",
-  faq: "Replace the answers list with your questions. The accordion associates every answer with its trigger.",
+  faq: "Edit the questions and instructions in answers. Film draws a 35 mm strip with a highlighted frame for each open answer.",
 }
 
 export function render(template: string, path: string, preview = false) {

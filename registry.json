@@ -362,6 +362,54 @@
           "type": "registry:ui"
         }
       ]
+    },
+    {
+      "name": "rotor-field",
+      "type": "registry:ui",
+      "title": "Rotor Field",
+      "description": "A ring of folded blades follows the pointer and spins faster on a tap.",
+      "files": [
+        {
+          "path": "registry/ui/rotor-field.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "latch-button",
+      "type": "registry:ui",
+      "title": "Latch Button",
+      "description": "A two-position rocker switch with a recessed lamp and a pressed state.",
+      "files": [
+        {
+          "path": "registry/ui/latch-button.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "detent-slider",
+      "type": "registry:ui",
+      "title": "Detent Slider",
+      "description": "A native range input with a graduated scale that rises around the selected value.",
+      "files": [
+        {
+          "path": "registry/ui/detent-slider.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "fan-deck",
+      "type": "registry:ui",
+      "title": "Fan Deck",
+      "description": "Swipe a stack of cards, or use its buttons and arrow keys to navigate.",
+      "files": [
+        {
+          "path": "registry/ui/fan-deck.tsx",
+          "type": "registry:ui"
+        }
+      ]
     }
   ]
 }

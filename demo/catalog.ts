@@ -61,6 +61,31 @@ const component = (id: string, icon: Glyph, desc: string, tags: string) => {
 const typeAndMotion = new Set(["type-tide", "split-flap", "vinyl-dial"])
 export const items = [
   component(
+    "rotor-field",
+    "rotor",
+    "A ring of folded blades follows the pointer and spins faster on a tap.",
+    "interactive 3D canvas background sculpture motion blades",
+  ),
+  component(
+    "latch-button",
+    "latch",
+    "A two-position rocker switch with a recessed lamp and a pressed state.",
+    "toggle rocker illuminated physical button power",
+  ),
+  component(
+    "detent-slider",
+    "ruler",
+    "A native range input with a graduated scale that rises around the selected value.",
+    "drag range control measurement camera input",
+  ),
+  component(
+    "fan-deck",
+    "layers",
+    "Swipe a stack of cards, or use its buttons and arrow keys to navigate.",
+    "deck gallery carousel interactive swipe stack",
+  ),
+
+  component(
     "type-tide",
     "tide",
     "Scrub a variable font",
@@ -217,6 +242,38 @@ export const items = [
   component("section-menu", "menu", "Keyboard-friendly navigation", "dropdown links disclosure"),
   entry(
     "blocks",
+    "print-index",
+    "Print archive",
+    "book",
+    "Tilt a printed cover and turn it over to read the edition notes",
+    "gallery studio project editorial portfolio",
+  ),
+  entry(
+    "blocks",
+    "studio-footer",
+    "Studio footer",
+    "case",
+    "Switch offices, see local time, copy an email address and invert the ink",
+    "footer agency clock timezone contact letterpress",
+  ),
+  entry(
+    "blocks",
+    "alpine-footer",
+    "Alpine footer",
+    "polar",
+    "Move the sun, choose a landscape and download a panoramic SVG",
+    "footer illustration outdoor magazine landscape download",
+  ),
+  entry(
+    "blocks",
+    "session-planner",
+    "Session planner",
+    "tabs",
+    "Choose sessions, resolve schedule conflicts and export a calendar file",
+    "event conference agenda ics calendar",
+  ),
+  entry(
+    "blocks",
     "poster-hero",
     "Poster hero",
     "layers",
@@ -252,7 +309,7 @@ export const items = [
     "pricing",
     "Pricing plans",
     "card",
-    "Compare three plans, switch billing periods and select a plan",
+    "Compare plans and see the annual savings on a live receipt",
     "subscription price billing",
   ),
   entry(
@@ -260,7 +317,7 @@ export const items = [
     "faq",
     "FAQ accordion",
     "faq",
-    "Open and close answers in a two-column support section",
+    "Browse a film lab’s FAQ with a matching frame counter",
     "collapse questions",
   ),
   entry(
@@ -268,8 +325,8 @@ export const items = [
     "team",
     "Team picker",
     "team",
-    "Select project members and see the team come together",
-    "invitation people",
+    "Filter people, assign access levels and copy a project roster",
+    "invitation people permissions roles search",
   ),
   entry(
     "templates",
@@ -290,6 +347,7 @@ export const items = [
 ]
 const components = items.filter((item) => item.group === "components")
 const buttonIds = new Set([
+  "latch-button",
   "launch-button",
   "iris-button",
   "zip-button",

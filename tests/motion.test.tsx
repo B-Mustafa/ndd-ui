@@ -3,6 +3,12 @@ import assert from "node:assert/strict"
 import { act } from "react"
 import { renderToStaticMarkup } from "react-dom/server"
 import { JSDOM } from "jsdom"
+import PrintIndex from "../demo/examples/print-index"
+import SessionPlanner from "../demo/examples/session-planner"
+import StudioFooter from "../demo/examples/studio-footer"
+import { DetentSlider } from "../registry/ui/detent-slider"
+import { LatchButton } from "../registry/ui/latch-button"
+import { FanDeck } from "../registry/ui/fan-deck"
 import FAQ from "../demo/examples/faq"
 import KeyStudio from "../demo/examples/key-studio"
 import PosterHero from "../demo/examples/poster-hero"
@@ -337,4 +343,130 @@ test("configurator, estimate download, annual pricing and team reset use current
   assert.equal(host.querySelector(".tp-crew [aria-live]")!.textContent, "1 of 4 selected")
   click(".tp-crew button:not(.tp-list button)")
   assert.equal(host.querySelector(".tp-crew [aria-live]")!.textContent, "0 of 4 selected")
+})
+
+test("Detent Slider snaps decimal values and Latch Button preserves native button semantics", async (t) => {
+  const { host, root } = await setup(t)
+  let presses = 0
+  const render = (value: number, engaged: boolean) =>
+    act(() =>
+      root.render(
+        <>
+          <DetentSlider
+            min={-10}
+            max={90}
+            step={0.1}
+            value={value}
+            unit="dB"
+            label="Volume"
+            onChange={() => {}}
+          />
+          <LatchButton engaged={engaged} disabled={engaged} onClick={() => presses++}>
+            Monitor
+          </LatchButton>
+        </>,
+      ),
+    )
+  render(4.46, false)
+  const slider = host.querySelector("input")!
+  assert.equal(slider.labels![0].textContent, "Volume")
+  assert.equal(slider.getAttribute("aria-valuetext"), "4.5 dB")
+  assert.equal(host.querySelectorAll("line").length, 45)
+  const latch = host.querySelector("button")!
+  assert.equal(latch.type, "button")
+  assert.equal(latch.getAttribute("aria-pressed"), "false")
+  act(() => latch.click())
+  render(1000, true)
+  assert.equal(slider.value, "90")
+  assert.equal(latch.getAttribute("aria-pressed"), "true")
+  act(() => latch.click())
+  assert.equal(presses, 1)
+  render(NaN, false)
+  assert.equal(slider.value, "-10")
+})
+
+test("Fan Deck wraps via arrow keys and buttons and handles single and empty lists", async (t) => {
+  const { host, root, w } = await setup(t)
+  const items = ["One", "Two", "Three", "Four"].map((label) => ({
+    id: label,
+    label,
+    content: label,
+  }))
+  const changes: number[] = []
+  const render = (n: number, index: number) =>
+    act(() =>
+      root.render(
+        <FanDeck items={items.slice(0, n)} index={index} onIndexChange={(i) => changes.push(i)} />,
+      ),
+    )
+  render(4, 0)
+  assert.equal(host.querySelectorAll("[data-order]").length, 3)
+  act(() => {
+    host
+      .querySelector(".ndd-stack")!
+      .dispatchEvent(new w.KeyboardEvent("keydown", { key: "ArrowLeft", bubbles: true }))
+  })
+  render(4, 3)
+  act(() => host.querySelector<HTMLButtonElement>('[aria-label="Next card"]')!.click())
+  assert.deepEqual(changes, [3, 0])
+  render(1, 3)
+  assert.ok(host.querySelector("button")!.disabled)
+  render(0, 0)
+  assert.equal(host.childElementCount, 0)
+})
+
+test("the event planner replaces conflicts and exports just the saved events in time order", async (t) => {
+  const { root, host, w } = await setup(t)
+  let uri = ""
+  w.HTMLAnchorElement.prototype.click = function () {
+    uri = this.href
+  }
+  act(() => root.render(<SessionPlanner />))
+  const click = (selector: string) =>
+    act(() => host.querySelector<HTMLButtonElement>(selector)!.click())
+  const download = host.querySelector<HTMLButtonElement>(".sp-bottom button")!
+  assert.ok(download.disabled)
+  click('[aria-label="Save Drawing with light"]')
+  click('[aria-label="Replace Drawing with light with After the grid"]')
+  assert.match(host.querySelector("[role=status]")!.textContent!, /Replaced Drawing with light/)
+  click('[aria-label="Save Type on the street"]')
+  click(".sp-tabs button:last-child")
+  assert.equal(host.querySelectorAll(".sp-row").length, 2)
+  act(() => download.click())
+  const calendar = decodeURIComponent(uri)
+  assert.equal(calendar.split("BEGIN:VEVENT").length, 3)
+  assert.match(
+    calendar,
+    /DTSTART:20270312T093000Z\r\nDTEND:20270312T100000Z\r\nSUMMARY:Type on the street[\s\S]*SUMMARY:After the grid/,
+  )
+  assert.doesNotMatch(calendar, /Drawing with light/)
+  click(".sp-row button")
+  click(".sp-row button")
+  assert.ok(download.disabled)
+  assert.ok(host.querySelector(".sp-empty"))
+})
+
+test("the studio switches local offices and the print archive resets the notes on edition change", async (t) => {
+  const { root, host } = await setup(t)
+  act(() =>
+    root.render(
+      <>
+        <StudioFooter />
+        <PrintIndex />
+      </>,
+    ),
+  )
+  const click = (selector: string) =>
+    act(() => host.querySelector<HTMLButtonElement>(selector)!.click())
+  click(".os-cities button:nth-child(2)")
+  assert.equal(host.querySelector(".os-contact a")!.getAttribute("href"), "mailto:lis@example.com")
+  assert.match(host.querySelector(".os-time")!.textContent!, /\d\d:\d\d · (Open|Closed)/)
+  click(".os-end button")
+  assert.equal(host.querySelector(".os-footer")!.getAttribute("data-invert"), "true")
+  click(".oe-flip")
+  assert.match(host.querySelector(".oe-info")!.textContent!, /shortwave radio/)
+  click(".oe-options button:nth-child(2)")
+  assert.equal(host.querySelector(".oe-info"), null)
+  click(".oe-book")
+  assert.match(host.querySelector(".oe-info")!.textContent!, /Duplex/)
 })

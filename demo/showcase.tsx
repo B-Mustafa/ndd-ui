@@ -1,3 +1,11 @@
+import { RotorField } from "../registry/ui/rotor-field"
+import LatchDemo from "./samples/latch-button"
+import DetentDemo from "./samples/detent-slider"
+import DeckDemo from "./samples/fan-deck"
+import PrintIndex from "./examples/print-index"
+import StudioFooter from "./examples/studio-footer"
+import AlpineFooter from "./examples/alpine-footer"
+import SessionPlanner from "./examples/session-planner"
 import TypeTideDemo from "./samples/type-tide"
 import SplitFlapDemo from "./samples/split-flap"
 import VinylDialDemo from "./samples/vinyl-dial"
@@ -40,6 +48,7 @@ import Portfolio from "./examples/portfolio"
 import Launch from "./examples/launch"
 
 export const effects: Partial<Record<string, typeof SilkField>> = {
+  "rotor-field": RotorField,
   "contour-knot": ContourKnot,
   "prism-fold": PrismFold,
   hyperbeam: Hyperbeam,
@@ -54,6 +63,13 @@ export const effects: Partial<Record<string, typeof SilkField>> = {
   "light-trails": LightTrails,
 }
 const examples: Partial<Record<string, () => React.JSX.Element>> = {
+  "latch-button": LatchDemo,
+  "detent-slider": DetentDemo,
+  "fan-deck": DeckDemo,
+  "studio-footer": StudioFooter,
+  "alpine-footer": AlpineFooter,
+  "print-index": PrintIndex,
+  "session-planner": SessionPlanner,
   "type-tide": TypeTideDemo,
   "split-flap": SplitFlapDemo,
   "vinyl-dial": VinylDialDemo,

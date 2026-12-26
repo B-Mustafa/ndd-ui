@@ -16,6 +16,11 @@ const outputs = new Map([
 // Fail review builds on unexpected examples, including accidental private ZIP exports.
 if (check) {
   const allowed = [
+    "print-index.tsx",
+    "studio-footer.tsx",
+    "alpine-footer.tsx",
+    "session-planner.tsx",
+
     "project-estimate.tsx",
     "feature-tour.tsx",
     "key-studio.tsx",

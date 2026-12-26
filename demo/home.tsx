@@ -12,15 +12,16 @@ import { variables, themeQuery, type Design } from "./theme"
 
 const byId = (id: string) => items.find((item) => item.id === id)!
 const featured = [
-  "polar-veil",
+  "fan-deck",
   "delete-button",
-  "launch-button",
-  "keyscape",
-  "ripple-glass",
+  "detent-slider",
+  "latch-button",
+  "polar-veil",
   "zip-button",
 ]
 const picks = ["silk-field", "type-tide", "hyperbeam", "vinyl-dial", "polar-veil", "delete-button"]
 export const effectColors: Record<string, string> = {
+  "rotor-field": "#ff6614",
   hyperbeam: "#627aff",
   "melt-gradient": "#ff5077",
   eclipse: "#ff7838",
@@ -274,12 +275,12 @@ function Shelf() {
 }
 
 const blocks = [
-  "poster-hero",
+  "print-index",
   "pricing",
+  "studio-footer",
+  "alpine-footer",
+  "session-planner",
   "key-studio",
-  "project-estimate",
-  "feature-tour",
-  "faq",
 ].map(byId)
 function Blocks() {
   const language = useLanguage()

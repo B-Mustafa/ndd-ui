@@ -45,91 +45,114 @@ const plans = [
   },
 ]
 const css = `
-.plan-section{container-type:inline-size;width:100%;font:500 15px/1.35 Inter,Arial,sans-serif;background:#f7f6f3;color:#201e1d;letter-spacing:-.025em}
+.plan-section{container-type:inline-size;width:100%;font:510 15px/1.35 Inter,Arial,sans-serif;background:#eae9e4;color:#191914;letter-spacing:-.027em}
 .plan-section *{box-sizing:border-box}
-.plan-section button{cursor:pointer;display:inline-flex;align-items:center;justify-content:center;border:0;color:inherit;letter-spacing:inherit;background:none;padding:0;font:inherit}
-.plan-section button:focus-visible{outline:3px solid #2868f8;outline-offset:3px}
-.plan-wrap{padding:5.5cqw;font-size:clamp(13px,1.6cqw,20px)}
-.plan-top{display:flex;align-items:center;justify-content:space-between;gap:1.2em;margin-bottom:2em;flex-wrap:wrap}
-.plan-top h2{font:660 clamp(30px,4cqw,76px)/1 Inter,Arial,sans-serif;letter-spacing:-.067em;margin:0;color:inherit}
-.plan-top button{font-size:.92em;gap:.65em}
-.plan-top i{position:relative;display:inline-block;width:2.6em;height:1.55em;background:#b1afa8;border-radius:3em}
+.plan-section button{cursor:pointer;display:inline-flex;align-items:center;border:0;color:inherit;letter-spacing:inherit;background:none;padding:0;font:inherit;text-align:left}
+.plan-section button:focus-visible{outline:3px solid #275bdd;outline-offset:4px}
+.plan-wrap{padding:5.3cqw;display:grid;grid-template-columns:1.4fr 1fr;gap:7%;align-items:center;font-size:clamp(14px,1.58cqw,21px)}
+.plan-top{display:flex;align-items:center;justify-content:space-between;gap:1em;margin-bottom:2.2em;flex-wrap:wrap}
+.plan-top h2{font:580 clamp(34px,4.65cqw,76px)/1 Inter,Arial,sans-serif;letter-spacing:-.072em;margin:0;color:inherit}
+.plan-top button{font-size:.9em;gap:.65em}
+.plan-top i{position:relative;display:inline-block;width:2.6em;height:1.55em;background:#a6a59d;border-radius:3em}
 .plan-top i:after{content:"";position:absolute;inset:.21em auto auto .21em;width:1.13em;height:1.13em;background:white;border-radius:50%;box-shadow:0 1px 3px #0003}
 .plan-top button[aria-pressed=true] i{background:#292726}
 .plan-top button[aria-pressed=true] i:after{transform:translateX(1.05em)}
-.plan-choices{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1.35cqw}
-.plan-choices article{border:1px solid #23231e22;border-radius:1.1em;padding:1.45em;background:white;display:flex;flex-direction:column;gap:.9em;position:relative}
-.plan-choices article:nth-child(2){background:linear-gradient(154deg,#ffb576,#ff814c);color:#271b11}
-.plan-choices h3{font:650 1.25em/1.35 Inter,Arial,sans-serif;margin:0;color:inherit;letter-spacing:-.045em}
-.plan-choices strong{font-size:2.65em;font-weight:650;letter-spacing:-.075em}
-.plan-choices small{display:block;font-size:.85em}
-.plan-choices ul{list-style:none;margin:0;padding:.9em 0 0;border-top:1px solid #1919152b;font-size:.95em}
-.plan-choices li{margin-bottom:.65em;display:flex;gap:.55em}
-.plan-choices li:before{content:"✓";font-weight:800}
-.plan-choices button{width:100%;padding:.83em .4em;border:1px solid #17151055;border-radius:.61em;font-weight:610;margin-top:auto}
-.plan-choices button[aria-pressed=true]{background:#1c1b19;color:white}
-.plan-choices button:hover{box-shadow:0 0 0 1px #1c1b19}
-.plan-total{margin-top:1.35em;text-align:center;font-size:.95em}
+.plan-choices{border-bottom:1px solid #24231944}
+.plan-choices button{width:100%;padding:1.32em .15em;border-top:1px solid #24231944;gap:1em;line-height:1.43}
+.plan-choices button:hover strong{text-decoration:underline;text-underline-offset:.18em}
+.plan-choices button i{display:block;flex-shrink:0;width:1.1em;aspect-ratio:1;border-radius:50%;border:1px solid #626159}
+.plan-choices button[aria-pressed=true] i{background:#1e1d1a;border-color:#1e1d1a;box-shadow:inset 0 0 0 .18em #eae9e4}
+.plan-choices button span:last-child{margin-left:auto;white-space:nowrap}
+.plan-choices strong{display:inline-block;font-size:1.3em;font-weight:580;letter-spacing:-.05em}
+.plan-choices small{display:block;font-size:.84em;color:#55554d}
+.plan-receipt{filter:drop-shadow(0 12px 12px #3320021a);transform:rotate(2.4deg)}
+.plan-slip{font:500 .9em/1.44 ui-monospace,monospace;background:#fffdf7;padding:2.1em 1.85em;letter-spacing:-.035em;mask:linear-gradient(#000 0 0) center / 100% calc(100% - 10px) no-repeat,conic-gradient(from -45deg at 50% 100%,#000 90deg,transparent 0) bottom / 10px 6px repeat-x,conic-gradient(from 135deg at 50% 0,#000 90deg,transparent 0) top / 10px 6px repeat-x}
+.plan-slip header,.plan-slip div{display:flex;align-items:baseline;justify-content:space-between;gap:.8em;flex-wrap:wrap}
+.plan-slip header{align-items:center;padding-bottom:1.6em;font-size:.89em;border-bottom:1px dashed}
+.plan-slip header b{font:780 1.55em Inter,sans-serif;letter-spacing:-.076em}
+.plan-slip ul{list-style:none;padding:0;margin:1.4em 0 1.6em}
+.plan-slip li{margin:.38em 0}
+.plan-slip li:before{content:"+ ";color:#636356}
+.plan-slip div{margin-top:.54em}
+.plan-slip .plan-total{display:block;border-top:1px dashed;padding-top:1em;margin-top:1.3em;font-weight:750}
+.plan-slip footer{display:block;padding:.58em;background:#ff652f;color:#1b170e;margin-top:1.3em;font-size:.86em;text-align:center}
 @media(prefers-reduced-motion:no-preference){
  .plan-top i:after{transition:transform .22s}
- .plan-choices strong{display:inline-block;animation:plan-roll .35s ease-out}
- @keyframes plan-roll{from{opacity:0;transform:translateY(.23em)}}
+ .plan-slip ul{animation:plan-roll .32s ease-out}
+ @keyframes plan-roll{from{transform:translateY(-.55em) rotate(-2deg)}}
 }
-@container(max-width:700px){.plan-choices{grid-template-columns:1fr;gap:1em}.plan-choices article{display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:1em;padding:1.35em}.plan-choices ul{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:.45em 1em}.plan-choices li{margin:0}.plan-choices button{grid-column:1/-1}.plan-choices strong{font-size:2em}.plan-top{margin-bottom:1.4em}}
+@container(max-width:705px){.plan-wrap{grid-template-columns:minmax(0,1fr);gap:2em;padding:8cqw 6cqw}.plan-top{margin-bottom:1.1em}.plan-choices button{padding:1em 0;font-size:.95em;gap:.75em}.plan-receipt{width:min(92%,380px);justify-self:center}.plan-slip{padding:1.85em 1.5em}}
 `
 export default function Pricing() {
   const [annual, toggle] = useState(false)
   const [selected, pick] = useState(plans[1])
+  const months = annual ? 12 : 1
+  const rate = annual ? selected.yearly : selected.monthly
+  const saving = (selected.monthly - selected.yearly) * 12
   return (
-    <section aria-label="Choose a plan" className="plan-section">
+    <section className="plan-section" aria-label="Choose a plan">
       <style>{css}</style>
       <div className="plan-wrap">
-        <div className="plan-top">
-          <h2>Pick your plan.</h2>
-          <button
-            type="button"
-            aria-label="Annual billing"
-            aria-pressed={annual}
-            onClick={() => toggle(!annual)}
-          >
-            Monthly <i aria-hidden="true" /> Annual
-          </button>
-        </div>
-        <div className="plan-choices">
-          {plans.map((p) => (
-            <article key={p.title}>
-              <h3>{p.title}</h3>
-              <div>
-                <strong key={String(annual)}>${annual ? p.yearly : p.monthly}</strong> / mo
-                <small>
-                  {!p.monthly
-                    ? "Free forever"
-                    : annual
-                      ? "Billed annually at $" + p.yearly * 12
-                      : "Monthly billing"}
-                </small>
-              </div>
-              <ul>
-                {p.benefits.map((v) => (
-                  <li key={v}>{v}</li>
-                ))}
-              </ul>
+        <div>
+          <div className="plan-top">
+            <h2>Plans</h2>
+            <button
+              type="button"
+              aria-label="Annual billing"
+              aria-pressed={annual}
+              onClick={() => toggle(!annual)}
+            >
+              Monthly <i aria-hidden="true" /> Annual
+            </button>
+          </div>
+          <div className="plan-choices">
+            {plans.map((p) => (
               <button
+                key={p.title}
                 type="button"
                 aria-label={"Choose " + p.title}
                 aria-pressed={p === selected}
                 onClick={() => pick(p)}
               >
-                {p === selected ? "Selected ✓" : "Choose " + p.title}
+                <i aria-hidden="true" />
+                <span>
+                  <strong>{p.title}</strong>
+                  <small>{p.benefits[0]}</small>
+                </span>
+                <span>
+                  <strong>${annual ? p.yearly : p.monthly}</strong> / mo
+                </span>
               </button>
-            </article>
-          ))}
+            ))}
+          </div>
         </div>
-        <div className="plan-total" aria-live="polite">
-          {selected.title} ·{" "}
-          {annual
-            ? "$" + selected.yearly * 12 + " per year"
-            : "$" + selected.monthly + " per month"}
+        <div className="plan-receipt">
+          <div className="plan-slip">
+            <header>
+              <b>Proof.</b>PLAN ESTIMATE
+            </header>
+            <ul key={selected.title + months}>
+              {selected.benefits.map((v) => (
+                <li key={v}>{v}</li>
+              ))}
+            </ul>
+            <div>
+              <span>
+                {months} × ${rate}
+              </span>
+              <span>${rate * months}</span>
+            </div>
+            <div className="plan-total" aria-live="polite">
+              {selected.title} · ${rate * months} per {annual ? "year" : "month"}
+            </div>
+            <footer>
+              {saving
+                ? annual
+                  ? "Annual savings · $" + saving
+                  : "Save $" + saving + " with annual billing"
+                : "No payment required"}
+            </footer>
+          </div>
         </div>
       </div>
     </section>

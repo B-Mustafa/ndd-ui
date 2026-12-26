@@ -19,6 +19,10 @@ NDD UI is an open-source collection of React components by [NDD Studio](https://
 
 | Component | What it does | Source |
 | --- | --- | --- |
+| [Rotor Field](https://ndd-ui.vercel.app/components/rotor-field) | A ring of folded blades follows the pointer and spins faster on a tap. | [rotor-field.tsx](registry/ui/rotor-field.tsx) |
+| [Latch Button](https://ndd-ui.vercel.app/components/latch-button) | A two-position rocker switch with a recessed lamp and a pressed state. | [latch-button.tsx](registry/ui/latch-button.tsx) |
+| [Detent Slider](https://ndd-ui.vercel.app/components/detent-slider) | A native range input with a graduated scale that rises around the selected value. | [detent-slider.tsx](registry/ui/detent-slider.tsx) |
+| [Fan Deck](https://ndd-ui.vercel.app/components/fan-deck) | Swipe a stack of cards, or use its buttons and arrow keys to navigate. | [fan-deck.tsx](registry/ui/fan-deck.tsx) |
 | [Type Tide](https://ndd-ui.vercel.app/components/type-tide) | Change letter weights in a wave across editable text. | [type-tide.tsx](registry/ui/type-tide.tsx) |
 | [Vinyl Dial](https://ndd-ui.vercel.app/components/vinyl-dial) | Adjust a value using a record player dial. | [vinyl-dial.tsx](registry/ui/vinyl-dial.tsx) |
 | [Split Flap](https://ndd-ui.vercel.app/components/split-flap) | Animate text on a split-flap departure board. | [split-flap.tsx](registry/ui/split-flap.tsx) |
@@ -62,9 +66,10 @@ The free [blocks](https://ndd-ui.vercel.app/blocks) and [templates](https://ndd-
 
 Try the [live gallery](https://ndd-ui.vercel.app/blocks) and copy any complete section as JSX or TSX. Each one works independently with React. Edit the data at the top of the file to customize it.
 
-- **Marketing** · [Poster hero](https://ndd-ui.vercel.app/blocks/poster-hero), [pricing plans](https://ndd-ui.vercel.app/blocks/pricing) and [FAQ accordion](https://ndd-ui.vercel.app/blocks/faq)
+- **Footers** · [Studio footer](https://ndd-ui.vercel.app/blocks/studio-footer) and [alpine footer](https://ndd-ui.vercel.app/blocks/alpine-footer)
+- **Marketing** · [Print archive](https://ndd-ui.vercel.app/blocks/print-index), [Poster hero](https://ndd-ui.vercel.app/blocks/poster-hero), [pricing plans](https://ndd-ui.vercel.app/blocks/pricing) and [FAQ accordion](https://ndd-ui.vercel.app/blocks/faq)
 - **Commerce** · [Product configurator](https://ndd-ui.vercel.app/blocks/key-studio) and [project estimator](https://ndd-ui.vercel.app/blocks/project-estimate)
-- **Application** · [Analytics feature tour](https://ndd-ui.vercel.app/blocks/feature-tour) and [team picker](https://ndd-ui.vercel.app/blocks/team)
+- **Application** · [Session planner](https://ndd-ui.vercel.app/blocks/session-planner), [Analytics feature tour](https://ndd-ui.vercel.app/blocks/feature-tour) and [team picker](https://ndd-ui.vercel.app/blocks/team)
 
 ## Use a component
 

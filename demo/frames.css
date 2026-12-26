@@ -1,5 +1,4 @@
 /* Homepage */
-.intro .wrap,
 .templates-heading,
 .live-tools,
 .live-caption,
@@ -14,39 +13,155 @@
   align-items: center;
   gap: 12px;
 }
-.intro .wrap,
 .templates-heading,
 .live-tools,
 .live-caption {
   justify-content: space-between;
   flex-wrap: wrap;
 }
+
+.intro {
+  overflow: clip;
+  isolation: isolate;
+}
 .intro .wrap {
-  padding-block: clamp(38px, 4.2vw, 78px) clamp(28px, 3.2vw, 58px);
-  align-items: flex-end;
-  gap: 22px;
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  align-items: center;
+  min-height: clamp(408px, 36vw, 620px);
+  padding-block: clamp(54px, 5.4vw, 98px);
+}
+.intro .lead-rotor {
+  position: absolute;
+  inset: 0;
+  width: 100% !important;
+  height: 100%;
+  aspect-ratio: auto !important;
+  z-index: -1;
 }
 .intro h1 {
-  font-size: clamp(36px, 4.1vw, 72px);
-  line-height: 1.08;
-  font-weight: 580;
-  letter-spacing: -0.065em;
-  margin: 0;
+  color: var(--fg);
+  font:
+    570 clamp(65px, 7.35vw, 119px) / 0.93 Inter,
+    Arial,
+    sans-serif;
+  letter-spacing: -0.085em;
+  margin: 0 0 0.3em -0.055em;
 }
 .intro h1 b {
   color: var(--brand);
+  font-weight: inherit;
 }
 .intro p {
-  margin: 12px 0 0;
+  max-width: min(38ch, 43vw);
+  margin: 0;
   color: var(--secondary);
-  font-size: clamp(15px, 1.2vw, 19px);
-  text-wrap: pretty;
-  line-height: 1.5;
+  font-size: clamp(15px, 1.27vw, 21px);
+  letter-spacing: -0.021em;
+  line-height: 1.45;
 }
 .intro .mast-actions {
-  margin: 0;
   flex-wrap: wrap;
   justify-content: start;
+}
+.rotor-credit,
+.rotor-credit a,
+.rotor-credit button {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.rotor-credit {
+  position: absolute;
+  right: 0;
+  bottom: 30px;
+  font-size: 13px;
+  color: var(--dim);
+}
+.rotor-credit a svg {
+  transform: rotate(-45deg);
+}
+.rotor-credit a:hover,
+.rotor-credit button:hover {
+  color: var(--fg);
+}
+.rotor-credit button {
+  border: 1px solid var(--line2);
+  width: 34px;
+  height: 34px;
+  justify-content: center;
+  border-radius: 50%;
+  background: var(--bar);
+  margin-left: 8px;
+}
+@media (min-width: 701px) {
+  #rotor-field:not(.framed) .view .inspector {
+    left: clamp(14px, 1.6vw, 30px);
+    right: auto;
+  }
+}
+#rotor-field .inspector.shown {
+  max-height: calc(100% - 64px);
+  overflow-y: auto;
+}
+@media (prefers-reduced-motion: reduce) {
+  .rotor-credit button {
+    display: none;
+  }
+}
+@media (max-width: 940px) {
+  .intro .wrap {
+    min-height: 0;
+    padding-block: 44px;
+  }
+  .intro h1 {
+    font-size: 7.8vw;
+  }
+
+  .rotor-credit {
+    bottom: 16px;
+  }
+}
+@media (max-width: 700px) {
+  .intro .wrap {
+    padding: 0 0 32px;
+    display: block;
+  }
+  .intro .lead-rotor {
+    position: relative;
+    max-width: 600px;
+    margin-inline: auto;
+    width: 100% !important;
+    height: clamp(214px, 61vw, 300px);
+    inset: auto;
+  }
+  .intro h1 {
+    font-size: clamp(41px, 12vw, 74px);
+    line-height: 0.97;
+    margin: 0 0 0.33em -0.04em;
+  }
+  .intro p {
+    max-width: 38ch;
+    font-size: clamp(14px, 3.55vw, 16px);
+  }
+  .intro .mast-actions {
+    margin-top: 19px;
+  }
+  .rotor-credit {
+    top: 16px;
+    right: 0;
+    bottom: auto;
+  }
+  .rotor-credit a {
+    font-size: 12px;
+    transform: rotate(-90deg);
+    transform-origin: right top;
+    position: absolute;
+    right: 27px;
+    top: 46px;
+    white-space: nowrap;
+  }
 }
 .filmstrip {
   justify-content: flex-start;
@@ -161,25 +276,7 @@
     grid-column: span 6;
   }
 }
-@media (max-width: 940px) {
-  .intro .wrap {
-    align-items: start;
-    flex-direction: column;
-  }
-}
 @media (max-width: 640px) {
-  .intro .wrap {
-    padding-block: 32px 26px;
-    gap: 17px;
-  }
-  .intro h1 {
-    font-size: clamp(29px, 8.4vw, 44px);
-  }
-  .intro p {
-    max-width: 35ch;
-    margin-top: 10px;
-    font-size: 14px;
-  }
   .index-search {
     flex: 1 0 100%;
   }
@@ -625,5 +722,44 @@
   .guide-links {
     gap: 12px;
     font-size: 0.8rem;
+  }
+}
+.sample-body.sample-rotor-field,
+.stage:has(.activeCanvas) .demo-rotor-field {
+  background: #101011;
+}
+.sample-body.sample-detent-slider,
+.stage .host.demo-detent-slider {
+  background: #c7c6c2;
+  color: #191917;
+}
+.sample-body.sample-latch-button,
+.stage .host.demo-latch-button {
+  background: repeating-linear-gradient(0deg, #bbbcbf 0 1px, #c6c7c9 1px 3px);
+}
+.sample-body.sample-fan-deck,
+.stage .host.demo-fan-deck {
+  background: #f2efe9;
+  color: #181818;
+}
+.sample-grid[data-set] .sample-body.sample-fan-deck {
+  min-height: 282px;
+}
+.sample-body.sample-fan-deck .ndd-deck {
+  margin: auto;
+}
+.block-controls .block-tabs {
+  row-gap: 5px;
+}
+@media (max-width: 650px) {
+  .block-controls .block-tabs {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: thin;
+    max-width: 100%;
+    padding-block: 3px;
+  }
+  .block-tabs button {
+    flex-shrink: 0;
   }
 }

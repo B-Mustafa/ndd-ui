@@ -55,7 +55,7 @@ export default function Example({ start = initial, onEdit = (_next = initial) =>
       >
         {Array.from({ length: 83 }, (_, i) => {
           const distance = i / 82 - peak / 100
-          const line = 3 + 19 * Math.exp(-distance * distance * 49)
+          const line = Number((3 + 19 * Math.exp(-distance * distance * 49)).toFixed(4))
           return (
             <path
               key={i}

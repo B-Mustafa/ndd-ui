@@ -1,4 +1,8 @@
 const paths = {
+  rotor:
+    '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3"/><path d="M12 3l3 8m6 1-8 3m-1 6-3-8m-6-1 8-3M6 5l5 4m8-3-4 5m3 8-5-4M5 18l4-5"/>',
+  ruler: '<path d="M2 15v-5m4 5V8m4 7V5m4 10V8m4 7v-5m4 5v-3M2 19h20"/>',
+  latch: '<rect x="2" y="5" width="20" height="14" rx="4"/><path d="M6 9h5m4 3h3"/>',
   mouse: '<rect x="5" y="2" width="14" height="20" rx="7"/><path d="M12 6v5"/>',
   zip: '<path d="M8 2v5l4 5 4-5V2M12 12v10M8 15h4m0 3h4M8 21h4"/><rect x="10" y="7" width="4" height="7" rx="1"/>',
   iris: '<circle cx="12" cy="12" r="10"/><path d="M7 3l5 9m5-9-5 9m10 0H12m5 9-5-9m-5 9 5-9M2 12h10"/>',
