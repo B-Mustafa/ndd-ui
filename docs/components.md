@@ -57,7 +57,7 @@ export function NextSlide() {
 
 Pass `step` to display the current slide or omit it for a simple action. Supply the visible label as children. The button responds to press, pointer hover and keyboard focus. In right-to-left layouts the arrows face left. The artwork is decorative, so include the step in your accessible label when it matters.
 
-Use `type="submit"` for a form. All six buttons default to `type="button"`, accept a native ref and respect reduced motion.
+Use `type="submit"` for a form. All NDD UI buttons default to `type="button"`, accept a native ref and respect reduced motion.
 
 ## Ribbon Button
 
@@ -453,7 +453,7 @@ export function RemoveDraft({ id }: { id: string }) {
   return (
     <DeleteButton
       key={id}
-      labels={{ idle: "Delete draft", success: "Draft deleted" }}
+      labels={{ idle: "Hold to delete draft", success: "Draft deleted" }}
       onDelete={async () => {
         const result = await fetch("/api/drafts/" + encodeURIComponent(id), { method: "DELETE" })
         if (!result.ok) throw new Error("Could not delete draft")
@@ -465,9 +465,11 @@ export function RemoveDraft({ id }: { id: string }) {
 
 The preview uses a delay and resets automatically. It never removes a file. In your app, connect `onDelete` to an authorized operation. For irreversible actions, present the button inside a confirmation dialog that identifies the item.
 
-The paper feeds through the shredder while the promise is pending. Resolution draws the check and locks the action. Rejection shows **Try again** and calls the optional `onError` handler. A second click cannot start another request while pending or after success. Use a new React `key` for each target. Set `resetAfter` in milliseconds only for repeatable demos.
+Hold with a mouse, touch, pen, Space or Enter. The fill takes 1.2 seconds by default. Pass `holdDuration` in milliseconds (400–10000) to adjust it. Release early, move off the button, leave the tab or press Escape to cancel. A click alone never invokes `onDelete`. For users who cannot sustain a press, provide a separate confirmation dialog in your app.
 
-Override any of the `idle`, `pending`, `success` and `error` labels. The button keeps its width across states and announces updates. Theme it with `--ndd-danger`, `--ndd-success`, `--ndd-space` and `--ndd-radius`. Reduced motion keeps each status visible without the animation.
+The paper feeds through the shredder while the promise is pending. Resolution draws the check and locks the action. Rejection shows **Hold to retry** and calls the optional `onError` handler. A second click cannot start another request while pending or after success. Use a new React `key` for each target. Set `resetAfter` in milliseconds only for repeatable demos.
+
+Override any of the `idle`, `pending`, `success` and `error` labels. The button keeps its width across states and announces updates. Theme it with `--ndd-danger`, `--ndd-success`, `--ndd-space` and `--ndd-radius`. Reduced motion keeps the duration indicator and removes the decorative animation.
 
 ## Hyperbeam
 
@@ -510,3 +512,96 @@ export function Horizon() {
 The flare travels around the solar rim while points of reflected light shimmer below the horizon. Set `color` to tint the glow and water together. Change `density` from 8 to 96 to adjust the stars and reflections.
 
 Speed runs from 0 to 3. Pass `paused` for a static poster or wire it to a pause button. The canvas also stops when offscreen, in a hidden tab or under reduced motion. Use `className` or `style` to override the 16:9 aspect ratio.
+
+## Zip Button
+
+```tsx
+"use client"
+import { useId, useState } from "react"
+import { ZipButton } from "@/components/ui/zip-button"
+
+export function Files() {
+  const [open, setOpen] = useState(false)
+  const id = useId()
+  return <>
+    <ZipButton open={open} aria-controls={id} onClick={() => setOpen(!open)} />
+    <div id={id} hidden={!open}>palette.txt · notes.md</div>
+  </>
+}
+```
+
+Pass the same boolean to the zipper and the content it reveals. The pull moves as the seam opens and closes. Supply children for your own label. The button exposes `aria-expanded` and defaults to `type="button"`.
+
+## Iris Button
+
+```tsx
+"use client"
+import { useState } from "react"
+import { IrisButton } from "@/components/ui/iris-button"
+
+export function Amount() {
+  const [show, setShow] = useState(false)
+  return <>
+    <IrisButton revealed={show} onClick={() => setShow(!show)}>Show amount</IrisButton>
+    <output>{show ? "$127" : "•••"}</output>
+  </>
+}
+```
+
+Use `revealed` to drive the lens and the visible value together. Keep a stable accessible name for this toggle. Only render data the viewer already has permission to see. The hidden state is a visual mask.
+
+## Launch Button
+
+```tsx
+"use client"
+import { useState } from "react"
+import { LaunchButton, type LaunchButtonProps } from "@/components/ui/launch-button"
+
+export function Publish({ publish }: { publish: () => Promise<void> }) {
+  const [status, setStatus] = useState<LaunchButtonProps["status"]>("idle")
+  return <LaunchButton status={status} onClick={async () => {
+    setStatus("launching")
+    try {
+      await publish()
+      setStatus("done")
+    } catch {
+      setStatus("error")
+    }
+  }} />
+}
+```
+
+The preview simulates a flight. Use your operation to set `status`. The button suppresses another click while launching and announces the result. The parent can leave success visible, disable the action or reset it.
+
+## Polar Veil
+
+```tsx
+import { PolarVeil } from "@/components/ui/polar-veil"
+export function Sky() {
+  return <PolarVeil color="#45edb5" density={48} speed={0.8} />
+}
+```
+
+The front curtain takes your accent color. A second curtain moves behind it. Increase density for finer shafts of light and more stars. Set `paused` to freeze the sky. The canvas stops when hidden, offscreen or under reduced motion.
+
+## Keyscape
+
+```tsx
+import { Keyscape } from "@/components/ui/keyscape"
+export function Surface() {
+  return <Keyscape color="#7b74ff" density={48} speed={0.8} />
+}
+```
+
+Move the pointer to shift the crest of the tile wave. Density controls how many tiles fit across the surface. Use `speed` from 0 to 3, `density` from 8 to 96 and `paused` for a static frame. The effect also pauses when offscreen, hidden or under reduced motion.
+
+## Ripple Glass
+
+```tsx
+import { RippleGlass } from "@/components/ui/ripple-glass"
+export function Lens() {
+  return <RippleGlass color="#ee5894" density={48} speed={0.8} />
+}
+```
+
+Move the pointer to steer the lens. Density changes the spacing between rings. The effect uses a small internal canvas to limit per-frame work. Control the rate with `speed` and use `paused` for a still image. The canvas also stops when hidden, offscreen or under reduced motion.

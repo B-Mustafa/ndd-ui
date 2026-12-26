@@ -14,6 +14,10 @@ const raw = import.meta.glob<string>(
     "../registry/ui/*.tsx",
     "./examples/portfolio.tsx",
     "./examples/launch.tsx",
+    "./examples/poster-hero.tsx",
+    "./examples/key-studio.tsx",
+    "./examples/feature-tour.tsx",
+    "./examples/project-estimate.tsx",
     "./examples/faq.tsx",
     "./examples/team.tsx",
     "./examples/pricing.tsx",
@@ -28,6 +32,10 @@ const rawJsx = import.meta.glob<string>(
     "../registry/ui/*.tsx",
     "./examples/portfolio.tsx",
     "./examples/launch.tsx",
+    "./examples/poster-hero.tsx",
+    "./examples/key-studio.tsx",
+    "./examples/feature-tour.tsx",
+    "./examples/project-estimate.tsx",
     "./examples/faq.tsx",
     "./examples/team.tsx",
     "./examples/pricing.tsx",
@@ -138,6 +146,84 @@ function Tile({ item }: { item: Entry }) {
       </a>
       <Save item={item} />
     </article>
+  )
+}
+
+const categories = {
+  All: items.filter((item) => item.group === "blocks"),
+  Marketing: items.filter((item) => ["poster-hero", "pricing", "faq"].includes(item.id)),
+  Commerce: items.filter((item) => ["key-studio", "project-estimate"].includes(item.id)),
+  Application: items.filter((item) => ["feature-tour", "team"].includes(item.id)),
+}
+function PageBlocks() {
+  const [category, filter] = useState<keyof typeof categories>("All")
+  const language = useLanguage()
+  const [copying, copy] = useState("")
+  async function copyBlock(item: Entry) {
+    const path = "./examples/" + item.id + ".tsx"
+    const load = language.value === "jsx" ? rawJsx : raw
+    copy(item.id)
+    try {
+      const source = await load[path]()
+      await navigator.clipboard.writeText(source)
+      notice(item.label + " copied · " + language.value.toUpperCase())
+    } catch {
+      notice("Open Code to select the source manually.")
+    } finally {
+      copy("")
+    }
+  }
+  return (
+    <div className="page-blocks">
+      <div className="block-controls">
+        <div role="group" aria-label="Filter blocks" className="block-tabs">
+          {(Object.keys(categories) as Array<keyof typeof categories>).map((key) => (
+            <button
+              type="button"
+              key={key}
+              aria-pressed={category === key}
+              onClick={() => filter(key)}
+            >
+              {key}
+              <span>{categories[key].length}</span>
+            </button>
+          ))}
+        </div>
+        <LanguagePicker {...language} />
+      </div>
+      {categories.All.map((item) => (
+        <article
+          key={item.id}
+          className="block-card"
+          hidden={!categories[category].includes(item)}
+          aria-label={item.label}
+        >
+          <div className="block-bar">
+            <a className="block-title" href={item.path}>
+              {item.label}
+              <Icon name="arrow" size={16} />
+            </a>
+            <Save item={item} />
+            <a
+              href={item.path + "?view=source&lang=" + language.value}
+              aria-label={"View " + item.label + " source"}
+            >
+              <Icon name="code" size={18} /> <span>Code</span>
+            </a>
+            <button
+              type="button"
+              aria-label={"Copy " + item.label + " " + language.value.toUpperCase()}
+              disabled={!!copying}
+              onClick={() => copyBlock(item)}
+            >
+              <Icon name="copy" size={16} />{" "}
+              <span>{copying === item.id ? "Copying…" : "Copy"}</span>
+            </button>
+          </div>
+          <Example item={item} />
+        </article>
+      ))}
+    </div>
   )
 }
 
@@ -603,6 +689,7 @@ export function Playground({ only, collection }: { only?: string; collection?: s
     const id = only || "silk-field"
     setCustom({ [id]: settingsFromUrl(window.location.search, effectColors[id]) })
   }, [only])
+  if (collection === "blocks") return <PageBlocks />
   if (collection === "templates")
     return (
       <>

@@ -4,6 +4,12 @@ import { act } from "react"
 import { renderToStaticMarkup } from "react-dom/server"
 import { JSDOM } from "jsdom"
 import FAQ from "../demo/examples/faq"
+import KeyStudio from "../demo/examples/key-studio"
+import PosterHero from "../demo/examples/poster-hero"
+import ProjectEstimate from "../demo/examples/project-estimate"
+import FeatureTour from "../demo/examples/feature-tour"
+import Pricing from "../demo/examples/pricing"
+import TeamPicker from "../demo/examples/team"
 import Chart from "../demo/samples/motion-tabs"
 import { FlipCard } from "../registry/ui/flip-card"
 import { TypeTide } from "../registry/ui/type-tide"
@@ -140,7 +146,7 @@ test("the FAQ connects its controls, opens one answer and can close all answers"
   act(() => root.render(<FAQ />))
   const triggers = [...host.querySelectorAll("button")]
   const panels = [...host.querySelectorAll<HTMLElement>('[role="region"]')]
-  assert.equal(triggers.length, 3)
+  assert.equal(triggers.length, 4)
   function check(index: number) {
     triggers.forEach((b, i) => {
       assert.equal(b.getAttribute("aria-controls"), panels[i].id)
@@ -274,4 +280,61 @@ test("Vinyl preview starts on request, ramps the gain, pauses and releases its a
   await act(async () => button.click())
   act(() => root.render(null))
   assert.deepEqual([opened, closed], [1, 1])
+})
+
+test("workshop details, metric selection and daily totals update independently", async (t) => {
+  const { root, host } = await setup(t)
+  act(() =>
+    root.render(
+      <>
+        <PosterHero />
+        <FeatureTour />
+      </>,
+    ),
+  )
+  const click = (selector: string) =>
+    act(() => host.querySelector<HTMLButtonElement>(selector)!.click())
+  click(".fc-more")
+  assert.equal(host.querySelector(".fc-more")!.getAttribute("aria-expanded"), "true")
+  click('[aria-label="Next workshop"]')
+  assert.equal(host.querySelector(".fc-more")!.getAttribute("aria-expanded"), "false")
+  assert.equal(host.querySelector("h2")!.textContent, "SoftType")
+  click(".ft-tabs button:nth-child(2)")
+  assert.equal(host.querySelector(".ft-number")!.textContent, "507")
+  click(".ft-bars button")
+  assert.equal(host.querySelector(".ft-number")!.textContent, "51")
+  click(".ft-bars button")
+  assert.equal(host.querySelector(".ft-number")!.textContent, "507")
+})
+
+test("configurator, estimate download, annual pricing and team reset use current selections", async (t) => {
+  const { root, host } = await setup(t)
+  act(() =>
+    root.render(
+      <>
+        <KeyStudio />
+        <ProjectEstimate />
+        <Pricing />
+        <TeamPicker />
+      </>,
+    ),
+  )
+  const click = (selector: string) => act(() => host.querySelector<HTMLElement>(selector)!.click())
+  click(".kit button[aria-label=Blueberry]")
+  click(".kit-switches button:nth-child(2)")
+  assert.equal(host.querySelector(".kit [aria-live]")!.textContent, "$129")
+  click(".scope-form input")
+  assert.equal(host.querySelector("output")!.textContent, "$1,550")
+  const download = host.querySelector("a[download]")!
+  assert.match(
+    decodeURIComponent(download.getAttribute("href")!),
+    /Visual identity.*\$650[\s\S]*\$1,550/,
+  )
+  click('[aria-label="Annual billing"]')
+  click('[aria-label="Choose Agency"]')
+  assert.match(host.querySelector(".plan-total")!.textContent!, /Agency · \$540 per year/)
+  click(".tp-list button")
+  assert.equal(host.querySelector(".tp-crew [aria-live]")!.textContent, "1 of 4 selected")
+  click(".tp-crew button:not(.tp-list button)")
+  assert.equal(host.querySelector(".tp-crew [aria-live]")!.textContent, "0 of 4 selected")
 })

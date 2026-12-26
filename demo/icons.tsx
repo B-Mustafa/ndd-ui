@@ -1,4 +1,12 @@
 const paths = {
+  zip: '<path d="M8 2v5l4 5 4-5V2M12 12v10M8 15h4m0 3h4M8 21h4"/><rect x="10" y="7" width="4" height="7" rx="1"/>',
+  iris: '<circle cx="12" cy="12" r="10"/><path d="M7 3l5 9m5-9-5 9m10 0H12m5 9-5-9m-5 9 5-9M2 12h10"/>',
+  rocket:
+    '<path d="M7 13C8 7 14 2 21 3q1 9-10 14zM7 12l-4-1 5-5h3m1 11 1 4 5-5v-4M7 17l-4 4m1-5-2 2m6 2-2 2"/><circle cx="15" cy="9" r="2"/>',
+  polar: '<path d="M2 8c8 0 10 9 20-4M2 13c8-6 13 6 20-6M2 21l6-6 3 3 5-6 6 9"/>',
+  keys: '<path d="m2 8 10-6 10 6-10 6zM2 8v8l10 6 10-6V8M12 14v8M7 5l10 6v8M7 19v-8l10-6"/>',
+  ripple:
+    '<ellipse cx="12" cy="14" rx="10" ry="6"/><ellipse cx="12" cy="13" rx="6" ry="3"/><path d="M12 2v4"/>',
   shred:
     '<path d="M6 12V3h9l3 3v6M9 8h4M6 16v4m4-4v6m4-6v4m4-4v6"/><rect x="2" y="12" width="20" height="4" rx="1"/>',
   beam: '<circle cx="12" cy="12" r="3.5"/><path d="M12 2v4m7-1-3 3m6 4h-4m1 7-3-3m-4 6v-4m-7 1 3-3M2 12h4M5 5l3 3"/>',

@@ -242,7 +242,7 @@ test("the built client hydrates, opens navigation and updates playground code", 
   )
   input.dispatchEvent(new window.Event("input", { bubbles: true }))
   await waitFor(() =>
-    doc.querySelector("#matches [role=option]")?.textContent.includes("Pricing toggle"),
+    doc.querySelector("#matches [role=option]")?.textContent.includes("Pricing plans"),
   )
   doc.querySelector("#command button[aria-label='Close search']").click()
   await waitFor(() => !doc.querySelector("#command[open]"))
@@ -317,13 +317,13 @@ test("the built client hydrates, opens navigation and updates playground code", 
   doc.querySelector(".sample-split-flap button").click()
   await waitFor(() => doc.querySelector(".sample-split-flap").textContent.includes("LISBON"))
   filter("Backgrounds")
-  await waitFor(() => doc.querySelectorAll(".sample-grid canvas").length === 9)
+  await waitFor(() => doc.querySelectorAll(".sample-grid canvas").length === 12)
   filter("Interface")
   await waitFor(() => doc.querySelector(".sample-stepper"))
   assert.equal(doc.querySelectorAll(".sample-grid canvas").length, 0)
   filter("Buttons")
   await waitFor(() => doc.querySelector(".sample-relay-button button"))
-  assert.equal(doc.querySelectorAll('.sample-grid[data-set="Buttons"] article').length, 7)
+  assert.equal(doc.querySelectorAll('.sample-grid[data-set="Buttons"] article').length, 10)
   doc.querySelector(".sample-relay-button button").click()
   await waitFor(() => doc.querySelector(".sample-relay-button button").textContent.includes("02"))
   doc.querySelector(".sample-ribbon-button button").click()
@@ -366,11 +366,15 @@ test("the built client hydrates, opens navigation and updates playground code", 
 })
 test("each free example has a live demo, source and a listing", () => {
   for (const group of ["blocks", "templates"]) {
-    const links = pages.get("/" + group).querySelectorAll(".tile a")
-    assert.equal(links.length, group === "blocks" ? 3 : 2)
+    const links = pages
+      .get("/" + group)
+      .querySelectorAll(group === "blocks" ? ".block-title" : ".tile a")
+    assert.equal(links.length, group === "blocks" ? 7 : 2)
     for (const a of links) {
       const doc = pages.get(new URL(a.href).pathname)
-      assert.ok(doc.querySelector(".stage .host button,.stage .host summary"))
+      assert.ok(
+        doc.querySelector(".stage .host button,.stage .host summary,.stage .host a[download]"),
+      )
       assert.match(doc.querySelector("article a").href, /demo\/examples\/.+\.tsx$/)
     }
   }

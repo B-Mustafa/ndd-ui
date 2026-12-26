@@ -1,6 +1,6 @@
 # Customize a preview
 
-Open [Hyperbeam](https://ndd-ui.vercel.app/components/hyperbeam), [Melt Gradient](https://ndd-ui.vercel.app/components/melt-gradient), [Eclipse](https://ndd-ui.vercel.app/components/eclipse), [Contour Knot](https://ndd-ui.vercel.app/components/contour-knot), [Silk Field](https://ndd-ui.vercel.app/components/silk-field), [Dot Terrain](https://ndd-ui.vercel.app/components/dot-terrain), [Orbit](https://ndd-ui.vercel.app/components/orbit), [Prism Fold](https://ndd-ui.vercel.app/components/prism-fold) or [Light Trails](https://ndd-ui.vercel.app/components/light-trails). On narrow screens, the sliders button opens the controls.
+Open [Polar Veil](https://ndd-ui.vercel.app/components/polar-veil), [Keyscape](https://ndd-ui.vercel.app/components/keyscape), [Ripple Glass](https://ndd-ui.vercel.app/components/ripple-glass), [Hyperbeam](https://ndd-ui.vercel.app/components/hyperbeam), [Melt Gradient](https://ndd-ui.vercel.app/components/melt-gradient), [Eclipse](https://ndd-ui.vercel.app/components/eclipse), [Contour Knot](https://ndd-ui.vercel.app/components/contour-knot), [Silk Field](https://ndd-ui.vercel.app/components/silk-field), [Dot Terrain](https://ndd-ui.vercel.app/components/dot-terrain), [Orbit](https://ndd-ui.vercel.app/components/orbit), [Prism Fold](https://ndd-ui.vercel.app/components/prism-fold) or [Light Trails](https://ndd-ui.vercel.app/components/light-trails). On narrow screens, the sliders button opens the controls.
 
 ## Tune the motion
 

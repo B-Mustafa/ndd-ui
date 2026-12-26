@@ -10,12 +10,18 @@ import TabsDemo from "./samples/motion-tabs"
 import { Hyperbeam } from "../registry/ui/hyperbeam"
 import { MeltGradient } from "../registry/ui/melt-gradient"
 import { Eclipse } from "../registry/ui/eclipse"
+import { PolarVeil } from "../registry/ui/polar-veil"
+import { Keyscape } from "../registry/ui/keyscape"
+import { RippleGlass } from "../registry/ui/ripple-glass"
 import { SilkField } from "../registry/ui/silk-field"
 import { DotTerrain } from "../registry/ui/dot-terrain"
 import { Orbit } from "../registry/ui/orbit"
 import { LightTrails } from "../registry/ui/light-trails"
 import FlipCardDemo from "./samples/flip-card"
 import DeleteButtonDemo from "./samples/delete-button"
+import ZipButtonDemo from "./samples/zip-button"
+import IrisButtonDemo from "./samples/iris-button"
+import LaunchButtonDemo from "./samples/launch-button"
 import RelayButtonDemo from "./samples/relay-button"
 import RibbonButtonDemo from "./samples/ribbon-button"
 import CarbonCopyDemo from "./samples/carbon-copy"
@@ -23,6 +29,10 @@ import PixelHeartDemo from "./samples/pixel-heart"
 import TapeButtonDemo from "./samples/tape-button"
 import GlowButtonDemo from "./samples/glow-button"
 import SectionMenuDemo from "./samples/section-menu"
+import PosterHero from "./examples/poster-hero"
+import KeyStudio from "./examples/key-studio"
+import FeatureTour from "./examples/feature-tour"
+import ProjectEstimate from "./examples/project-estimate"
 import Pricing from "./examples/pricing"
 import Faq from "./examples/faq"
 import Team from "./examples/team"
@@ -35,6 +45,9 @@ export const effects: Partial<Record<string, typeof SilkField>> = {
   hyperbeam: Hyperbeam,
   "melt-gradient": MeltGradient,
   eclipse: Eclipse,
+  "polar-veil": PolarVeil,
+  keyscape: Keyscape,
+  "ripple-glass": RippleGlass,
   "silk-field": SilkField,
   "dot-terrain": DotTerrain,
   orbit: Orbit,
@@ -46,6 +59,9 @@ const examples: Partial<Record<string, () => React.JSX.Element>> = {
   "vinyl-dial": VinylDialDemo,
   stepper: StepperDemo,
   "delete-button": DeleteButtonDemo,
+  "zip-button": ZipButtonDemo,
+  "iris-button": IrisButtonDemo,
+  "launch-button": LaunchButtonDemo,
   "relay-button": RelayButtonDemo,
   "ribbon-button": RibbonButtonDemo,
   "carbon-copy": CarbonCopyDemo,
@@ -56,6 +72,10 @@ const examples: Partial<Record<string, () => React.JSX.Element>> = {
   "section-menu": SectionMenuDemo,
   "compare-slider": CompareDemo,
   "motion-tabs": TabsDemo,
+  "poster-hero": PosterHero,
+  "key-studio": KeyStudio,
+  "feature-tour": FeatureTour,
+  "project-estimate": ProjectEstimate,
   pricing: Pricing,
   faq: Faq,
   team: Team,

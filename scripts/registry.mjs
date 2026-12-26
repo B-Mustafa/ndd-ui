@@ -15,7 +15,17 @@ const outputs = new Map([
 
 // Fail review builds on unexpected examples, including accidental private ZIP exports.
 if (check) {
-  const allowed = ["faq.tsx", "launch.tsx", "portfolio.tsx", "pricing.tsx", "team.tsx"]
+  const allowed = [
+    "project-estimate.tsx",
+    "feature-tour.tsx",
+    "key-studio.tsx",
+    "poster-hero.tsx",
+    "faq.tsx",
+    "launch.tsx",
+    "portfolio.tsx",
+    "pricing.tsx",
+    "team.tsx",
+  ]
   const examples = await readdir(join(root, "demo/examples"))
   for (const file of examples)
     if (!allowed.includes(file))

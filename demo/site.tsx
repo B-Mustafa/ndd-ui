@@ -74,6 +74,12 @@ export const pages: Page[] = [
         hyperbeam: "animated light tunnel",
         "melt-gradient": "animated gradient background",
         eclipse: "animated eclipse background",
+        "zip-button": "animated zipper toggle",
+        "iris-button": "animated reveal button",
+        "launch-button": "animated launch button",
+        "polar-veil": "animated aurora background",
+        keyscape: "interactive isometric background",
+        "ripple-glass": "interactive liquid gradient",
         "silk-field": "animated background",
         "relay-button": "animated next button",
         "ribbon-button": "animated bookmark toggle",
@@ -169,6 +175,7 @@ function Main({ page }: { page: Page }) {
         <div className="reader example-guide">
           <article>
             <h2>Use this {item.group === "blocks" ? "block" : "template"}</h2>
+            {item.group === "blocks" && <p>{blockGuide[item.id]}</p>}
             <p>
               Choose Code and copy the complete example into{" "}
               <code data-lang="tsx">{item.id}.tsx</code>
@@ -323,6 +330,21 @@ function Metadata({ page, preview }: { page: Page; preview: boolean }) {
       )}
     </>
   )
+}
+
+const blockGuide: Record<string, string> = {
+  "poster-hero":
+    "Edit events to replace the dates, workshop details and ink colors. The artwork is drawn inside the file.",
+  "key-studio":
+    "Set finishes and prices in the example. The bag is a local selection. Connect it to your own cart to accept orders.",
+  "feature-tour":
+    "Replace the sample arrays with seven daily values per metric. Select a day twice to return to the weekly total.",
+  "project-estimate":
+    "Set your own sample rates in options and services. The brief downloads locally as a text file.",
+  team: "Edit the people array and use the selected names to populate your own invitation flow. This preview sends no invitations.",
+  pricing:
+    "Edit plans to set your own rates. The selection updates the summary locally and does not collect payment.",
+  faq: "Replace the answers list with your questions. The accordion associates every answer with its trigger.",
 }
 
 export function render(template: string, path: string, preview = false) {

@@ -17,6 +17,9 @@ import { SectionMenu } from "../registry/ui/section-menu"
 import { Hyperbeam } from "../registry/ui/hyperbeam"
 import { MeltGradient } from "../registry/ui/melt-gradient"
 import { Eclipse } from "../registry/ui/eclipse"
+import { PolarVeil } from "../registry/ui/polar-veil"
+import { Keyscape } from "../registry/ui/keyscape"
+import { RippleGlass } from "../registry/ui/ripple-glass"
 import { SilkField } from "../registry/ui/silk-field"
 import { GlowButton } from "../registry/ui/glow-button"
 
@@ -125,6 +128,9 @@ for (const Effect of [
   Hyperbeam,
   MeltGradient,
   Eclipse,
+  PolarVeil,
+  Keyscape,
+  RippleGlass,
   SilkField,
   DotTerrain,
   Orbit,
@@ -140,6 +146,18 @@ for (const Effect of [
       observers = 0
     const ctx = {
       setTransform() {},
+      transform() {},
+      closePath() {},
+      getImageData() {
+        return { data: new Uint8ClampedArray(256 * 4) }
+      },
+      createImageData(width: number, height: number) {
+        return { width, height, data: new Uint8ClampedArray(width * height * 4) }
+      },
+      putImageData() {},
+      drawImage() {
+        strokes++
+      },
       clearRect() {},
       beginPath() {},
       save() {},

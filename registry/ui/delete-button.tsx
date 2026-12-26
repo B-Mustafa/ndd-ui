@@ -23,13 +23,23 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 */
-import { forwardRef, useEffect, useRef, useState, type ComponentPropsWithoutRef } from "react"
+import {
+  forwardRef,
+  useEffect,
+  useRef,
+  useState,
+  useId,
+  type ComponentPropsWithoutRef,
+  type CSSProperties,
+} from "react"
 
 type Phase = "idle" | "pending" | "success" | "error"
 export type DeleteButtonProps = Omit<
   ComponentPropsWithoutRef<"button">,
   "children" | "type" | "onClick" | "onError"
 > & {
+  /** Milliseconds to hold before committing, clamped to 400–10000. */
+  holdDuration?: number
   /** Resolve only after deletion. Reject on failure to allow a retry. */
   onDelete: () => Promise<void>
   onError?: (reason: unknown) => void
@@ -37,18 +47,26 @@ export type DeleteButtonProps = Omit<
   /** Leave unset to keep a completed action locked. Use a new key for a different item. */
   resetAfter?: number
 }
-const words = { idle: "Delete file", pending: "Deleting…", success: "Deleted", error: "Try again" }
+const words = {
+  idle: "Hold to delete",
+  pending: "Deleting…",
+  success: "Deleted",
+  error: "Hold to retry",
+}
 const rules = `
 .ndd-delete {
-  --surface: var(--ndd-danger, #c42630);
+  --surface: #351f27;
+  --fill: var(--ndd-danger, #c62132);
+  isolation:isolate;
+  touch-action:none; user-select:none; -webkit-user-select:none; -webkit-touch-callout:none;
   box-sizing: border-box;
   position: relative;
   display: inline-flex;
   justify-content: center;
   align-items: center;
-  gap: .75em;
+  gap: .7em;
   padding: var(--ndd-space, .78em) 1.4em;
-  min-height: 52px;
+  min-height: 56px;
   border: 1px solid #450b123d;
   border-radius: var(--ndd-radius, .9em);
   background: linear-gradient(170deg, #ffffff12, transparent 56%, #20040914), var(--surface);
@@ -63,6 +81,17 @@ const rules = `
   overflow: hidden;
   outline-offset: 6px;
 }
+.ndd-delete::before {
+  content:""; position:absolute; inset:0; z-index:-1;
+  background:var(--fill); border-right:2px solid #ffada5;
+  transform-origin:left; transform:scaleX(0);
+}
+.ndd-delete[data-holding=true]::before {
+  animation:ndd-confirm var(--hold-time) linear forwards;
+}
+@keyframes ndd-confirm { to { transform:scaleX(1) } }
+.ndd-delete:is([data-phase=idle],[data-phase=error]) .ndd-delete-slot { fill:var(--fill) }
+.ndd-delete[data-holding=true] .ndd-delete-page { transform:translateY(2px) }
 .ndd-delete:disabled { opacity:.5; cursor:not-allowed }
 .ndd-delete[data-phase=success] { --surface: var(--ndd-success, #107253); cursor:default }
 .ndd-delete[data-phase=pending] { --surface: #322d33; cursor:progress }
@@ -80,9 +109,13 @@ const rules = `
 .ndd-delete[data-phase=pending] .ndd-strips { opacity:1 }
 @media (prefers-reduced-motion: no-preference) {
   .ndd-delete { transition:transform .2s, box-shadow .2s, background-color .28s }
+  .ndd-delete[data-holding=true]::before {
+    background:repeating-linear-gradient(-50deg,#ffffff11 0 7px,transparent 7px 14px), var(--fill);
+    box-shadow:inset -8px 0 14px #ffb4a450;
+  }
   .ndd-delete:enabled[aria-disabled=false]:active { transform:translateY(2px) scale(.98) }
   .ndd-delete .ndd-delete-page { transition:transform .3s cubic-bezier(.2,.95,.38,1.5) }
-  .ndd-delete[data-phase=idle]:enabled:is(:hover,:focus-visible) .ndd-delete-page {
+  .ndd-delete[data-phase=idle][data-holding=false]:enabled:is(:hover,:focus-visible) .ndd-delete-page {
     transform:translate(0,-3px) rotate(-11deg)
   }
   .ndd-delete[data-phase=pending] .ndd-delete-page { animation: ndd-feed 1s ease infinite }
@@ -113,18 +146,70 @@ const rules = `
 `
 
 export const DeleteButton = forwardRef<HTMLButtonElement, DeleteButtonProps>(function DeleteButton(
-  { onDelete, onError, labels, resetAfter, className = "", disabled, ...props },
+  {
+    onDelete,
+    onError,
+    labels,
+    resetAfter,
+    holdDuration = 1200,
+    className = "",
+    disabled,
+    style,
+    ...props
+  },
   ref,
 ) {
   const [phase, setPhase] = useState<Phase>("idle")
+  const [holding, setHolding] = useState(false)
+  const hint = useId()
+  const duration = Number.isFinite(holdDuration)
+    ? Math.min(10000, Math.max(400, holdDuration))
+    : 1200
+  const press = useRef<{ input: number | string; timer: ReturnType<typeof setTimeout> } | null>(
+    null,
+  )
   const locked = useRef(false)
   const active = useRef(true)
+  function cancel(input?: number | string) {
+    if (!press.current || (input !== undefined && input !== press.current.input)) return
+    clearTimeout(press.current.timer)
+    press.current = null
+    if (active.current) setHolding(false)
+  }
+
   useEffect(() => {
     active.current = true
+    const stop = () => cancel()
+    const escape = (e: KeyboardEvent) => {
+      if (e.key === "Escape") cancel()
+    }
+    window.addEventListener("blur", stop)
+    window.addEventListener("keydown", escape)
+    document.addEventListener("visibilitychange", stop)
     return () => {
       active.current = false
+      cancel()
+      window.removeEventListener("blur", stop)
+      window.removeEventListener("keydown", escape)
+      document.removeEventListener("visibilitychange", stop)
     }
   }, [])
+  useEffect(() => {
+    cancel()
+  }, [disabled, duration])
+
+  function begin(input: number | string) {
+    if (disabled || press.current || locked.current) return
+    setHolding(true)
+    press.current = {
+      input,
+      timer: setTimeout(() => {
+        if (!press.current || !active.current) return
+        cancel()
+        if (!document.hidden) void remove()
+      }, duration),
+    }
+  }
   useEffect(() => {
     if (phase !== "success" || !resetAfter || resetAfter <= 0 || !Number.isFinite(resetAfter))
       return
@@ -157,7 +242,66 @@ export const DeleteButton = forwardRef<HTMLButtonElement, DeleteButtonProps>(fun
         {...props}
         ref={ref}
         type="button"
-        onClick={remove}
+        aria-describedby={[props["aria-describedby"], hint].filter(Boolean).join(" ")}
+        style={{ ...style, "--hold-time": duration + "ms" } as CSSProperties}
+        data-holding={holding}
+        onContextMenu={(e) => {
+          props.onContextMenu?.(e)
+          e.preventDefault()
+        }}
+        onPointerDown={(e) => {
+          props.onPointerDown?.(e)
+          if (
+            e.defaultPrevented ||
+            e.button !== 0 ||
+            e.isPrimary === false ||
+            disabled ||
+            locked.current ||
+            press.current
+          )
+            return
+          e.currentTarget.focus({ preventScroll: true })
+          e.currentTarget.setPointerCapture(e.pointerId)
+          begin(e.pointerId)
+        }}
+        onPointerMove={(e) => {
+          props.onPointerMove?.(e)
+          if (press.current?.input !== e.pointerId) return
+          const box = e.currentTarget.getBoundingClientRect()
+          if (
+            e.clientX < box.left ||
+            e.clientX > box.right ||
+            e.clientY < box.top ||
+            e.clientY > box.bottom
+          )
+            cancel(e.pointerId)
+        }}
+        onPointerUp={(e) => {
+          cancel(e.pointerId)
+          props.onPointerUp?.(e)
+        }}
+        onPointerCancel={(e) => {
+          cancel(e.pointerId)
+          props.onPointerCancel?.(e)
+        }}
+        onLostPointerCapture={(e) => {
+          cancel(e.pointerId)
+          props.onLostPointerCapture?.(e)
+        }}
+        onBlur={(e) => {
+          cancel()
+          props.onBlur?.(e)
+        }}
+        onKeyDown={(e) => {
+          props.onKeyDown?.(e)
+          if (e.defaultPrevented || (e.key !== " " && e.key !== "Enter")) return
+          e.preventDefault()
+          if (!e.repeat) begin(e.key)
+        }}
+        onKeyUp={(e) => {
+          cancel(e.key)
+          props.onKeyUp?.(e)
+        }}
         disabled={disabled}
         aria-disabled={!!disabled || phase === "pending" || phase === "success"}
         aria-busy={phase === "pending"}
@@ -221,6 +365,10 @@ export const DeleteButton = forwardRef<HTMLButtonElement, DeleteButtonProps>(fun
           ))}
         </span>
       </button>
+      <span id={hint} hidden>
+        Hold the button, Space or Enter for {duration / 1000} seconds. Release early or press Escape
+        to cancel.
+      </span>
     </>
   )
 })

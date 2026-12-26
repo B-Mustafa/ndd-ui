@@ -11,25 +11,21 @@ import { variables, themeQuery, type Design } from "./theme"
 
 const byId = (id: string) => items.find((item) => item.id === id)!
 const featured = [
-  "hyperbeam",
-  "vinyl-dial",
+  "polar-veil",
   "delete-button",
-  "melt-gradient",
-  "eclipse",
-  "type-tide",
+  "launch-button",
+  "keyscape",
+  "ripple-glass",
+  "zip-button",
 ]
-const picks = [
-  "silk-field",
-  "type-tide",
-  "hyperbeam",
-  "vinyl-dial",
-  "melt-gradient",
-  "delete-button",
-]
+const picks = ["silk-field", "type-tide", "hyperbeam", "vinyl-dial", "polar-veil", "delete-button"]
 export const effectColors: Record<string, string> = {
   hyperbeam: "#627aff",
   "melt-gradient": "#ff5077",
   eclipse: "#ff7838",
+  "polar-veil": "#45edb5",
+  keyscape: "#7b74ff",
+  "ripple-glass": "#ee5894",
   "silk-field": "#ff8618",
   "contour-knot": "#c2a4ff",
   "dot-terrain": "#6af8c6",
@@ -222,7 +218,14 @@ function Shelf() {
   )
 }
 
-const blocks = ["team", "pricing", "faq"].map(byId)
+const blocks = [
+  "poster-hero",
+  "pricing",
+  "key-studio",
+  "project-estimate",
+  "feature-tour",
+  "faq",
+].map(byId)
 function Blocks() {
   const [selected, pick] = useState(blocks[0])
   return (
@@ -231,7 +234,7 @@ function Blocks() {
         <h2 className="home-title" id="blocks-name">
           Page blocks
         </h2>
-        <p>Start with a working section. Each block fits in a single React file.</p>
+        <p>Try the interactions, then copy the whole section into your project.</p>
         <div className="block-list" role="group" aria-label="Choose a page block">
           {blocks.map((item) => (
             <button key={item.id} aria-pressed={selected === item} onClick={() => pick(item)}>
@@ -242,11 +245,11 @@ function Blocks() {
           ))}
         </div>
         <a className="home-link" href="/blocks">
-          Browse blocks <Icon name="arrow" size={16} />
+          Browse all {items.filter((item) => item.group === "blocks").length} blocks{" "}
+          <Icon name="arrow" size={16} />
         </a>
       </div>
       <div className={"block-stage block-" + selected.id}>
-        <div className="block-paper" aria-hidden="true" />
         <div className="block-demo" key={selected.id}>
           <Example item={selected} />
         </div>

@@ -8,6 +8,9 @@ import { RibbonButton } from "../registry/ui/ribbon-button"
 import { CarbonCopy } from "../registry/ui/carbon-copy"
 import { PixelHeart } from "../registry/ui/pixel-heart"
 import { DeleteButton } from "../registry/ui/delete-button"
+import { IrisButton } from "../registry/ui/iris-button"
+import { ZipButton } from "../registry/ui/zip-button"
+import { LaunchButton } from "../registry/ui/launch-button"
 import { TapeButton } from "../registry/ui/tape-button"
 import TapeExample from "../demo/samples/tape-button"
 
@@ -36,11 +39,14 @@ test("buttons render without browser globals, protect forms and opt in to motion
       <PixelHeart liked={false} count={-3} />
       <TapeButton playing={false} />
       <DeleteButton onDelete={async () => {}} />
+      <IrisButton revealed={false} />
+      <ZipButton open={false} />
+      <LaunchButton />
     </form>,
   )
   const dom = new JSDOM(html)
   const doc = dom.window.document
-  assert.equal(doc.querySelectorAll("button[type=button]").length, 6)
+  assert.equal(doc.querySelectorAll("button[type=button]").length, 9)
   assert.equal(doc.querySelectorAll("button[aria-pressed=true]").length, 1)
   assert.equal(
     doc.querySelectorAll("svg:not([aria-hidden=true], [aria-hidden=true] svg)").length,
@@ -198,6 +204,8 @@ test("tape preview starts only on activation and releases audio on stop and unmo
 
 test("Delete Button awaits a single action, retries rejection and locks after success", async (t) => {
   const { root, document } = await mount(t)
+  const w = document.defaultView!
+  t.mock.timers.enable({ apis: ["setTimeout"] })
   let calls = 0,
     errors = 0,
     finish = () => {}
@@ -211,20 +219,117 @@ test("Delete Button awaits a single action, retries rejection and locks after su
   act(() => root.render(<DeleteButton onDelete={request} onError={() => errors++} />))
   const button = document.querySelector("button")!
   const label = () => button.querySelector('[aria-hidden="false"]')!.textContent
-  assert.equal(label(), "Delete file")
-  await act(async () => button.click())
-  assert.equal(errors, 1)
-  assert.equal(label(), "Try again")
+  const down = () =>
+    button.dispatchEvent(new w.KeyboardEvent("keydown", { key: " ", bubbles: true }))
+  const hold = async () => {
+    await act(async () => {
+      down()
+      t.mock.timers.tick(1200)
+    })
+  }
+  assert.equal(label(), "Hold to delete")
   act(() => {
     button.click()
-    button.click()
+    down()
+    t.mock.timers.tick(1100)
   })
+  assert.equal(calls, 0)
+  act(() => {
+    button.dispatchEvent(new w.KeyboardEvent("keyup", { key: " ", bubbles: true }))
+    t.mock.timers.tick(1300)
+  })
+  assert.equal(calls, 0)
+  assert.equal(button.dataset.holding, "false")
+  await hold()
+  assert.equal(errors, 1)
+  assert.equal(label(), "Hold to retry")
+  await hold()
+  await hold()
   assert.equal(button.getAttribute("aria-busy"), "true")
   assert.equal(label(), "Deleting…")
   assert.equal(calls, 2)
   await act(async () => finish())
   assert.equal(button.getAttribute("aria-busy"), "false")
   assert.equal(label(), "Deleted")
-  act(() => button.click())
+  await hold()
   assert.equal(calls, 2)
+})
+
+test("zip, iris and launch follow their owner and block repeated launch clicks while busy", async (t) => {
+  const { document, root } = await mount(t)
+  const ref = createRef<HTMLButtonElement>()
+  let calls = 0
+  for (const state of ["idle", "launching", "error", "done"] as const) {
+    const open = state === "launching"
+    act(() =>
+      root.render(
+        <>
+          <ZipButton open={open} aria-controls="files" />
+          <IrisButton revealed={open} />
+          <LaunchButton
+            status={state}
+            onClick={() => calls++}
+            ref={ref}
+            disabled={state === "done"}
+          />
+        </>,
+      ),
+    )
+    const [zip, iris, launch] = document.querySelectorAll("button")
+    assert.equal(zip.getAttribute("aria-expanded"), String(open))
+    assert.equal(zip.getAttribute("aria-controls"), "files")
+    assert.equal(iris.getAttribute("aria-pressed"), String(open))
+    assert.equal(launch.getAttribute("aria-busy"), String(open))
+    assert.equal(ref.current, launch)
+    act(() => launch.click())
+    assert.equal(calls, state === "idle" || open ? 1 : 2)
+  }
+})
+
+test("a hold cannot survive pointer exit, lost capture, cancellation, Escape, blur, disable or unmount", async (t) => {
+  const { document, root } = await mount(t)
+  const w = document.defaultView!
+  t.mock.timers.enable({ apis: ["setTimeout"] })
+  let calls = 0
+  const render = (disabled = false) =>
+    act(() =>
+      root.render(
+        <DeleteButton
+          holdDuration={700}
+          onDelete={async () => {
+            calls++
+          }}
+          disabled={disabled}
+        />,
+      ),
+    )
+  render()
+  const button = document.querySelector("button")!
+  button.setPointerCapture = () => {}
+  const pointer = (name: string, x = 0) => {
+    const e = new w.MouseEvent(name, { bubbles: true, clientX: x })
+    Object.defineProperty(e, "pointerId", { value: 4 })
+    button.dispatchEvent(e)
+  }
+  for (const cancel of [
+    () => pointer("pointermove", 20),
+    () => pointer("pointercancel"),
+    () => pointer("lostpointercapture"),
+    () => w.dispatchEvent(new w.KeyboardEvent("keydown", { key: "Escape" })),
+    () => w.dispatchEvent(new w.Event("blur")),
+    () => document.dispatchEvent(new w.Event("visibilitychange")),
+    () => render(true),
+    () => root.render(null),
+  ]) {
+    render()
+    act(() => pointer("pointerdown"))
+    assert.equal(button.dataset.holding, "true")
+    act(() => {
+      t.mock.timers.tick(699)
+      cancel()
+    })
+    act(() => t.mock.timers.tick(710))
+    assert.equal(calls, 0)
+    if (button.isConnected) assert.equal(button.dataset.holding, "false")
+  }
 })

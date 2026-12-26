@@ -247,7 +247,7 @@
       "name": "delete-button",
       "type": "registry:ui",
       "title": "Delete Button",
-      "description": "A paper shredder button that shows progress, confirms deletion and offers a retry on failure.",
+      "description": "Hold to fill the button and delete. Release early to cancel, or retry after an error.",
       "files": [
         {
           "path": "registry/ui/delete-button.jsx",
@@ -287,6 +287,78 @@
       "files": [
         {
           "path": "registry/ui/eclipse.jsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "zip-button",
+      "type": "registry:ui",
+      "title": "Zip Button",
+      "description": "Unzip a stitched pocket to open a file list or reveal an extra panel.",
+      "files": [
+        {
+          "path": "registry/ui/zip-button.jsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "iris-button",
+      "type": "registry:ui",
+      "title": "Iris Button",
+      "description": "A mechanical camera aperture that opens to reveal a value and closes to conceal it.",
+      "files": [
+        {
+          "path": "registry/ui/iris-button.jsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "launch-button",
+      "type": "registry:ui",
+      "title": "Launch Button",
+      "description": "A rocket lifts off as your action starts, then lands on a checkmark or a retry.",
+      "files": [
+        {
+          "path": "registry/ui/launch-button.jsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "polar-veil",
+      "type": "registry:ui",
+      "title": "Polar Veil",
+      "description": "Two curtains of colored light drift over mountain ridges and a starry sky.",
+      "files": [
+        {
+          "path": "registry/ui/polar-veil.jsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "keyscape",
+      "type": "registry:ui",
+      "title": "Keyscape",
+      "description": "A field of raised tiles ripples in three dimensions as you move the pointer.",
+      "files": [
+        {
+          "path": "registry/ui/keyscape.jsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "ripple-glass",
+      "type": "registry:ui",
+      "title": "Ripple Glass",
+      "description": "Move the center of a liquid lens to bend rings of reflected color.",
+      "files": [
+        {
+          "path": "registry/ui/ripple-glass.jsx",
           "type": "registry:ui"
         }
       ]

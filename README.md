@@ -22,10 +22,16 @@ NDD UI is an open-source collection of React components by [NDD Studio](https://
 | [Type Tide](https://ndd-ui.vercel.app/components/type-tide) | Change letter weights in a wave across editable text. | [type-tide.tsx](registry/ui/type-tide.tsx) |
 | [Vinyl Dial](https://ndd-ui.vercel.app/components/vinyl-dial) | Adjust a value using a record player dial. | [vinyl-dial.tsx](registry/ui/vinyl-dial.tsx) |
 | [Split Flap](https://ndd-ui.vercel.app/components/split-flap) | Animate text on a split-flap departure board. | [split-flap.tsx](registry/ui/split-flap.tsx) |
-| [Delete Button](https://ndd-ui.vercel.app/components/delete-button) | A paper shredder button that shows progress, confirms deletion and offers a retry on failure. | [delete-button.tsx](registry/ui/delete-button.tsx) |
+| [Delete Button](https://ndd-ui.vercel.app/components/delete-button) | Hold to fill, release to cancel, and retry a failed deletion. | [delete-button.tsx](registry/ui/delete-button.tsx) |
 | [Hyperbeam](https://ndd-ui.vercel.app/components/hyperbeam) | A tunnel of accelerating light streaks around a glowing aperture. | [hyperbeam.tsx](registry/ui/hyperbeam.tsx) |
 | [Melt Gradient](https://ndd-ui.vercel.app/components/melt-gradient) | A flowing gradient with a warm crest and cool, sweeping folds. | [melt-gradient.tsx](registry/ui/melt-gradient.tsx) |
 | [Eclipse](https://ndd-ui.vercel.app/components/eclipse) | A moving solar corona reflected in rippling water under a field of stars. | [eclipse.tsx](registry/ui/eclipse.tsx) |
+| [Zip Button](https://ndd-ui.vercel.app/components/zip-button) | Unzip a stitched pocket to open a file list or reveal an extra panel. | [zip-button.tsx](registry/ui/zip-button.tsx) |
+| [Iris Button](https://ndd-ui.vercel.app/components/iris-button) | A mechanical camera aperture that opens to reveal a value and closes to conceal it. | [iris-button.tsx](registry/ui/iris-button.tsx) |
+| [Launch Button](https://ndd-ui.vercel.app/components/launch-button) | A rocket lifts off as your action starts, then lands on a checkmark or a retry. | [launch-button.tsx](registry/ui/launch-button.tsx) |
+| [Polar Veil](https://ndd-ui.vercel.app/components/polar-veil) | Two curtains of colored light drift over mountain ridges and a starry sky. | [polar-veil.tsx](registry/ui/polar-veil.tsx) |
+| [Keyscape](https://ndd-ui.vercel.app/components/keyscape) | A field of raised tiles ripples in three dimensions as you move the pointer. | [keyscape.tsx](registry/ui/keyscape.tsx) |
+| [Ripple Glass](https://ndd-ui.vercel.app/components/ripple-glass) | Move the center of a liquid lens to bend rings of reflected color. | [ripple-glass.tsx](registry/ui/ripple-glass.tsx) |
 | [Silk Field](https://ndd-ui.vercel.app/components/silk-field) | Draws a flowing ribbon on canvas. Adjust its density, color and speed. | [silk-field.tsx](registry/ui/silk-field.tsx) |
 | [Relay Button](https://ndd-ui.vercel.app/components/relay-button) | A forward action with a rolling step number and a staggered train of arrows. | [relay-button.tsx](registry/ui/relay-button.tsx) |
 | [Ribbon Button](https://ndd-ui.vercel.app/components/ribbon-button) | A bookmark toggle that unfurls a stitched ribbon when an item is saved. | [ribbon-button.tsx](registry/ui/ribbon-button.tsx) |
@@ -45,6 +51,14 @@ NDD UI is an open-source collection of React components by [NDD Studio](https://
 | [Stepper](https://ndd-ui.vercel.app/components/stepper) | Adjust a quantity between two limits with keyboard-accessible controls. | [stepper.tsx](registry/ui/stepper.tsx) |
 
 The free [blocks](https://ndd-ui.vercel.app/blocks) and [templates](https://ndd-ui.vercel.app/templates) are standalone JSX and TSX examples. Use Code to copy them directly. The CLI installs the components above. Pro templates appear as image previews only. Their source is kept outside this repository.
+
+## Page blocks
+
+Try the [live gallery](https://ndd-ui.vercel.app/blocks) and copy any complete section as JSX or TSX. Each one works independently with React. Edit the data at the top of the file to customize it.
+
+- **Marketing** · [Poster hero](https://ndd-ui.vercel.app/blocks/poster-hero), [pricing plans](https://ndd-ui.vercel.app/blocks/pricing) and [FAQ accordion](https://ndd-ui.vercel.app/blocks/faq)
+- **Commerce** · [Product configurator](https://ndd-ui.vercel.app/blocks/key-studio) and [project estimator](https://ndd-ui.vercel.app/blocks/project-estimate)
+- **Application** · [Analytics feature tour](https://ndd-ui.vercel.app/blocks/feature-tour) and [team picker](https://ndd-ui.vercel.app/blocks/team)
 
 ## Use a component
 
