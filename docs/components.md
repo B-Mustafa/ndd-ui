@@ -675,3 +675,76 @@ export function Swatches() {
 ```
 
 Tap the front card to advance, swipe sideways or use the arrow keys while the stack has focus. Use stable IDs and descriptive labels. Keep the artwork free of nested links and controls. Put actions for the active card alongside the deck.
+
+## File Dropzone
+
+```tsx
+"use client"
+
+import { useState } from "react"
+import { FileDropzone } from "@/components/ui/file-dropzone"
+
+export function Attachments() {
+  const [files, setFiles] = useState<File[]>([])
+  return (
+    <FileDropzone
+      label="Attachments"
+      files={files}
+      onFilesChange={setFiles}
+      accept=".pdf,.jpg,.jpeg,.png"
+      maxFiles={5}
+      maxSize={5_000_000}
+      maxTotalSize={12_000_000}
+    />
+  )
+}
+```
+
+The picker keeps files local. Use the button, drop files, or focus the button and paste a file. Each new batch adds to the selection in order. Rejected files do not take up a slot. The component detects duplicates by name, size and last modification time. Use `onReject` for structured errors.
+
+For a multipart submission, append each selected file to your form data in the submit handler.
+
+```tsx
+const data = new FormData()
+for (const file of files) data.append("attachments", file)
+```
+
+Send the data through your existing upload service. Enforce file checks on your server too. To display progress, supply a `progress(file)` function that returns a percentage from your upload state, or undefined for a queued file. Pass an empty array to clear the selection.
+
+## Multi Select
+
+```tsx
+"use client"
+
+import { useState } from "react"
+import { MultiSelect, type MultiSelectOption } from "@/components/ui/multi-select"
+
+const labels = [
+  { value: "bug", label: "Bug", color: "#e65454" },
+  { value: "mobile", label: "Mobile", color: "#3986ea" },
+  { value: "api", label: "API", color: "#9372df" },
+]
+
+export function IssueLabels() {
+  const [value, setValue] = useState<MultiSelectOption[]>([])
+  return (
+    <MultiSelect label="Issue labels" name="labels" options={labels}
+      value={value} onChange={setValue} maxSelected={2} />
+  )
+}
+```
+
+Use a unique string value for each option. In a form, read the selected IDs with `new FormData(form).getAll("labels")`. Arrow keys move through available choices, Enter toggles a selection, Escape closes the list, and Backspace removes the last tag when the search is empty.
+
+For remote results, replace `options` with `loadOptions={findPeople}`. Adapt this example to your endpoint. It expects a JSON array of objects with string `value` and `label` fields.
+
+```tsx
+async function findPeople(query: string, signal: AbortSignal): Promise<MultiSelectOption[]> {
+  const params = new URLSearchParams({ q: query })
+  const response = await fetch("/api/people?" + params, { signal })
+  if (!response.ok) throw new Error("Search failed")
+  return response.json()
+}
+```
+
+Search waits for a short typing pause. The component aborts superseded requests and ignores results from older searches. Failed requests can be retried. Selected objects retain their labels across queries. Adjust `maxResults` to limit how many matches render at a time.

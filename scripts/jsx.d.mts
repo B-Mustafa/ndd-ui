@@ -1,1 +1,1 @@
-export function asJsx(text: string): Promise<string>
+export function asJsx(text: string, requireNotice?:boolean): Promise<string>

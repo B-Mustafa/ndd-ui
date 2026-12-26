@@ -1,4 +1,4 @@
-import { RotorField } from "../registry/ui/rotor-field"
+import { HeroBackground } from "./hero-background"
 import { ComponentIndex, effectColors, Filmstrip, HomeSections } from "./home"
 import { effects, Example, readSample, type SampleState } from "./showcase"
 import { Canvas } from "./canvas"
@@ -16,6 +16,15 @@ const samples = import.meta.glob<string>("./samples/*.tsx", {
   import: "default",
   eager: true,
 })
+// These examples use typed state. Strip the types for the JavaScript tab.
+const jsxSamples = import.meta.glob<string>(
+  ["./samples/file-dropzone.tsx", "./samples/multi-select.tsx"],
+  {
+    query: "?ndd-jsx",
+    import: "default",
+    eager: true,
+  },
+)
 export function previewWidth(query: string) {
   const width = new URLSearchParams(query).get("width")
   return devices.find((d) => String(d.width) === width)?.width ?? 0
@@ -23,7 +32,6 @@ export function previewWidth(query: string) {
 const colors = ["#ff8618", "#eeeef2", "#b5d7ff", "#d4b6fa", "#91e2bb"]
 const defaults = { color: colors[0], speed: 0.8, density: 48, paused: false }
 type Settings = typeof defaults & { banner?: boolean }
-const heroDensity = 76
 const fill = { height: "100%", aspectRatio: "auto" }
 const componentName = (name: string) =>
   name
@@ -54,8 +62,9 @@ export function settingsFromUrl(
   }
 }
 
-export function usage(item: Entry, settings: Settings, live?: SampleState) {
-  const sample = samples["./samples/" + item.id + ".tsx"]
+export function usage(item: Entry, settings: Settings, live?: SampleState, lang = "tsx") {
+  const path = "./samples/" + item.id + ".tsx"
+  const sample = (lang === "jsx" ? jsxSamples[path] : undefined) ?? samples[path]
   if (sample) {
     const standalone = sample.replace("../../registry/ui/", "@/components/ui/")
     if (!live) return standalone
@@ -370,7 +379,7 @@ function Workspace({
   const button = useRef<HTMLButtonElement>(null)
   const Effect = effects[item.id]
   const isComponent = item.group === "components"
-  const displayed = source ? text : usage(item, settings, live)
+  const displayed = source ? text : usage(item, settings, live, lang)
   const fullLabel = full ? "Exit full screen" : "Expand preview"
   useEffect(() => {
     const media = window.matchMedia("(prefers-reduced-motion: reduce)")
@@ -680,9 +689,9 @@ function Workspace({
 
 export function Playground({ only, collection }: { only?: string; collection?: string }) {
   const [custom, setCustom] = useState<Record<string, Settings>>({})
-  const [showcase, select] = useState("silk-field")
+  const [showcase, select] = useState("file-dropzone")
   useEffect(() => {
-    const id = only || "silk-field"
+    const id = only || "file-dropzone"
     setCustom({ [id]: settingsFromUrl(window.location.search, effectColors[id], id) })
   }, [only])
   if (collection === "blocks") return <PageBlocks />
@@ -726,44 +735,28 @@ function Masthead() {
   const count = (group: string) => items.filter((item) => item.group === group).length
   return (
     <section className="intro">
+      <HeroBackground paused={paused} />
       <div className="wrap">
-        <RotorField
-          className="lead-rotor"
-          banner
-          density={heroDensity}
-          track="parent"
-          paused={paused}
-        />
-        <div className="intro-copy">
-          <h1>
-            React
-            <br />
-            components<b>.</b>
-          </h1>
-          <p>
-            Open-source UI by NDD Studio. Copy the JSX or TSX, or install a component with the CLI.
-          </p>
-          <div className="mast-actions">
-            <a className="btn primary" href="/components">
-              Browse all {count("components")} <Icon name="arrow" size={16} />
-            </a>
-            <a className="btn" href="/blocks">
-              <Icon name="blocks" size={16} /> {count("blocks")} page blocks
-            </a>
-          </div>
-        </div>
-        <div className="rotor-credit">
-          <a href={"/components/rotor-field?banner=1&density=" + heroDensity}>
-            Rotor Field <Icon name="arrow" size={14} />
+        <h1>
+          React components<b>.</b>
+        </h1>
+        <p>Open-source UI by NDD Studio. Copy the JSX or TSX, or install with the CLI.</p>
+        <div className="mast-actions">
+          <a className="btn primary" href="/components">
+            {count("components")} components <Icon name="arrow" size={16} />
           </a>
-          <button
-            type="button"
-            onClick={() => pause(!paused)}
-            aria-label={paused ? "Play Rotor Field" : "Pause Rotor Field"}
-          >
-            <Icon name={paused ? "play" : "pause"} size={15} />
-          </button>
+          <a className="btn" href="/blocks">
+            <Icon name="blocks" size={16} /> {count("blocks")} page blocks
+          </a>
         </div>
+        <button
+          className="background-toggle"
+          type="button"
+          onClick={() => pause(!paused)}
+          aria-label={paused ? "Play background" : "Pause background"}
+        >
+          <Icon name={paused ? "play" : "pause"} size={15} />
+        </button>
       </div>
     </section>
   )

@@ -410,6 +410,30 @@
           "type": "registry:ui"
         }
       ]
+    },
+    {
+      "name": "file-dropzone",
+      "type": "registry:ui",
+      "title": "File Dropzone",
+      "description": "Add, drop or paste attachments with per-file feedback, duplicate checks and a total size limit.",
+      "files": [
+        {
+          "path": "registry/ui/file-dropzone.jsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "multi-select",
+      "type": "registry:ui",
+      "title": "Multi Select",
+      "description": "A searchable React multi-select with keyboard controls, form values and optional remote search.",
+      "files": [
+        {
+          "path": "registry/ui/multi-select.jsx",
+          "type": "registry:ui"
+        }
+      ]
     }
   ]
 }

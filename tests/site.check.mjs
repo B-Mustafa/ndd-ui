@@ -123,7 +123,10 @@ test("the built client hydrates, opens navigation and updates playground code", 
   const bundle = doc.querySelector('script[type="module"]').getAttribute("src")
   assert.equal(doc.querySelector("#nav .navgroup > a").getAttribute("href"), "/components")
   const nav = doc.querySelector("#nav-components")
-  const code = doc.querySelector(".switch button:nth-child(2)")
+  const pickDemo = (name) =>
+    Array.from(doc.querySelectorAll(".filmstrip button"))
+      .find((b) => b.lastChild.textContent.trim() === name)
+      .click()
   await import("../dist" + bundle)
   const waitFor = async (predicate) => {
     for (let i = 0; i < 60; i++) {
@@ -168,6 +171,12 @@ test("the built client hydrates, opens navigation and updates playground code", 
   await waitFor(() => mobile.open)
   mobile.querySelector("button[aria-label='Close menu']").click()
   await waitFor(() => !mobile.open)
+  assert.ok(doc.querySelector("#try .ndd-drop"))
+  pickDemo("Multi Select")
+  await waitFor(() => doc.querySelector("#try .ndd-multi"))
+  pickDemo("Silk Field")
+  await waitFor(() => doc.querySelector("#try #silk-field"))
+  const code = doc.querySelector(".switch button:nth-child(2)")
   const customize = doc.querySelector("[data-action='tune']")
   customize.getClientRects = () => [{ width: 40, height: 40 }]
   customize.click()
@@ -277,14 +286,14 @@ test("the built client hydrates, opens navigation and updates playground code", 
   await waitFor(() => doc.querySelector(".playground.full"))
   window.dispatchEvent(new window.KeyboardEvent("keydown", { key: "Escape", bubbles: true }))
   await waitFor(() => !doc.querySelector(".playground.full"))
-  doc.querySelector(".filmstrip button:nth-child(3)").click()
+  pickDemo("Hyperbeam")
   await waitFor(() => doc.querySelector(".playground#hyperbeam"))
   assert.equal(doc.querySelector('[aria-label="Custom color"]').value, "#627aff")
   assert.match(doc.querySelector("#add-command").textContent, /add hyperbeam$/)
-  doc.querySelector(".filmstrip button:first-child").click()
+  pickDemo("Silk Field")
   await waitFor(() => doc.querySelector(".playground#silk-field"))
   assert.equal(doc.querySelector('[aria-label="Custom color"]').value, "#91e2bb")
-  doc.querySelector(".filmstrip button:nth-child(2)").click()
+  pickDemo("Type Tide")
   await waitFor(() => doc.querySelector('#try input[aria-label="Edit the word"]'))
   const edit = doc.querySelector('#try input[aria-label="Edit the word"]')
   const label = 'NDD $& "UI"'
@@ -306,7 +315,7 @@ test("the built client hydrates, opens navigation and updates playground code", 
   )
   doc.querySelector("#try .switch button:first-child").click()
   await waitFor(() => doc.querySelector('#try input[aria-label="Edit the word"]')?.value === label)
-  doc.querySelector(".filmstrip button:first-child").click()
+  pickDemo("Silk Field")
   await waitFor(() => doc.querySelector(".playground#silk-field"))
   const filter = (name) =>
     Array.from(doc.querySelectorAll(".home-filter button"))
@@ -575,13 +584,11 @@ test("guides, component listings and detail pages use the same visible directory
   }
 })
 
-test("the homepage credits its reactive background and both footer blocks have inline previews", () => {
+test("the homepage puts motion behind the content and both footer blocks have inline previews", () => {
   const home = pages.get("/")
-  assert.ok(home.querySelector(".intro canvas.lead-rotor"))
-  assert.ok(
-    home.querySelector('.rotor-credit a[href="/components/rotor-field?banner=1&density=76"]'),
-  )
-  assert.ok(home.querySelector('[aria-label="Pause Rotor Field"]'))
+  assert.ok(home.querySelector(".intro > canvas.hero-background[aria-hidden=true] + .wrap h1"))
+  assert.ok(home.querySelector('[aria-label="Pause background"]'))
+  assert.equal(home.querySelector(".intro .lead-rotor"), null)
   const blocks = pages.get("/blocks")
   assert.equal(
     blocks.querySelectorAll(".block-card .live-window footer:is(.os-footer,.rl-base)").length,

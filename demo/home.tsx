@@ -12,14 +12,21 @@ import { variables, themeQuery, type Design } from "./theme"
 
 const byId = (id: string) => items.find((item) => item.id === id)!
 const featured = [
-  "fan-deck",
+  "motion-tabs",
+  "section-menu",
   "delete-button",
-  "detent-slider",
-  "latch-button",
-  "polar-veil",
-  "zip-button",
+  "multi-select",
+  "compare-slider",
+  "stepper",
 ]
-const picks = ["silk-field", "type-tide", "hyperbeam", "vinyl-dial", "polar-veil", "delete-button"]
+const picks = [
+  "file-dropzone",
+  "multi-select",
+  "delete-button",
+  "type-tide",
+  "silk-field",
+  "hyperbeam",
+]
 export const effectColors: Record<string, string> = {
   "rotor-field": "#ff6614",
   hyperbeam: "#627aff",
@@ -48,6 +55,12 @@ const collections = {
 function Miniature({ id }: { id: string }) {
   const Effect = effects[id]
   if (Effect) return <Effect paused color={effectColors[id]} style={fill} density={26} />
+  if (id === "file-dropzone" || id === "multi-select")
+    return (
+      <span className={"micro-form micro-" + id}>
+        <Icon name={byId(id).icon} size={19} />
+      </span>
+    )
   if (id === "type-tide")
     return (
       <span className="micro-type">

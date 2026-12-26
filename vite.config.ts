@@ -10,7 +10,7 @@ export default defineConfig({
       async load(id) {
         const [file, query] = id.split("?")
         if (query !== "ndd-jsx" || !file.endsWith(".tsx")) return
-        const text = await asJsx(await readFile(file, "utf8"))
+        const text = await asJsx(await readFile(file, "utf8"), !file.includes("/demo/samples/"))
         return "export default " + JSON.stringify(text)
       },
     },

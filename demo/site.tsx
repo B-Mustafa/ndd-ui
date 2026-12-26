@@ -67,6 +67,8 @@ export const pages: Page[] = [
       item.title +
       " · React " +
       ({
+        "file-dropzone": "file picker with drag and drop",
+        "multi-select": "searchable multi-select combobox",
         "rotor-field": "interactive canvas background",
         "detent-slider": "animated range input",
         "latch-button": "rocker toggle",

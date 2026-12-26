@@ -1,4 +1,6 @@
 const paths = {
+  upload: '<path d="M3 15v4a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-4M12 16V3M6 9l6-6 6 6"/>',
+  choices: '<path d="M2 6l2 2 4-5M2 16l2 2 4-5M12 6h9M12 16h9"/>',
   rotor:
     '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3"/><path d="M12 3l3 8m6 1-8 3m-1 6-3-8m-6-1 8-3M6 5l5 4m8-3-4 5m3 8-5-4M5 18l4-5"/>',
   ruler: '<path d="M2 15v-5m4 5V8m4 7V5m4 10V8m4 7v-5m4 5v-3M2 19h20"/>',

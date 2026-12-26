@@ -2,7 +2,7 @@
 // This only runs during development or generation, never in the published installer.
 import ts from "typescript"
 import { format } from "prettier"
-export async function asJsx(text) {
+export async function asJsx(text, requireNotice = true) {
   const { outputText, diagnostics } = ts.transpileModule(text, {
     fileName: "component.tsx",
     reportDiagnostics: true,
@@ -27,7 +27,7 @@ export async function asJsx(text) {
     printWidth: 100,
     trailingComma: "all",
   })
-  if (!notice || !result.includes(notice))
+  if (requireNotice && (!notice || !result.includes(notice)))
     throw new Error("The MIT notice is missing from the JSX output")
   return result
 }

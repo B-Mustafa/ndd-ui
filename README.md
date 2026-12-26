@@ -19,6 +19,8 @@ NDD UI is an open-source collection of React components by [NDD Studio](https://
 
 | Component | What it does | Source |
 | --- | --- | --- |
+| [File Dropzone](https://ndd-ui.vercel.app/components/file-dropzone) | Drop, paste or browse attachments with per-file feedback and a combined size limit. | [file-dropzone.tsx](registry/ui/file-dropzone.tsx) |
+| [Multi Select](https://ndd-ui.vercel.app/components/multi-select) | Search local or remote options, select multiple tags and submit named form fields. | [multi-select.tsx](registry/ui/multi-select.tsx) |
 | [Rotor Field](https://ndd-ui.vercel.app/components/rotor-field) | A ring of folded blades follows the pointer and spins faster on a tap. | [rotor-field.tsx](registry/ui/rotor-field.tsx) |
 | [Latch Button](https://ndd-ui.vercel.app/components/latch-button) | A two-position rocker switch with a recessed lamp and a pressed state. | [latch-button.tsx](registry/ui/latch-button.tsx) |
 | [Detent Slider](https://ndd-ui.vercel.app/components/detent-slider) | A native range input with a graduated scale that rises around the selected value. | [detent-slider.tsx](registry/ui/detent-slider.tsx) |

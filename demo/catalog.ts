@@ -61,6 +61,18 @@ const component = (id: string, icon: Glyph, desc: string, tags: string) => {
 const typeAndMotion = new Set(["type-tide", "split-flap", "vinyl-dial"])
 export const items = [
   component(
+    "file-dropzone",
+    "upload",
+    "Drop, paste or browse attachments. Check file type, duplicates and size limits.",
+    "input forms file upload drag and drop validation dropzone images attachments",
+  ),
+  component(
+    "multi-select",
+    "choices",
+    "Filter local or remote options, select tags and submit them in a form.",
+    "forms multiple tags combobox multiselect multi-select chips input search async select",
+  ),
+  component(
     "rotor-field",
     "rotor",
     "A ring of folded blades follows the pointer and spins faster on a tap.",
@@ -360,14 +372,14 @@ const buttonIds = new Set([
   "glow-button",
 ])
 export const componentSections = {
-  Buttons: components.filter((item) => buttonIds.has(item.id)),
-  "Type & motion": components.filter((item) => typeAndMotion.has(item.id)),
   Interface: components.filter(
     (item) =>
       !buttonIds.has(item.id) &&
       !typeAndMotion.has(item.id) &&
       !/background|trefoil/.test(item.tags || ""),
   ),
+  Buttons: components.filter((item) => buttonIds.has(item.id)),
+  "Type & motion": components.filter((item) => typeAndMotion.has(item.id)),
   Backgrounds: components.filter((item) => /background|trefoil/.test(item.tags || "")),
 }
 export const docs = [
