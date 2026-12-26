@@ -1,7 +1,8 @@
 import { ComponentIndex, effectColors, Filmstrip, HomeSections } from "./home"
 import { effects, Example, readSample, type SampleState } from "./showcase"
-import { Canvas, PosterLink } from "./canvas"
+import { Canvas } from "./canvas"
 import { useEffect, useRef, useState } from "react"
+import { devices, InlinePreview, loadFile, copyFile } from "./preview"
 import { useLanguage, LanguagePicker } from "./language"
 import { Installer } from "./installer"
 import { Code } from "./code"
@@ -9,52 +10,11 @@ import { items, type Entry } from "./catalog"
 import { Icon } from "./icons"
 import { Save, useSaved, notice } from "./preferences"
 
-const raw = import.meta.glob<string>(
-  [
-    "../registry/ui/*.tsx",
-    "./examples/portfolio.tsx",
-    "./examples/launch.tsx",
-    "./examples/poster-hero.tsx",
-    "./examples/key-studio.tsx",
-    "./examples/feature-tour.tsx",
-    "./examples/project-estimate.tsx",
-    "./examples/faq.tsx",
-    "./examples/team.tsx",
-    "./examples/pricing.tsx",
-  ],
-  {
-    query: "?raw",
-    import: "default",
-  },
-)
-const rawJsx = import.meta.glob<string>(
-  [
-    "../registry/ui/*.tsx",
-    "./examples/portfolio.tsx",
-    "./examples/launch.tsx",
-    "./examples/poster-hero.tsx",
-    "./examples/key-studio.tsx",
-    "./examples/feature-tour.tsx",
-    "./examples/project-estimate.tsx",
-    "./examples/faq.tsx",
-    "./examples/team.tsx",
-    "./examples/pricing.tsx",
-  ],
-  {
-    query: "?ndd-jsx",
-    import: "default",
-  },
-)
 const samples = import.meta.glob<string>("./samples/*.tsx", {
   query: "?raw",
   import: "default",
   eager: true,
 })
-const devices = [
-  { icon: "desktop", label: "Fit to preview", width: 0 },
-  { icon: "tablet", label: "Tablet", width: 768 },
-  { icon: "phone", label: "Phone", width: 390 },
-] as const
 export function previewWidth(query: string) {
   const width = new URLSearchParams(query).get("width")
   return devices.find((d) => String(d.width) === width)?.width ?? 0
@@ -158,21 +118,6 @@ const categories = {
 function PageBlocks() {
   const [category, filter] = useState<keyof typeof categories>("All")
   const language = useLanguage()
-  const [copying, copy] = useState("")
-  async function copyBlock(item: Entry) {
-    const path = "./examples/" + item.id + ".tsx"
-    const load = language.value === "jsx" ? rawJsx : raw
-    copy(item.id)
-    try {
-      const source = await load[path]()
-      await navigator.clipboard.writeText(source)
-      notice(item.label + " copied · " + language.value.toUpperCase())
-    } catch {
-      notice("Open Code to select the source manually.")
-    } finally {
-      copy("")
-    }
-  }
   return (
     <div className="page-blocks">
       <div className="block-controls">
@@ -192,36 +137,12 @@ function PageBlocks() {
         <LanguagePicker {...language} />
       </div>
       {categories.All.map((item) => (
-        <article
+        <InlinePreview
           key={item.id}
-          className="block-card"
+          item={item}
+          lang={language.value}
           hidden={!categories[category].includes(item)}
-          aria-label={item.label}
-        >
-          <div className="block-bar">
-            <a className="block-title" href={item.path}>
-              {item.label}
-              <Icon name="arrow" size={16} />
-            </a>
-            <Save item={item} />
-            <a
-              href={item.path + "?view=source&lang=" + language.value}
-              aria-label={"View " + item.label + " source"}
-            >
-              <Icon name="code" size={18} /> <span>Code</span>
-            </a>
-            <button
-              type="button"
-              aria-label={"Copy " + item.label + " " + language.value.toUpperCase()}
-              disabled={!!copying}
-              onClick={() => copyBlock(item)}
-            >
-              <Icon name="copy" size={16} />{" "}
-              <span>{copying === item.id ? "Copying…" : "Copy"}</span>
-            </button>
-          </div>
-          <Example item={item} />
-        </article>
+        />
       ))}
     </div>
   )
@@ -413,12 +334,10 @@ function Workspace({
     return () => media.removeEventListener("change", sync)
   }, [])
   useEffect(() => {
-    if (!source || text) return
-    const path = (isComponent ? "../registry/ui/" : "./examples/") + item.id + ".tsx"
+    if (!code || !source || text) return
     let cancelled = false
     fail(false)
-    const loadSource = lang === "jsx" ? rawJsx : raw
-    loadSource[path]()
+    loadFile(item, lang)
       .then((value) => {
         if (!cancelled) setFiles((current) => ({ ...current, [lang]: value }))
       })
@@ -428,7 +347,7 @@ function Workspace({
     return () => {
       cancelled = true
     }
-  }, [source, text, item, isComponent, lang])
+  }, [code, source, text, item, lang])
   useEffect(() => {
     if (!full) return
     const element = panel.current!
@@ -462,6 +381,15 @@ function Workspace({
     }
   }, [full])
   async function copy() {
+    if (page === "preview") {
+      try {
+        await copyFile(item, lang)
+      } catch {
+        openCode(true)
+        notice("Select the source to copy it manually.")
+      }
+      return
+    }
     if (!displayed) {
       setPage("code")
       return
@@ -511,7 +439,10 @@ function Workspace({
       id={item.id}
       ref={panel}
       className={
-        "playground" + (full ? " full" : "") + (width && page === "preview" ? " framed" : "")
+        "playground" +
+        (!isComponent ? " page-workspace" : "") +
+        (full ? " full" : "") +
+        (width && page === "preview" ? " framed" : "")
       }
       aria-label={item.label + " playground"}
       role={full ? "dialog" : undefined}
@@ -602,12 +533,16 @@ function Workspace({
             <button
               data-action="copy"
               onClick={copy}
-              disabled={!displayed}
-              title={(source ? "Copy source" : "Copy usage") + " · " + lang.toUpperCase()}
-              aria-label="Copy code"
+              disabled={code && !displayed}
+              title={
+                (page === "preview" || source ? "Copy source" : "Copy usage") +
+                " · " +
+                lang.toUpperCase()
+              }
+              aria-label={page === "preview" || source ? "Copy source" : "Copy usage"}
             >
               <Icon name="copy" size={16} />
-              <span>Copy code</span>
+              <span>{page === "preview" || source ? "Copy source" : "Copy usage"}</span>
             </button>
           )}
           <button
@@ -624,9 +559,17 @@ function Workspace({
       <div className="stage">
         {page === "install" ? (
           <Installer item={item} openCode={openCode} language={language} />
-        ) : !code ? (
-          <div className="view">
-            <div ref={frame} className="preview-surface" style={{ maxWidth: width || undefined }}>
+        ) : null}
+        {(!isComponent || page === "preview") && (
+          <div className="view" hidden={page !== "preview"}>
+            <div
+              ref={frame}
+              className="preview-surface"
+              {...(!isComponent
+                ? { tabIndex: 0, role: "region", "aria-label": item.label + " preview" }
+                : {})}
+              style={{ maxWidth: width || undefined }}
+            >
               {Effect ? (
                 <Effect className="activeCanvas" style={fill} {...settings} />
               ) : (
@@ -649,7 +592,8 @@ function Workspace({
               />
             )}
           </div>
-        ) : (
+        )}
+        {code && (
           <div className="source-pane">
             <div className="file-actions">
               {isComponent ? (
@@ -690,17 +634,7 @@ export function Playground({ only, collection }: { only?: string; collection?: s
     setCustom({ [id]: settingsFromUrl(window.location.search, effectColors[id]) })
   }, [only])
   if (collection === "blocks") return <PageBlocks />
-  if (collection === "templates")
-    return (
-      <>
-        <Canvas />
-        <div className="free-label" id="free">
-          <h2>Free templates</h2>
-          <a href="/docs/license">MIT license</a>
-        </div>
-        <Gallery category="templates" />
-      </>
-    )
+  if (collection === "templates") return <Canvas />
   if (collection)
     return collection === "components" ? <ComponentIndex /> : <Gallery category={collection} />
   const item = items.find((x) => x.id === (only || showcase))!
@@ -739,21 +673,19 @@ function Masthead() {
   return (
     <section className="intro">
       <div className="wrap">
-        <PosterLink />
-        <h1>
-          React components{" "}
-          <span>
-            with a pulse<b>.</b>
-          </span>
-        </h1>
-        <p>Open-source components and blocks. Try them here, then copy the JSX or TSX.</p>
+        <div>
+          <h1>
+            React components<b>.</b>
+          </h1>
+          <p>Copy a single JSX or TSX file, or install it from the registry.</p>
+        </div>
         <div className="mast-actions">
-          <a className="btn primary" href="#components">
-            Browse components <Icon name="arrow" size={16} />
+          <a className="btn primary" href="/components">
+            Browse all {items.filter((item) => item.group === "components").length}{" "}
+            <Icon name="arrow" size={16} />
           </a>
           <a className="btn" href="/docs">
-            <Icon name="book" size={17} />
-            Read docs
+            <Icon name="book" size={16} /> Quick start
           </a>
         </div>
       </div>

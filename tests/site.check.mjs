@@ -336,7 +336,23 @@ test("the built client hydrates, opens navigation and updates playground code", 
   await waitFor(() => doc.querySelector(".block-pricing"))
   doc.querySelector('[aria-label="Annual billing"]').click()
   await waitFor(() => doc.querySelector(".block-demo").textContent.includes("$180"))
-  assert.ok(doc.querySelector('a[href="/blocks/pricing?view=source"]'))
+  const block = doc.querySelector(".block-demo")
+  const windowEl = block.querySelector(".live-window")
+  block.querySelector('[aria-label="Phone"]').click()
+  await waitFor(() => windowEl.style.maxWidth === "390px")
+  windowEl.scrollTop = 93
+  block.querySelector(".switch-source").click()
+  await waitFor(() =>
+    block
+      .querySelector(".inline-code code")
+      ?.textContent.includes("export default function Pricing"),
+  )
+  assert.match(block.querySelector(".inline-code code").textContent, /MIT License/)
+  assert.equal(block.querySelector(".live-mat").hidden, true)
+  block.querySelector(".switch-source").click()
+  await waitFor(() => !block.querySelector(".live-mat").hidden)
+  assert.equal(block.querySelector(".live-window").scrollTop, 93)
+  assert.match(block.querySelector(".plan-total").textContent, /\$180/)
   doc.querySelector(".preset-tray button:nth-child(2)").click()
   await waitFor(() => doc.querySelector('#themes a[href*="accent=c8fc58"]'))
   assert.equal(
@@ -345,13 +361,28 @@ test("the built client hydrates, opens navigation and updates playground code", 
   )
   doc.querySelector('[aria-label="Next template"]').click()
   await waitFor(() => doc.querySelector(".picked strong").textContent === "Take/One")
-  doc.querySelector(".gate-buttons button:last-child").click()
-  await waitFor(
-    () => doc.querySelector(".access[open] #gate-title").textContent === "Download Take/One",
+  assert.equal(
+    doc.querySelector(".sheet img:last-child").getAttribute("src"),
+    "/posters/take-study.jpg",
   )
-  assert.equal(doc.querySelector(".access a").getAttribute("href"), "/templates#free")
-  doc.querySelector(".access .btn").click()
-  await waitFor(() => !doc.querySelector(".access[open]"))
+  assert.equal(doc.querySelector(".canvas-group dialog"), null)
+  const template = doc.querySelector(".template-live")
+  template.querySelector(".template-tabs button:last-child").click()
+  await waitFor(() => template.querySelector(".ol-entry input"))
+  const task = () => template.querySelectorAll(".ol-entry input")[2]
+  task().click()
+  await waitFor(() => task().checked)
+  template.querySelector(".switch-source").click()
+  await waitFor(() =>
+    template
+      .querySelector(".inline-code code")
+      ?.textContent.includes("export default function ProductLaunch"),
+  )
+  template.querySelector(".switch-source").click()
+  await waitFor(() => !template.querySelector(".live-mat").hidden)
+  assert.ok(task().checked)
+  template.querySelector('[aria-label="Restart preview"]').click()
+  await waitFor(() => !task().checked)
   doc.querySelector("#install .language-picker button:last-child").click()
   await waitFor(() => doc.querySelector("#add-command").textContent.endsWith("--jsx"))
   doc.querySelector("#install .terminal-choices button:nth-child(2)").click()
@@ -368,7 +399,7 @@ test("each free example has a live demo, source and a listing", () => {
   for (const group of ["blocks", "templates"]) {
     const links = pages
       .get("/" + group)
-      .querySelectorAll(group === "blocks" ? ".block-title" : ".tile a")
+      .querySelectorAll(group === "blocks" ? ".block-title" : ".template-files a")
     assert.equal(links.length, group === "blocks" ? 7 : 2)
     for (const a of links) {
       const doc = pages.get(new URL(a.href).pathname)
@@ -397,6 +428,30 @@ test("install guides show released commands only, a manual path and highlighted 
   }
 })
 
+test("component prop tables use the shipped types, defaults and required flags", () => {
+  for (const { name } of catalog.items) {
+    const page = pages.get("/components/" + name)
+    assert.ok(page.querySelector('.guide-links a[href="#props"]'), name)
+    assert.ok(page.querySelector(".prop-reference tbody tr"), name)
+  }
+  const table = pages.get("/components/delete-button").querySelector(".prop-reference")
+  const prop = (name) =>
+    Array.from(table.querySelectorAll("tbody tr")).find(
+      (tr) => tr.querySelector("th code").textContent === name,
+    )
+  assert.equal(prop("holdDuration").lastElementChild.textContent, "1200")
+  assert.equal(prop("holdDuration").querySelector("small"), null)
+  assert.match(prop("holdDuration").textContent, /Milliseconds/)
+  assert.equal(prop("onDelete").querySelector("small").textContent, "Required")
+  assert.match(prop("onDelete").textContent, /Promise<void>/)
+  assert.match(prop("labels").textContent, /type Phase =/)
+  assert.match(table.textContent, /onClick/)
+  assert.match(
+    pages.get("/components/silk-field").querySelector(".prop-reference").textContent,
+    /#ff8618/,
+  )
+})
+
 test("highlighted JSX cannot inherit the homepage badge or other UI classes", () => {
   for (const [path, doc] of pages) {
     const nodes = doc.querySelectorAll("pre code span")
@@ -423,12 +478,17 @@ test("Pro cards ship poster images only, without archives or secret product sour
   const canvas = doc.querySelector(".canvas-group")
   const posters = ["mare", "firth", "take"]
   assert.deepEqual(
-    Array.from(canvas.querySelectorAll(".sheet img"), (x) => x.getAttribute("src")),
+    Array.from(canvas.querySelectorAll(".proof-choices img"), (x) => x.getAttribute("src")),
     posters.map((x) => "/posters/" + x + ".webp"),
   )
   assert.equal(canvas.querySelectorAll("a[download],iframe,script,object,embed").length, 0)
-  assert.equal(canvas.querySelector("dialog a").getAttribute("href"), "#free")
+  assert.equal(canvas.querySelector("dialog"), null)
+  assert.deepEqual(
+    Array.from(canvas.querySelectorAll(".sheet img"), (img) => img.getAttribute("src")),
+    ["/posters/firth.webp", "/posters/firth-study.jpg"],
+  )
   const files = readdirSync("dist", { recursive: true })
+  for (const id of posters) assert.ok(files.includes("posters/" + id + "-study.jpg"))
   for (const f of files) {
     assert.doesNotMatch(f, /\.(zip|tar|gz|jsx|tsx|map|sql)$|(?:^|\/)(private|pro|secure)\//i)
     if (f.endsWith(".js") || f.endsWith(".html") || f.endsWith(".css") || f.endsWith(".json")) {
@@ -462,7 +522,7 @@ test("homepage exposes the hands-on library and carries only flattened Pro previ
   assert.equal(home.querySelectorAll(".sample-grid article").length, 6)
   assert.equal(home.querySelectorAll(".sample-grid [inert]").length, 0)
   assert.equal(home.querySelectorAll(".sample-grid a[href*='view=source']").length, 6)
-  assert.equal(home.querySelectorAll(".sheet img[src^='/posters/']").length, 3)
+  assert.equal(home.querySelectorAll(".proof-choices img[src^='/posters/']").length, 3)
   assert.equal(
     home.querySelectorAll("#templates a[download], #templates iframe, #templates embed").length,
     0,
@@ -476,12 +536,14 @@ test("homepage exposes the hands-on library and carries only flattened Pro previ
 
 test("the component index has a working preview and source action for every item", () => {
   const index = pages.get("/components")
+  assert.ok(index.querySelector('[aria-label="Filter components"]'))
   const studies = index.querySelectorAll(".sample-grid article")
   assert.equal(studies.length, catalog.items.length)
   assert.equal(index.querySelectorAll(".sample-grid [inert]").length, 0)
   for (const item of catalog.items) {
     const entry = index.querySelector(".piece-" + item.name)
     assert.ok(entry?.querySelector("button,input,canvas"))
+    assert.ok(entry.querySelector("button.quick-source"))
     assert.ok(entry.querySelector('a[href^="/components/' + item.name + '"][href*="view=source"]'))
   }
 })

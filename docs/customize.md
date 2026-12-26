@@ -1,8 +1,14 @@
 # Customize a preview
 
-Open [Polar Veil](https://ndd-ui.vercel.app/components/polar-veil), [Keyscape](https://ndd-ui.vercel.app/components/keyscape), [Ripple Glass](https://ndd-ui.vercel.app/components/ripple-glass), [Hyperbeam](https://ndd-ui.vercel.app/components/hyperbeam), [Melt Gradient](https://ndd-ui.vercel.app/components/melt-gradient), [Eclipse](https://ndd-ui.vercel.app/components/eclipse), [Contour Knot](https://ndd-ui.vercel.app/components/contour-knot), [Silk Field](https://ndd-ui.vercel.app/components/silk-field), [Dot Terrain](https://ndd-ui.vercel.app/components/dot-terrain), [Orbit](https://ndd-ui.vercel.app/components/orbit), [Prism Fold](https://ndd-ui.vercel.app/components/prism-fold) or [Light Trails](https://ndd-ui.vercel.app/components/light-trails). On narrow screens, the sliders button opens the controls.
+## Browse and test
+
+Filter the [component gallery](https://ndd-ui.vercel.app/components) by name or interaction. Turn on **Backdrops** to see buttons on illustrated backgrounds. Choose JSX or TSX, then use the copy icon on a card to get its complete source. Open a component’s **Props** section for types, required fields and defaults.
+
+Scroll inside any tall [block](https://ndd-ui.vercel.app/blocks) or [free page template](https://ndd-ui.vercel.app/templates). With a keyboard, focus the preview and use Page Down or Page Up. Use the toolbar to change width. Switch to **Code** and back to **Preview** to keep your selections and scroll position. **Restart preview** resets the example. The Pro designs are image previews with zoom controls.
 
 ## Tune the motion
+
+Open [Polar Veil](https://ndd-ui.vercel.app/components/polar-veil), [Keyscape](https://ndd-ui.vercel.app/components/keyscape), [Ripple Glass](https://ndd-ui.vercel.app/components/ripple-glass), [Hyperbeam](https://ndd-ui.vercel.app/components/hyperbeam), [Melt Gradient](https://ndd-ui.vercel.app/components/melt-gradient), [Eclipse](https://ndd-ui.vercel.app/components/eclipse), [Contour Knot](https://ndd-ui.vercel.app/components/contour-knot), [Silk Field](https://ndd-ui.vercel.app/components/silk-field), [Dot Terrain](https://ndd-ui.vercel.app/components/dot-terrain), [Orbit](https://ndd-ui.vercel.app/components/orbit), [Prism Fold](https://ndd-ui.vercel.app/components/prism-fold) or [Light Trails](https://ndd-ui.vercel.app/components/light-trails). On narrow screens, the sliders button opens the controls.
 
 Pick a swatch or use the custom color input. Speed changes the rate of motion. Density changes the amount of detail, such as rays, ripples or gradient folds. The pause button freezes the animation. Reset restores the original values. Your system’s reduced motion preference takes priority.
 

@@ -7,19 +7,19 @@ export const collections = [
     id: "components",
     label: "Components",
     icon: "grid",
-    desc: "Try each component, then take the source in JSX or TSX.",
+    desc: "Search by name or interaction. Use the copy button for the full React source.",
   },
   {
     id: "blocks",
     label: "Blocks",
     icon: "blocks",
-    desc: "Try each section here or open it to test screen sizes. Copy the complete block as a single JSX or TSX file.",
+    desc: "Resize each preview, try its controls and copy the complete section in JSX or TSX.",
   },
   {
     id: "templates",
     label: "Templates",
     icon: "layers",
-    desc: "Explore React website templates on a draggable canvas and download free MIT starters for a creative portfolio or product launch.",
+    desc: "Scroll through a studio portfolio and a product launch page, test mobile layouts and copy the React source.",
   },
 ] as const
 export const groups = [
@@ -276,10 +276,17 @@ export const items = [
     "portfolio",
     "Studio portfolio",
     "case",
-    "A selection of design work",
+    "An interactive project index, artwork and studio contact section",
     "creative agency personal",
   ),
-  entry("templates", "launch", "Product launch", "orbit", "A software landing page", "saas app"),
+  entry(
+    "templates",
+    "launch",
+    "Product launch",
+    "orbit",
+    "A launch checklist with a Markdown export and product FAQ",
+    "saas app",
+  ),
 ]
 const components = items.filter((item) => item.group === "components")
 const buttonIds = new Set([

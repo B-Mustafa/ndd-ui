@@ -1,6 +1,5 @@
 import { hydrateRoot } from "react-dom/client"
 import { Navigation } from "./navigation"
-import { Playground } from "./playground"
 
 function legacyDocs() {
   const match = /^#\/docs(?:\/([a-z-]+))?$/.exec(location.hash)
@@ -27,10 +26,12 @@ if (!legacyDocs()) {
     )
   const demo = document.getElementById("playground")
   if (demo)
-    hydrateRoot(
-      demo,
-      <Playground only={demo.dataset.only} collection={demo.dataset.collection} />,
-      { identifierPrefix: "demo-" },
+    import("./playground").then(({ Playground }) =>
+      hydrateRoot(
+        demo,
+        <Playground only={demo.dataset.only} collection={demo.dataset.collection} />,
+        { identifierPrefix: "demo-" },
+      ),
     )
 
   document

@@ -18,7 +18,8 @@ import contributing from "../CONTRIBUTING.md?raw"
 import { highlight } from "./syntax"
 import { methods } from "./installer"
 import { Sidebar } from "./sidebar"
-import { repo } from "./catalog"
+import { repo, componentSections } from "./catalog"
+import { PropReference } from "./props"
 
 const license = "# MIT license\n\n" + mit.trim().replace(/^MIT License\s+/, "")
 
@@ -167,10 +168,10 @@ function Prose({ text }: { text: string }) {
   )
 }
 
-export function Catalog() {
+function Catalog({ entries = catalog.items }: { entries?: typeof catalog.items }) {
   return (
     <div className="catalog">
-      {catalog.items.map((item) => (
+      {entries.map((item) => (
         <a key={item.name} href={"/components/" + item.name}>
           <strong>
             {item.title} <span aria-hidden="true">↗</span>
@@ -184,6 +185,11 @@ export function Catalog() {
 
 export function ComponentGuide({ name }: { name: string }) {
   const item = catalog.items.find((entry) => entry.name === name)!
+  const siblings =
+    Object.values(componentSections).find((list) => list.some((entry) => entry.id === name)) ?? []
+  const related = catalog.items
+    .filter((entry) => entry.name !== name && siblings.some((s) => s.id === entry.name))
+    .slice(0, 3)
   const [cli, shadcn, manual] = methods(name)
   const [jsCli, jsShadcn, jsManual] = methods(name, "jsx")
   const usage = components.split("\n## " + item.title + "\n")[1]?.split("\n## ")[0]
@@ -191,8 +197,13 @@ export function ComponentGuide({ name }: { name: string }) {
   return (
     <div className="reader example-guide">
       <article>
+        <nav className="guide-links" aria-label="On this page">
+          <a href="#install">Install</a>
+          <a href="#usage">Usage</a>
+          <a href="#props">Props</a>
+          <a href={repo + "/blob/main/" + item.files[0].path}>View on GitHub ↗</a>
+        </nav>
         <h2 id="install">Install {item.title}</h2>
-        <p>Choose TSX or JSX in the playground. Each version works with React alone.</p>
         <p>
           {cli.note} <a href="/docs/cli">Read the CLI guide</a>.
         </p>
@@ -216,8 +227,6 @@ export function ComponentGuide({ name }: { name: string }) {
           </p>
         </details>
         <p>
-          <a href={repo + "/blob/main/" + item.files[0].path}>View TypeScript source</a>
-          {" · "}
           <a data-lang="tsx" href={"/r/" + name + ".json"}>
             TSX registry
           </a>
@@ -227,11 +236,12 @@ export function ComponentGuide({ name }: { name: string }) {
           {" · "}
           <a href="/docs/license">MIT license</a>
         </p>
-        <h2>Usage</h2>
+        <h2 id="usage">Usage</h2>
         <p>Adjust the import path to your project.</p>
         <Prose text={usage} />
-        <h2>Explore more components</h2>
-        <Catalog />
+        <PropReference path={item.files[0].path} />
+        <h2>Related components</h2>
+        <Catalog entries={related} />
       </article>
     </div>
   )

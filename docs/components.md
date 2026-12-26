@@ -23,13 +23,7 @@ export function HeaderArtwork() {
 }
 ```
 
-| Prop | Default | Behavior |
-| --- | --- | --- |
-| `color` | `"#ff8618"` | CSS color or custom property such as `var(--accent)` |
-| `density` | `48` | Number of strands, clamped to 8–96 |
-| `speed` | `0.8` | Multiplier from 0–3, with zero holding the current frame |
-| `paused` | `false` | Stops movement without resetting the phase |
-| `style`, `className` | Unset | Styles the canvas, which defaults to a 16∶9 aspect ratio |
+Set `color` to a CSS color or a theme variable. The defaults are `"#ff8618"`, 48 strands and a speed of 0.8. Density is clamped to 8–96, and speed ranges from 0 to 3. Pass `paused` to freeze the current frame without resetting the phase. Use `style` or `className` to change the default 16∶9 aspect ratio.
 
 The canvas is transparent. Use a dark background for the brightest highlights. Keep meaningful content in ordinary HTML outside the decorative canvas. The animation pauses when the canvas leaves the viewport or the document is hidden. System reduced motion takes priority over the playback controls.
 
@@ -286,13 +280,7 @@ export function HeroBackdrop() {
 
 Prism Fold draws a moving band of light through vertical facets on a transparent canvas. Use a dark surface to retain contrast. Place readable content outside this decorative layer.
 
-| Prop | Default | Behavior |
-| --- | --- | --- |
-| `color` | `"#ff8618"` | CSS color for the tinted light |
-| `density` | `48` | 8–96 facets, reduced automatically on portrait surfaces |
-| `speed` | `0.8` | Motion rate from 0 to 3 |
-| `paused` | `false` | Freeze the phase without resetting it |
-| `style`, `className` | Unset | Size the canvas and set theme variables |
+The default tint is `"#ff8618"`. Set `density` to 8–96 facets (default 48). Portrait layouts automatically reduce the facet count. The default speed is 0.8 on a scale of 0 to 3. Use `style` or `className` to size the canvas and set theme variables.
 
 The animation stops offscreen, in hidden tabs and when reduced motion is enabled. Set `paused` from your own playback control for persistent animation.
 

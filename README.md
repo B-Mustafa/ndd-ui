@@ -50,6 +50,12 @@ NDD UI is an open-source collection of React components by [NDD Studio](https://
 | [Contour Knot](https://ndd-ui.vercel.app/components/contour-knot) | Draw a trefoil knot with animated rings on canvas. | [contour-knot.tsx](registry/ui/contour-knot.tsx) |
 | [Stepper](https://ndd-ui.vercel.app/components/stepper) | Adjust a quantity between two limits with keyboard-accessible controls. | [stepper.tsx](registry/ui/stepper.tsx) |
 
+## Try the library
+
+Filter [components](https://ndd-ui.vercel.app/components) by name or interaction and copy a file directly from the gallery. Component pages include installation commands, usage examples and a [props table](https://ndd-ui.vercel.app/components/delete-button#props) generated from the TypeScript definitions at build time.
+
+Scroll inside the [studio portfolio](https://ndd-ui.vercel.app/templates/portfolio) or try the [product launch checklist](https://ndd-ui.vercel.app/templates/launch). Switch to phone width and open Code without losing your place. Restart resets the example.
+
 The free [blocks](https://ndd-ui.vercel.app/blocks) and [templates](https://ndd-ui.vercel.app/templates) are standalone JSX and TSX examples. Use Code to copy them directly. The CLI installs the components above. Pro templates appear as image previews only. Their source is kept outside this repository.
 
 ## Page blocks

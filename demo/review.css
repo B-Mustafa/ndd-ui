@@ -37,91 +37,13 @@ html body footer .brand img {
 .navgroup:has(.on):after {
   display: none;
 }
-.intro {
-  position: relative;
-  text-align: center;
-  padding: clamp(54px, 5.1vw, 94px) 0 clamp(49px, 4.5vw, 86px);
-  overflow: hidden;
-}
-.intro .wrap {
-  position: relative;
-}
-.intro:before,
-.intro:after {
-  content: "";
-  position: absolute;
-  top: 3%;
-  bottom: 0;
-  width: 32%;
-  pointer-events: none;
-  background: url("/filament.svg") left center/100% 100% no-repeat;
-  opacity: 0.73;
-  mask-image: linear-gradient(90deg, black, transparent 98%);
-}
-.intro:before {
-  left: 0;
-}
-.intro:after {
-  right: 0;
-  transform: scale(-1, -1);
-}
-.intro h1 {
-  font-weight: 585;
-  line-height: 1.09;
-  font-size: clamp(2.65rem, 4.58vw, 5.25rem);
-  letter-spacing: -0.061em;
-  margin: 22px auto 17px;
-}
-.intro h1 b {
-  font-weight: 680;
-  color: var(--brand);
-}
-.intro p {
-  font-size: clamp(1rem, 1.32vw, 1.25rem);
-  letter-spacing: -0.018em;
-  color: var(--dim);
-  text-wrap: balance;
-}
-.poster-link {
-  font-size: 0.835rem;
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
-  font-weight: 500;
-  color: var(--secondary);
-}
-.poster-link span {
-  display: inline-flex;
-  padding-left: 8px;
-}
-.poster-link img {
-  height: 26px;
-  width: 33px;
-  object-fit: cover;
-  object-position: 78% center;
-  border-radius: 5px;
-  margin-left: -8px;
-  border: 2px solid var(--bg);
-  transform: rotate(8deg);
-  transition: transform 0.18s;
-}
-.poster-link img:first-child {
-  transform: rotate(-8deg);
-}
-.poster-link img:nth-child(2) {
-  transform: translateY(-3px);
-}
-.poster-link:hover img {
-  transform: translateY(-4px);
-}
 .mast-actions {
   display: flex;
   justify-content: center;
   gap: 10px;
   margin-top: 27px;
 }
-.mast-actions .btn,
-.canvas-group .btn {
+.mast-actions .btn {
   padding: 0 18px;
   height: 42px;
   border-radius: 9px;
@@ -181,9 +103,7 @@ html body footer .brand img {
   aspect-ratio: auto;
   height: clamp(384px, 31vw, 530px);
 }
-.playground:not(.full, .framed) .stage:has(.host.templates) {
-  height: clamp(500px, 46vw, 830px);
-}
+
 .under-demo,
 .under-demo div,
 .under-demo a,
@@ -301,24 +221,6 @@ html body footer .brand img {
   .top {
     gap: 10px;
   }
-  .intro h1 {
-    font-size: clamp(35px, 6.55vw, 57px);
-  }
-  .intro h1 span {
-    display: block;
-  }
-  .intro p {
-    max-width: 335px;
-    margin: auto;
-  }
-  .intro:before,
-  .intro:after {
-    width: 26%;
-    opacity: 0.55;
-  }
-  .intro {
-    padding: 42px 0;
-  }
 }
 @media (max-width: 700px) {
   :root {
@@ -328,14 +230,7 @@ html body footer .brand img {
     height: auto;
     padding: 7px 10px;
   }
-  .intro:before,
-  .intro:after {
-    width: 20%;
-    opacity: 0.36;
-  }
-  .intro h1 {
-    font-size: clamp(30px, 9.55vw, 49px);
-  }
+
   .mast-actions .btn {
     padding-inline: 14px;
     font-size: 0.85rem;
@@ -411,55 +306,6 @@ html body footer .brand img {
   padding: 3px 7px;
   border-radius: 6px;
 }
-.sheet {
-  /* Reserve the same canvas height before React loads, including for anchor links. */
-  --poster-gap: min(34px, 4.4cqw);
-  --poster-width: calc(
-    min(100cqw - 40px, max(min(399px, 82cqw), min(760px, 56cqw))) * var(--zoom, 1)
-  );
-  height: max(222px, calc(var(--poster-width) / 2 + 6.5cqw));
-  position: relative;
-  overflow: hidden;
-  border-block: 1px solid var(--line);
-  background:
-    radial-gradient(circle, var(--line2) 0.85px, transparent 1px) center/17px 17px,
-    var(--bg);
-  cursor: grab;
-  touch-action: pan-y;
-  user-select: none;
-  outline-offset: -3px;
-}
-.sheet button {
-  width: var(--poster-width);
-  position: absolute;
-  left: 50%;
-  top: 50%;
-  background: #090909;
-  cursor: inherit;
-  box-shadow: 0 12px 32px #0002;
-  transition:
-    transform 0.43s cubic-bezier(0.22, 0.8, 0.26, 1),
-    opacity 0.25s;
-  opacity: 0.63;
-  border-radius: 10px;
-}
-.sheet:active {
-  cursor: grabbing;
-}
-.sheet button[aria-current],
-.sheet button:hover {
-  opacity: 1;
-}
-.sheet button[aria-current] {
-  cursor: zoom-in;
-}
-.sheet img {
-  width: 100%;
-  aspect-ratio: 1024/510;
-  display: block;
-  border-radius: inherit;
-  pointer-events: none;
-}
 .canvas-rail .magnify,
 .canvas-rail .arrows {
   gap: 4px;
@@ -510,115 +356,6 @@ html body footer .brand img {
   font-size: 1.1rem;
   letter-spacing: -0.03em;
 }
-.gate-buttons .btn {
-  height: 37px;
-  padding: 0 13px;
-  font-size: 0.86rem;
-}
-.free-label {
-  margin: 44px 0 18px;
-}
-.free-label h2 {
-  font-size: 1.4rem;
-  font-weight: 580;
-  letter-spacing: -0.036em;
-}
-.access {
-  padding: 0;
-  border-radius: 19px;
-  max-width: min(418px, 91vw);
-  color: var(--fg);
-  border: 1px solid var(--line2);
-  background: var(--panel);
-}
-.access::backdrop {
-  background: #050505a8;
-  backdrop-filter: blur(8px);
-}
-.access > div > img {
-  width: 100%;
-  display: block;
-}
-.access .ico {
-  position: absolute;
-  right: 12px;
-  top: 12px;
-  background: #080808df;
-  color: white;
-  border-radius: 50%;
-}
-.access > div > div {
-  padding: 24px;
-}
-.access h2 {
-  margin: 16px 0 10px;
-  font-weight: 590;
-}
-.access p {
-  font-size: 0.96rem;
-  margin-bottom: 20px;
-}
-.access a,
-.access .btn {
-  display: flex;
-  justify-content: center;
-  width: 100%;
-}
-.access a {
-  margin-top: 18px;
-  color: var(--secondary);
-  font-size: 0.9rem;
-}
-@media (max-width: 700px) {
-  .canvas-rail,
-  .canvas-info {
-    padding: 12px;
-  }
-  .canvas-info {
-    gap: 17px;
-  }
-  .canvas-rail {
-    grid-template-columns: 1fr auto;
-  }
-  .canvas-rail > div:first-child {
-    grid-column: 1/-1;
-  }
-  .picked {
-    width: 100%;
-  }
-  .palette {
-    margin-left: auto;
-  }
-  .gate-buttons {
-    width: 100%;
-  }
-  .gate-buttons .btn {
-    flex: auto;
-    padding-inline: 9px;
-    font-size: 0.8rem;
-  }
-  .template-room .tiles {
-    grid-template-columns: 1fr;
-  }
-  .sheet button {
-    border-radius: 6px;
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .sheet button,
-  .poster-link img {
-    transition: none;
-  }
-}
-
-.access {
-  position: fixed;
-  inset: 0;
-  margin: auto;
-  max-height: 90dvh;
-  overflow: auto;
-  overscroll-behavior: contain;
-}
 @media (min-width: 901px) {
   .detail .bar .switch {
     margin-inline: 0;
@@ -638,18 +375,6 @@ html body footer .brand img {
   .mast-actions .btn {
     padding-inline: 10px;
     font-size: 0.81rem;
-  }
-  .gate-buttons .btn {
-    padding-inline: 6px;
-    gap: 5px;
-  }
-  .gate-buttons {
-    gap: 5px;
-  }
-}
-@media (min-width: 701px) {
-  .template-room .tiles {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 .barname .example-picker svg {

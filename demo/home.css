@@ -1,16 +1,4 @@
 /* The playground has its own tools. Keep library navigation outside the preview. */
-.intro {
-  padding-block: clamp(46px, 4.4vw, 78px) clamp(36px, 3.4vw, 62px);
-}
-.intro h1 {
-  font-size: clamp(40px, 4.8vw, 86px);
-  letter-spacing: -0.064em;
-}
-.intro p {
-  max-width: 48em;
-  margin: auto;
-  font-size: clamp(16px, 1.23vw, 20px);
-}
 .filmstrip,
 .home-byline,
 .home-byline a,
@@ -125,8 +113,7 @@
   border: 0;
   padding-top: clamp(72px, 7vw, 118px);
 }
-.home-title,
-#templates.home-band .canvas-rail h2 {
+.home-title {
   font-size: clamp(2.1rem, 3.15vw, 3.65rem);
   letter-spacing: -0.058em;
   line-height: 1.1;
@@ -182,7 +169,7 @@
 .home-filter button:is(:hover, [aria-pressed="true"]) {
   color: var(--fg);
 }
-.component-index section {
+.component-index > section {
   margin-block: clamp(48px, 5vw, 90px);
 }
 .component-index .home-title {
@@ -357,60 +344,6 @@
   background: radial-gradient(ellipse closest-side, #647ce423, transparent);
   color: var(--fg);
 }
-#templates .canvas-group {
-  background: transparent;
-  overflow: visible;
-  border: 0;
-}
-#templates .canvas-rail {
-  display: flex;
-  padding: 0;
-  margin-bottom: 31px;
-  gap: 18px;
-}
-#templates .canvas-rail > div:first-child {
-  margin-right: auto;
-  gap: 16px;
-}
-#templates .canvas-rail .magnify {
-  border: 1px solid var(--line);
-  border-radius: 10px;
-  padding: 3px;
-  gap: 0;
-}
-#templates .arrows {
-  gap: 9px;
-}
-#templates .arrows button {
-  height: 40px;
-  width: 40px;
-  border-radius: 50%;
-  border: 1px solid var(--line2);
-}
-#templates .sheet {
-  border: 1px solid var(--line);
-  border-radius: 16px;
-}
-#templates .sheet button {
-  box-shadow: 0 15px 32px -6px #0004;
-  outline: 1px solid #8883;
-  opacity: 0.78;
-}
-#templates .sheet button[aria-current],
-#templates .sheet button:hover {
-  opacity: 1;
-}
-#templates .canvas-info {
-  padding: 20px 0 4px;
-}
-#templates .picked strong {
-  letter-spacing: -0.045em;
-  font-size: 1.35rem;
-}
-#templates .home-byline {
-  border-top: 1px solid var(--line);
-  padding-top: 11px;
-}
 .home-split {
   display: grid;
   grid-template-columns: minmax(248px, 0.86fr) minmax(0, 1.62fr);
@@ -461,29 +394,8 @@
   margin-left: auto;
   transform: rotate(-90deg);
 }
-.block-stage {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  min-width: 0;
-  border-radius: 16px;
-  overflow: hidden;
-  border: 1px solid var(--line2);
-  background: var(--bar);
-}
 .block-demo {
   min-width: 0;
-}
-.block-code {
-  display: flex;
-  align-items: center;
-  justify-self: end;
-  gap: 8px;
-  padding: 16px 19px;
-  color: var(--secondary);
-  font-size: 0.88rem;
-}
-.block-code:hover {
-  color: var(--fg);
 }
 .page-blocks {
   display: grid;
@@ -576,30 +488,14 @@
 .block-bar .saveitem.marked {
   color: var(--brand);
 }
-.block-bar button:last-child {
+.block-bar .quick-source {
   border: 1px solid var(--line2);
   background: var(--bg2);
 }
-.stage .host.blocks,
 .mini .host.blocks {
   display: block;
   padding: 0;
   min-height: 0;
-}
-.detail .playground:not(.full) .stage:has(.host.blocks) {
-  height: auto;
-  min-height: 0;
-  aspect-ratio: auto;
-}
-.detail .playground:not(.full) .stage:has(.host.blocks) :is(.view, .preview-surface, .host.blocks) {
-  position: relative;
-  inset: auto;
-  height: auto;
-  min-height: 0;
-  overflow: visible;
-}
-.playground.full .host.blocks {
-  position: relative;
 }
 @media (max-width: 940px) {
   #blocks .block-list {
@@ -611,20 +507,6 @@
   .block-bar {
     padding: 9px 10px 9px 13px;
     gap: 3px;
-  }
-  .block-bar a:not(.block-title) span,
-  .block-bar button:last-child span {
-    display: none;
-  }
-  .block-bar a:not(.block-title),
-  .block-bar button {
-    width: 34px;
-    justify-content: center;
-    padding: 0;
-  }
-  .block-bar .block-title {
-    font-size: 0.89rem;
-    gap: 4px;
   }
   .block-tabs {
     gap: 3px;
@@ -842,12 +724,6 @@ footer.home-footer {
     width: min(80%, 90px);
     height: 42px;
   }
-  .intro h1 {
-    font-size: clamp(35px, 6.7vw, 58px);
-  }
-  .intro p {
-    max-width: 360px;
-  }
   .home-split {
     grid-template-columns: minmax(0, 1fr);
     gap: 32px;
@@ -898,17 +774,6 @@ footer.home-footer {
   }
 }
 @media (max-width: 700px) {
-  .intro {
-    padding: 36px 0 25px;
-  }
-  .intro h1 {
-    font-size: clamp(30px, 9.7vw, 49px);
-    margin: 18px auto 14px;
-  }
-  .intro p {
-    font-size: 0.925rem;
-    max-width: 345px;
-  }
   .mast-actions {
     margin-top: 21px;
     gap: 8px;
@@ -948,8 +813,7 @@ footer.home-footer {
   #components.home-band {
     padding-block: 56px;
   }
-  .home-title,
-  #templates.home-band .canvas-rail h2 {
+  .home-title {
     font-size: clamp(28px, 7.6vw, 38px);
   }
   .home-link {
@@ -985,37 +849,6 @@ footer.home-footer {
   }
   .sample-caption {
     margin-top: 5px;
-  }
-  #templates .canvas-rail {
-    gap: 12px;
-    margin-bottom: 14px;
-    flex-wrap: wrap;
-    justify-content: space-between;
-  }
-  #templates .canvas-rail > div:first-child {
-    width: 100%;
-    gap: 12px;
-  }
-  #templates .canvas-rail .magnify {
-    padding: 2px;
-  }
-  #templates .arrows button {
-    width: 36px;
-    height: 36px;
-  }
-  #templates .sheet {
-    border-radius: 10px;
-  }
-  #templates .canvas-info {
-    padding-top: 15px;
-    gap: 14px;
-  }
-  #templates .gate-buttons .btn {
-    padding: 0 6px;
-    min-width: 0;
-  }
-  #templates .home-byline a {
-    font-size: 0.75rem;
   }
   .home-split {
     gap: 22px;
@@ -1087,9 +920,6 @@ footer.home-footer {
   .home-footer nav b {
     font-size: 0.72rem;
   }
-  #templates .gate-buttons .btn {
-    font-size: 0.74rem;
-  }
 }
 @media (prefers-reduced-motion: reduce) {
   .sample-flip-card button,
@@ -1113,9 +943,6 @@ footer.home-footer {
   }
   .home-thumb {
     width: 83px;
-  }
-  .intro p {
-    font-size: 1rem;
   }
 }
 

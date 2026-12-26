@@ -19,7 +19,7 @@ export interface Page {
 export const pages: Page[] = [
   {
     path: "/",
-    title: "NDD UI — Open-source React components in JSX and TSX",
+    title: "NDD UI — Open-source React components, blocks and templates",
     description:
       "Try animated backgrounds, interactive buttons and keyboard-friendly navigation. Copy the JSX or TSX source or install with npx. Free under MIT.",
   },

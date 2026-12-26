@@ -1,4 +1,5 @@
 import { useState, type CSSProperties } from "react"
+import { InlinePreview, CopySource } from "./preview"
 import { Canvas } from "./canvas"
 import { type Entry, items, componentSections } from "./catalog"
 import { Icon } from "./icons"
@@ -126,7 +127,7 @@ function TideLines() {
   )
 }
 
-function Sample({ item }: { item: Entry }) {
+function Sample({ item, lang }: { item: Entry; lang: "jsx" | "tsx" }) {
   const [paused, pause] = useState(false)
   const Effect = effects[item.id]
   const color = effectColors[item.id]
@@ -164,31 +165,85 @@ function Sample({ item }: { item: Entry }) {
         >
           <Icon name="code" size={17} />
         </a>
+        <CopySource compact key={lang} lang={lang} item={item} />
         <Save item={item} />
       </div>
     </article>
   )
 }
 
-function Studies({ category }: { category: keyof typeof collections }) {
+function Studies({
+  category,
+  entries = collections[category],
+}: {
+  category: keyof typeof collections
+  entries?: Entry[]
+}) {
+  const language = useLanguage()
   return (
     <div className="sample-grid" data-set={category}>
-      {collections[category].map((item) => (
-        <Sample key={item.id} item={item} />
+      {entries.map((item) => (
+        <Sample key={item.id} item={item} lang={language.value} />
       ))}
     </div>
   )
 }
 
 export function ComponentIndex() {
+  const [query, search] = useState("")
+  const [plain, toggle] = useState(true)
+  const language = useLanguage()
+  const words = query.toLowerCase().trim().split(/\s+/)
+  const groups = (Object.keys(componentSections) as Array<keyof typeof componentSections>).map(
+    (group) => ({
+      group,
+      entries: componentSections[group].filter((item) => {
+        const text = [item.label, item.id, item.desc, item.tags, group].join(" ").toLowerCase()
+        return words.every((word) => text.includes(word))
+      }),
+    }),
+  )
+  const total = groups.reduce((sum, g) => sum + g.entries.length, 0)
   return (
-    <div className="component-index">
-      {(Object.keys(componentSections) as Array<keyof typeof componentSections>).map((group) => (
-        <section key={group} id={group === "Buttons" ? "buttons" : undefined}>
-          <h2 className="home-title">{group}</h2>
-          <Studies category={group} />
-        </section>
-      ))}
+    <div className="component-index" data-plain={plain}>
+      <div className="index-tools">
+        <label className="index-search">
+          <Icon name="search" size={17} />
+          <input
+            type="search"
+            aria-label="Filter components"
+            placeholder="Filter by name or use…"
+            value={query}
+            onChange={(e) => search(e.target.value)}
+          />
+          <output aria-live="polite">
+            {total}/{components.length}
+          </output>
+        </label>
+        <button
+          className="backdrops"
+          title="Show decorative backgrounds on button previews"
+          aria-pressed={!plain}
+          onClick={() => toggle(!plain)}
+        >
+          <Icon name="layers" size={16} /> Backdrops
+        </button>
+        <LanguagePicker {...language} />
+      </div>
+      {total === 0 && (
+        <p className="no-results">
+          No components match. <button onClick={() => search("")}>Clear filter</button>
+        </p>
+      )}
+      {groups.map(
+        ({ group, entries }) =>
+          entries.length > 0 && (
+            <section key={group} id={group === "Buttons" ? "buttons" : undefined}>
+              <h2 className="home-title">{group}</h2>
+              <Studies category={group} entries={entries} />
+            </section>
+          ),
+      )}
     </div>
   )
 }
@@ -227,6 +282,7 @@ const blocks = [
   "faq",
 ].map(byId)
 function Blocks() {
+  const language = useLanguage()
   const [selected, pick] = useState(blocks[0])
   return (
     <section id="blocks" className="home-band wrap home-split" aria-labelledby="blocks-name">
@@ -234,7 +290,8 @@ function Blocks() {
         <h2 className="home-title" id="blocks-name">
           Page blocks
         </h2>
-        <p>Try the interactions, then copy the whole section into your project.</p>
+        <p>Switch widths, try the controls and copy a complete section.</p>
+        <LanguagePicker {...language} />
         <div className="block-list" role="group" aria-label="Choose a page block">
           {blocks.map((item) => (
             <button key={item.id} aria-pressed={selected === item} onClick={() => pick(item)}>
@@ -249,13 +306,8 @@ function Blocks() {
           <Icon name="arrow" size={16} />
         </a>
       </div>
-      <div className={"block-stage block-" + selected.id}>
-        <div className="block-demo" key={selected.id}>
-          <Example item={selected} />
-        </div>
-        <a className="block-code" href={selected.path + "?view=source"}>
-          <Icon name="code" size={16} /> View source
-        </a>
+      <div className={"block-demo block-" + selected.id}>
+        <InlinePreview item={selected} key={selected.id} lang={language.value} />
       </div>
     </section>
   )
@@ -394,14 +446,6 @@ export function HomeSections({ current }: { current: Entry }) {
       <Shelf />
       <div className="home-band wrap" id="templates">
         <Canvas home />
-        <div className="home-byline">
-          <a href="/templates#free">
-            Free starters <Icon name="arrow" size={16} />
-          </a>
-          <a href="/templates">
-            Open template canvas <Icon name="expand" size={15} />
-          </a>
-        </div>
       </div>
       <Blocks />
       <Studio />
