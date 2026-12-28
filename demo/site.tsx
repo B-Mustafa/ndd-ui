@@ -21,7 +21,7 @@ export const pages: Page[] = [
     path: "/",
     title: "NDD UI — Open-source React components, blocks and templates",
     description:
-      "Try animated backgrounds, interactive buttons and keyboard-friendly navigation. Copy the JSX or TSX source or install with npx. Free under MIT.",
+      "Try a responsive data table, file dropzone, searchable multi-select and animated backgrounds. Copy JSX or TSX, or install with npx. Free under MIT.",
   },
   {
     path: "/themes",
@@ -68,6 +68,7 @@ export const pages: Page[] = [
       " · React " +
       ({
         "file-dropzone": "file picker with drag and drop",
+        "data-table": "sortable table with filters and CSV export",
         "multi-select": "searchable multi-select combobox",
         "rotor-field": "interactive canvas background",
         "detent-slider": "animated range input",
@@ -339,6 +340,8 @@ function Metadata({ page, preview }: { page: Page; preview: boolean }) {
 }
 
 const blockGuide: Record<string, string> = {
+  "order-desk":
+    "Select an order number to view its packing slip, or check several orders to update them together. The copied block includes Data Table. Replace the sample orders and stock, then connect update and undo to your backend. The preview never ships orders or changes a store.",
   "print-index":
     "Edit issues to change the stock, ink and copy. Replace Print with a cover of your own. The flip button works with a pointer or a keyboard.",
   "studio-footer":

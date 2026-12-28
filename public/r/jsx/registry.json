@@ -434,6 +434,18 @@
           "type": "registry:ui"
         }
       ]
+    },
+    {
+      "name": "data-table",
+      "type": "registry:ui",
+      "title": "Data Table",
+      "description": "Sort, filter and select records across pages, then export matching or selected rows as CSV. Rows adapt to narrow containers.",
+      "files": [
+        {
+          "path": "registry/ui/data-table.jsx",
+          "type": "registry:ui"
+        }
+      ]
     }
   ]
 }

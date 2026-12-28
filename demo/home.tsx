@@ -20,6 +20,7 @@ const featured = [
   "stepper",
 ]
 const picks = [
+  "data-table",
   "file-dropzone",
   "multi-select",
   "delete-button",
@@ -55,7 +56,7 @@ const collections = {
 function Miniature({ id }: { id: string }) {
   const Effect = effects[id]
   if (Effect) return <Effect paused color={effectColors[id]} style={fill} density={26} />
-  if (id === "file-dropzone" || id === "multi-select")
+  if (id === "file-dropzone" || id === "multi-select" || id === "data-table")
     return (
       <span className={"micro-form micro-" + id}>
         <Icon name={byId(id).icon} size={19} />
@@ -288,8 +289,9 @@ function Shelf() {
 }
 
 const blocks = [
-  "print-index",
+  "order-desk",
   "pricing",
+  "print-index",
   "studio-footer",
   "alpine-footer",
   "session-planner",

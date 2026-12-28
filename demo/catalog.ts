@@ -61,6 +61,12 @@ const component = (id: string, icon: Glyph, desc: string, tags: string) => {
 const typeAndMotion = new Set(["type-tide", "split-flap", "vinyl-dial"])
 export const items = [
   component(
+    "data-table",
+    "table",
+    "Search and sort records, select across pages and export a CSV.",
+    "table grid data datatable orders filters pagination rows selection csv export",
+  ),
+  component(
     "file-dropzone",
     "upload",
     "Drop, paste or browse attachments. Check file type, duplicates and size limits.",
@@ -252,6 +258,14 @@ export const items = [
   component("flip-card", "card", "Two views in one card", "interaction pass ticket"),
   component("stepper", "step", "Quantity control", "stepper plus minus quantity number input"),
   component("section-menu", "menu", "Keyboard-friendly navigation", "dropdown links disclosure"),
+  entry(
+    "blocks",
+    "order-desk",
+    "Order desk",
+    "parcel",
+    "Review packing slips, batch orders for dispatch and undo packing changes",
+    "orders commerce shipping fulfillment fulfilment dashboard admin table csv",
+  ),
   entry(
     "blocks",
     "print-index",

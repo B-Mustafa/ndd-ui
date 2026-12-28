@@ -1,4 +1,6 @@
 const paths = {
+  table: '<rect x="2" y="4" width="20" height="16" rx="2"/><path d="M2 9h20M2 14h20M9 9v11"/>',
+  parcel: '<path d="M3 7l9-5 9 5v10l-9 5-9-5zM3 7l9 5 9-5M12 12v10M7 5l10 5v4"/>',
   upload: '<path d="M3 15v4a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-4M12 16V3M6 9l6-6 6 6"/>',
   choices: '<path d="M2 6l2 2 4-5M2 16l2 2 4-5M12 6h9M12 16h9"/>',
   rotor:

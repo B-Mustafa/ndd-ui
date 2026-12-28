@@ -748,3 +748,49 @@ async function findPeople(query: string, signal: AbortSignal): Promise<MultiSele
 ```
 
 Search waits for a short typing pause. The component aborts superseded requests and ignores results from older searches. Failed requests can be retried. Selected objects retain their labels across queries. Adjust `maxResults` to limit how many matches render at a time.
+
+## Data Table
+
+```tsx
+"use client"
+
+import { useState } from "react"
+import { DataTable, type DataColumn } from "@/components/ui/data-table"
+
+const items = [
+  { id: "P101", project: "Storefront", status: "In review", hours: 18 },
+  { id: "P102", project: "Booking flow", status: "In progress", hours: 5 },
+  { id: "P103", project: "Catalog", status: "Delivered", hours: 24 },
+]
+
+const columns: DataColumn<(typeof items)[number]>[] = [
+  { id: "project", label: "Project", value: row => row.project },
+  { id: "status", label: "Status", value: row => row.status },
+  { id: "hours", label: "Hours", value: row => row.hours, align: "end" },
+]
+
+export function Projects() {
+  const [ids, select] = useState<string[]>([])
+  return (
+    <DataTable
+      label="Projects"
+      rows={items}
+      getRowId={row => row.id}
+      columns={columns}
+      filterColumn="status"
+      pageSize={2}
+      selectedIds={ids}
+      onSelectionChange={select}
+      csvFilename="projects.csv"
+    />
+  )
+}
+```
+
+Supply the complete local dataset and stable, unique string IDs. Pagination, filtering and sorting happen in the browser. The table only has access to supplied rows. Use `value` for search, sort and CSV data, and `render` for visual content such as formatted prices. The layout adapts to the container, including the phone preview.
+
+Click a column heading to cycle through ascending, descending and original order. The header checkbox toggles the current page. Shift-click a second row checkbox for a range in the current sort order. Use **Select all matches** to include other pages. Filtering preserves earlier selections and shows how many are hidden. **Clear selection** clears them across pages.
+
+Set `csvFilename` to turn on exports. If rows are selected the download includes all selected records, even those hidden by filters. Otherwise it includes every match across all pages. The number on the button is the exported row count. Text cells that start like spreadsheet formulas get a leading apostrophe.
+
+Omit both selection props for internal selection state, or set `selectable={false}` for a read-only list. [Order desk](https://ndd-ui.vercel.app/blocks/order-desk) demonstrates custom row content and bulk actions.

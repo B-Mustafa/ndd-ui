@@ -9,6 +9,7 @@ import { Example } from "./showcase"
 const raw = import.meta.glob<string>(
   [
     "../registry/ui/*.tsx",
+    "./examples/order-desk.tsx",
     "./examples/print-index.tsx",
     "./examples/studio-footer.tsx",
     "./examples/alpine-footer.tsx",
@@ -31,6 +32,7 @@ const raw = import.meta.glob<string>(
 const rawJsx = import.meta.glob<string>(
   [
     "../registry/ui/*.tsx",
+    "./examples/order-desk.tsx",
     "./examples/print-index.tsx",
     "./examples/studio-footer.tsx",
     "./examples/alpine-footer.tsx",

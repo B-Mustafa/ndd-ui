@@ -1,4 +1,6 @@
 import DropzoneDemo from "./samples/file-dropzone"
+import TableDemo from "./samples/data-table"
+import OrderDesk from "./examples/order-desk"
 import MultiSelectDemo from "./samples/multi-select"
 import { RotorField } from "../registry/ui/rotor-field"
 import LatchDemo from "./samples/latch-button"
@@ -65,6 +67,8 @@ export const effects: Partial<Record<string, typeof SilkField>> = {
   "light-trails": LightTrails,
 }
 const examples: Partial<Record<string, () => React.JSX.Element>> = {
+  "data-table": TableDemo,
+  "order-desk": OrderDesk,
   "file-dropzone": DropzoneDemo,
   "multi-select": MultiSelectDemo,
   "latch-button": LatchDemo,

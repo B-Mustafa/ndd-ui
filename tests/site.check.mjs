@@ -171,7 +171,17 @@ test("the built client hydrates, opens navigation and updates playground code", 
   await waitFor(() => mobile.open)
   mobile.querySelector("button[aria-label='Close menu']").click()
   await waitFor(() => !mobile.open)
-  assert.ok(doc.querySelector("#try .ndd-drop"))
+  const projectRow = doc.querySelector("#try .ndd-dt tbody input")
+  projectRow.click()
+  await waitFor(() => doc.querySelector("#try .ndd-dt-selection"))
+  for (const i of [2, 3, 1]) {
+    const tab = doc.querySelector("#try .switch button:nth-child(" + i + ")")
+    tab.click()
+    await waitFor(() => tab.getAttribute("aria-pressed") === "true")
+  }
+  assert.ok(doc.querySelector("#try .ndd-dt tbody input").checked)
+  pickDemo("File Dropzone")
+  await waitFor(() => doc.querySelector("#try .ndd-drop"))
   pickDemo("Multi Select")
   await waitFor(() => doc.querySelector("#try .ndd-multi"))
   pickDemo("Silk Field")
@@ -409,7 +419,7 @@ test("each free example has a live demo, source and a listing", () => {
     const links = pages
       .get("/" + group)
       .querySelectorAll(group === "blocks" ? ".block-title" : ".template-files a")
-    assert.equal(links.length, group === "blocks" ? 11 : 2)
+    assert.equal(links.length, group === "blocks" ? 12 : 2)
     for (const a of links) {
       const doc = pages.get(new URL(a.href).pathname)
       assert.ok(

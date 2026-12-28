@@ -87,3 +87,25 @@ test("the library, shortcuts and shared settings resolve to real pages", async (
     await server.close()
   }
 })
+
+test("Order desk copy includes the data table in both languages", async () => {
+  const server = await createServer({
+    server: { middlewareMode: true, hmr: false, watch: null },
+    optimizeDeps: { noDiscovery: true },
+    appType: "custom",
+  })
+  try {
+    const { loadFile } = await server.ssrLoadModule("/demo/preview.tsx")
+    for (const lang of ["tsx", "jsx"]) {
+      const source = await loadFile({ group: "blocks", id: "order-desk" }, lang)
+      assert.match(source, /^"use client"/)
+      assert.equal(source.match(/MIT License/g)?.length, 1)
+      assert.doesNotMatch(source, /registry\/ui\/data-table/)
+      assert.match(source, /export function DataTable/)
+      assert.match(source, /export default function OrderDesk/)
+      assert.equal(source.includes("type DataColumn"), lang === "tsx")
+    }
+  } finally {
+    await server.close()
+  }
+})

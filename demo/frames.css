@@ -780,3 +780,53 @@
   [role="listbox"] {
   max-height: 120px;
 }
+
+.micro-data-table {
+  background: #cfecce;
+  color: #133a27;
+}
+.filmstrip {
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.filmstrip button {
+  flex-shrink: 0;
+}
+@media (min-width: 941px) {
+  .filmstrip button {
+    min-width: max-content;
+  }
+}
+.filmstrip button:focus-visible {
+  outline-offset: -3px;
+}
+.stage .host.demo-data-table,
+.sample-body.sample-data-table {
+  --ndd-surface: var(--panel);
+  --ndd-line: var(--line2);
+  --ndd-fg: var(--fg);
+  --ndd-muted: var(--dim);
+  --ndd-accent: var(--brand);
+  --ndd-font: Inter, Arial, sans-serif;
+  color: var(--fg);
+  background: var(--bg);
+  padding: clamp(12px, 2.1vw, 32px);
+}
+.sample-grid[data-set] .sample.piece-data-table:nth-child(n) {
+  grid-column: 1/-1;
+}
+.sample-grid[data-set] .sample.piece-data-table:nth-child(n) .sample-body {
+  height: auto;
+  min-height: 380px;
+  max-height: 490px;
+  overflow: auto;
+  align-items: safe center;
+  border: 1px solid var(--line);
+  scrollbar-width: thin;
+}
+.stage .host.demo-data-table {
+  align-content: safe center;
+}
+#data-table.playground:not(.full, .framed) .stage:has(.demo-data-table:not([hidden])) {
+  height: clamp(395px, 53dvh, 555px);
+}

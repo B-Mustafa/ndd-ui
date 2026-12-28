@@ -18,7 +18,7 @@ const samples = import.meta.glob<string>("./samples/*.tsx", {
 })
 // These examples use typed state. Strip the types for the JavaScript tab.
 const jsxSamples = import.meta.glob<string>(
-  ["./samples/file-dropzone.tsx", "./samples/multi-select.tsx"],
+  ["./samples/file-dropzone.tsx", "./samples/multi-select.tsx", "./samples/data-table.tsx"],
   {
     query: "?ndd-jsx",
     import: "default",
@@ -131,7 +131,9 @@ const categories = {
   Marketing: items.filter((item) =>
     ["print-index", "poster-hero", "pricing", "faq"].includes(item.id),
   ),
-  Commerce: items.filter((item) => ["key-studio", "project-estimate"].includes(item.id)),
+  Commerce: items.filter((item) =>
+    ["order-desk", "key-studio", "project-estimate"].includes(item.id),
+  ),
   Application: items.filter((item) =>
     ["feature-tour", "team", "session-planner"].includes(item.id),
   ),
@@ -616,7 +618,9 @@ function Workspace({
         {page === "install" ? (
           <Installer item={item} openCode={openCode} language={language} />
         ) : null}
-        {(!isComponent || page === "preview") && (
+        {(!isComponent ||
+          page === "preview" ||
+          ["data-table", "multi-select", "file-dropzone"].includes(item.id)) && (
           <div className="view" hidden={page !== "preview"}>
             <div
               ref={frame}
@@ -689,9 +693,9 @@ function Workspace({
 
 export function Playground({ only, collection }: { only?: string; collection?: string }) {
   const [custom, setCustom] = useState<Record<string, Settings>>({})
-  const [showcase, select] = useState("file-dropzone")
+  const [showcase, select] = useState("data-table")
   useEffect(() => {
-    const id = only || "file-dropzone"
+    const id = only || "data-table"
     setCustom({ [id]: settingsFromUrl(window.location.search, effectColors[id], id) })
   }, [only])
   if (collection === "blocks") return <PageBlocks />

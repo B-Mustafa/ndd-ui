@@ -19,6 +19,7 @@ NDD UI is an open-source collection of React components by [NDD Studio](https://
 
 | Component | What it does | Source |
 | --- | --- | --- |
+| [Data Table](https://ndd-ui.vercel.app/components/data-table) | Sort, filter and select records across pages. Export matches or selected rows as CSV. | [data-table.tsx](registry/ui/data-table.tsx) |
 | [File Dropzone](https://ndd-ui.vercel.app/components/file-dropzone) | Drop, paste or browse attachments with per-file feedback and a combined size limit. | [file-dropzone.tsx](registry/ui/file-dropzone.tsx) |
 | [Multi Select](https://ndd-ui.vercel.app/components/multi-select) | Search local or remote options, select multiple tags and submit named form fields. | [multi-select.tsx](registry/ui/multi-select.tsx) |
 | [Rotor Field](https://ndd-ui.vercel.app/components/rotor-field) | A ring of folded blades follows the pointer and spins faster on a tap. | [rotor-field.tsx](registry/ui/rotor-field.tsx) |
@@ -70,7 +71,7 @@ Try the [live gallery](https://ndd-ui.vercel.app/blocks) and copy any complete s
 
 - **Footers** · [Studio footer](https://ndd-ui.vercel.app/blocks/studio-footer) and [alpine footer](https://ndd-ui.vercel.app/blocks/alpine-footer)
 - **Marketing** · [Print archive](https://ndd-ui.vercel.app/blocks/print-index), [Poster hero](https://ndd-ui.vercel.app/blocks/poster-hero), [pricing plans](https://ndd-ui.vercel.app/blocks/pricing) and [FAQ accordion](https://ndd-ui.vercel.app/blocks/faq)
-- **Commerce** · [Product configurator](https://ndd-ui.vercel.app/blocks/key-studio) and [project estimator](https://ndd-ui.vercel.app/blocks/project-estimate)
+- **Commerce** · [Order desk](https://ndd-ui.vercel.app/blocks/order-desk), [Product configurator](https://ndd-ui.vercel.app/blocks/key-studio) and [project estimator](https://ndd-ui.vercel.app/blocks/project-estimate)
 - **Application** · [Session planner](https://ndd-ui.vercel.app/blocks/session-planner), [Analytics feature tour](https://ndd-ui.vercel.app/blocks/feature-tour) and [team picker](https://ndd-ui.vercel.app/blocks/team)
 
 ## Use a component
